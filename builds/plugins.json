@@ -87,10 +87,10 @@
     },
     {
         "iconUrl": "https://brflix.lat/favicon.png?v=2.3.2",
-        "fileHash": "sha256-afd8f16ff03a165934fe4afda3ac463889f4f14e4d6f7b03f66f595a057124f0",
+        "fileHash": "sha256-37d6c4744de847e5e95ff62a117dc6ba013e55db3c0dc6c901127c983eafccc8",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 161113,
+        "fileSize": 164491,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -101,7 +101,7 @@
             "TvSeries",
             "Anime"
         ],
-        "version": 12,
+        "version": 13,
         "internalName": "BRFlix",
         "description": "Filmes, S\u00e9ries e Animes Dublados e Legendados em HD no BRFlix",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/BRFlix.cs3",
@@ -129,10 +129,10 @@
     },
     {
         "iconUrl": "https://cineagora.club/templates/cineagora/images/touch-icon-180x180.png",
-        "fileHash": "sha256-27a433ea18cec26868ddd95ba1832f6616ee63f3cbab46584b7d0c1406dba783",
+        "fileHash": "sha256-9de0d01c1af83cb7a711a5eb1e733dc5b38b13deb7735f5d2414399c95ca5574",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 70298,
+        "fileSize": 72355,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -143,7 +143,7 @@
             "TvSeries",
             "Anime"
         ],
-        "version": 6,
+        "version": 7,
         "internalName": "CineAgora",
         "description": "Assista filmes e s\u00e9ries online gr\u00e1tis em HD no CineAgora",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/CineAgora.cs3",
@@ -193,10 +193,10 @@
     },
     {
         "iconUrl": "https://filmeflix.work/wp-content/uploads/2026/09/cropped-android-chrome-512x512-1-192x192.png",
-        "fileHash": "sha256-f041281e00211c2ccd1ab65657e0fb885a751f8a548269896659eb4d33b3d52e",
+        "fileHash": "sha256-09832e6bb58c94bd30fd5b0808763d697991d8828c225b01c9c4e543db7a057f",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 50466,
+        "fileSize": 52339,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -207,7 +207,7 @@
             "TvSeries",
             "Cartoon"
         ],
-        "version": 6,
+        "version": 7,
         "internalName": "FilmeFlix",
         "description": "Filmes e S\u00e9ries Dublados e Nacionais em HD no FilmeFlix (Vidmoly e Abyss)",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/FilmeFlix.cs3",
@@ -258,10 +258,10 @@
     },
     {
         "iconUrl": "https://cdn.bcdn.zip/wp-content/uploads/2016/09/favicon-nc-1.png",
-        "fileHash": "sha256-05a37849f1d02e1cf5bcb99bf4872e2f41c91bde02b4667b62a49795fe1f8385",
+        "fileHash": "sha256-9672b5aea1caa264579d4a842a85558aa038ebe0c43456518841ad5f9d647271",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 55185,
+        "fileSize": 59124,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -271,7 +271,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "NetCine",
         "description": "Filmes e S\u00e9ries Dublados e Legendados no NetCine (maskara.lat)",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/NetCine.cs3",
@@ -299,10 +299,10 @@
     },
     {
         "iconUrl": "https://www.pobreflixtvfilmes.com/assets/img/favicon.png",
-        "fileHash": "sha256-a586dd25aa8254e945d064e21b7e5548333aa9265a7f9f0a7119d0cbe63899ef",
+        "fileHash": "sha256-933c4020764b6e5f4e5b385802d4ee3d65da4a243617ae2c572c732f01aabbf0",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 150240,
+        "fileSize": 152267,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -313,7 +313,7 @@
             "TvSeries",
             "Cartoon"
         ],
-        "version": 5,
+        "version": 6,
         "internalName": "PobreFlixTV",
         "description": "Filmes, S\u00e9ries e Anima\u00e7\u00f5es Dublados e Legendados em HD no PobreFlixTV",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/PobreFlixTV.cs3",
@@ -321,10 +321,10 @@
     },
     {
         "iconUrl": "https://raw.githubusercontent.com/guilhermehanti/guirepo/main/icons/redecanais.png",
-        "fileHash": "sha256-022529a37b8b08564c113f307842836810f9e5e69da14e64905f9e07ce61a948",
+        "fileHash": "sha256-72f28766bfe8e1eed28a9614b81889da4488aa7de219270eb2b11eb78d44c65a",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 59416,
+        "fileSize": 61233,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -336,7 +336,7 @@
             "Anime",
             "Movie"
         ],
-        "version": 6,
+        "version": 7,
         "internalName": "RedeCanais",
         "description": "Filmes, S\u00e9ries, Desenhos e Animes Dublados e Legendados em HD no RedeCanais",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/RedeCanais.cs3",
@@ -384,10 +384,10 @@
     },
     {
         "iconUrl": "https://topflix.actor/apple-touch-icon.png",
-        "fileHash": "sha256-9923f083184593793dfd4e2d9919a5c02d258602476e2b15bdc70211bfb321db",
+        "fileHash": "sha256-f6c0b208d126c1223621ea35aec10525ce66eb39a0877176d012acd952139619",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 33195,
+        "fileSize": 35242,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -397,7 +397,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 4,
+        "version": 5,
         "internalName": "TopFlix",
         "description": "Filmes e S\u00e9ries Online em HD no TopFlix",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/TopFlix.cs3",
@@ -425,10 +425,10 @@
     },
     {
         "iconUrl": "https://www.ultracinetv.lat/wp-content/uploads/2024/07/cropped-favicon-300x300.png",
-        "fileHash": "sha256-4690fd22043c5056ed89b973a577e72ed08d232105ffb821f91d025029148505",
+        "fileHash": "sha256-26b2210a8ba84078fc74fcbeb6843c59001848f74231685302a615bbbd272d14",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 171333,
+        "fileSize": 173456,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -438,7 +438,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 10,
+        "version": 11,
         "internalName": "UltraCineTV",
         "description": "Filmes e S\u00e9ries Dublados e Legendados em HD no UltraCineTV",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/UltraCineTV.cs3",
