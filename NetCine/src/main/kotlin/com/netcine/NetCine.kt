@@ -104,8 +104,12 @@ class NetCine internal constructor(
 
     override suspend fun load(url: String): LoadResponse {
         if (TmdbPtBrBridge.isTmdbInput(url)) {
-            val resolved = TmdbPtBrBridge.resolveUrl(url, ::search)
-                ?: throw ErrorLoadingException("Não encontrado no NetCine")
+            val resolved = TmdbPtBrBridge.resolveUrl(url, ::search) { cand ->
+                val candDoc = runCatching { app.get(cand, referer = "$mainUrl/").document }.getOrNull() ?: return@resolveUrl false
+                cand.contains("/tvshows/") ||
+                    NetCatalog.episodes(candDoc).isNotEmpty() ||
+                    NetCatalog.players(candDoc, mainUrl).isNotEmpty()
+            } ?: throw ErrorLoadingException("Não encontrado no NetCine")
             return load(resolved)
         }
         val doc = app.get(url, referer = "$mainUrl/").document

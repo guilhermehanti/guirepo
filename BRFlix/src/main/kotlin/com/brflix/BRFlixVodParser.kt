@@ -98,6 +98,66 @@ internal object BRFlixVodParser {
         return lower.contains("megafonte.site") || lower.contains("genovevo.live")
     }
 
+    /**
+     * Hosts whose .m3u8 returns HTTP 200 directly, but whose .ts media segments return HTTP 403
+     * unless routed through brflix.lat/dynamic-proxy/ with Referer: https://brflix.lat/.
+     */
+    fun needsBrFlixProxy(url: String): Boolean {
+        val lower = url.lowercase()
+        return lower.startsWith("http://") ||
+            lower.contains(".9ljp.com/") ||
+            lower.contains(".e5n7.com/")
+    }
+
+    /**
+     * Hosts whose HLS .ts segments encode MP3 audio with cross-segment bit-reservoir dependencies
+     * (main_data_begin > 0), causing ~45ms audio dropouts at every segment boundary on Fire TV / Android MediaCodec.
+     */
+    fun isMp3GlitchyHlsHost(url: String): Boolean {
+        return url.lowercase().contains("niftyvaughanhighball.com")
+    }
+
+    /**
+     * Canonical stream identity that treats direct URLs and brflix.lat/dynamic-proxy/ wrappers
+     * of the same upstream path as identical so duplicate candidates are never emitted.
+     */
+    fun canonicalStreamKey(url: String): String {
+        val trimmed = url.trim()
+        val withoutQuery = trimmed.substringBefore("?")
+        val proxyIdx = withoutQuery.indexOf("/dynamic-proxy/", ignoreCase = true)
+        val normalized = if (proxyIdx >= 0) {
+            withoutQuery.substring(proxyIdx + "/dynamic-proxy/".length)
+                .removePrefix("https__")
+                .removePrefix("http__")
+        } else {
+            withoutQuery.removePrefix("https://").removePrefix("http://")
+        }
+        return normalized.lowercase().trimEnd('/')
+    }
+
+    /**
+     * Extracts and resolves the first playable media segment or variant playlist URI from an HLS manifest.
+     */
+    fun extractFirstHlsMediaUri(manifestText: String, manifestUrl: String): String? {
+        val line = manifestText.lineSequence()
+            .map { it.trim() }
+            .firstOrNull { it.isNotEmpty() && !it.startsWith("#") }
+            ?: return null
+        if (line.startsWith("http://") || line.startsWith("https://")) return line
+        if (line.startsWith("//")) return "https:$line"
+        return try {
+            java.net.URI(manifestUrl).resolve(line).toString()
+        } catch (_: Exception) {
+            val base = manifestUrl.substringBefore("?").substringBeforeLast("/")
+            if (line.startsWith("/")) {
+                val origin = Regex("""^(https?://[^/]+)""").find(manifestUrl)?.groupValues?.get(1) ?: return null
+                "$origin$line"
+            } else {
+                "$base/$line"
+            }
+        }
+    }
+
     fun mapClickhostTvEpisode(tmdbId: Int, season: Int, episode: Int): Pair<Int, Int> {
         if (tmdbId == 37854) {
             return when {
@@ -367,11 +427,12 @@ internal object BRFlixVodParser {
             val rawDirect = obj.optString("rawUrl").trim()
             val proxied = resolveUrl(obj.optString("url"), baseUrl)
             val chosenUrl = when {
-                rawDirect.startsWith("http://") || rawDirect.startsWith("https://") -> rawDirect
+                rawDirect.startsWith("https://") && !needsBrFlixProxy(rawDirect) -> rawDirect
                 proxied.startsWith("http://") || proxied.startsWith("https://") -> proxied
+                rawDirect.startsWith("http://") || rawDirect.startsWith("https://") -> rawDirect
                 else -> ""
             }
-            if (chosenUrl.isBlank() || !seenUrls.add(chosenUrl)) return
+            if (chosenUrl.isBlank() || !seenUrls.add(canonicalStreamKey(chosenUrl))) return
 
             val type = obj.optString("type").trim().lowercase()
             val isHls = type == "hls" || chosenUrl.contains(".m3u8", ignoreCase = true)
@@ -395,7 +456,12 @@ internal object BRFlixVodParser {
                     if (k.isNotBlank() && v.isNotBlank()) hdrs[k] = v
                 }
             }
-            val ref = hdrs["Referer"] ?: hdrs["referer"] ?: if (chosenUrl.startsWith(baseUrl)) "$baseUrl/" else ""
+            val isProxiedOnBase = chosenUrl.startsWith(baseUrl)
+            if (isProxiedOnBase) {
+                hdrs.putIfAbsent("Referer", "$baseUrl/")
+                hdrs.putIfAbsent("Origin", baseUrl)
+            }
+            val ref = hdrs["Referer"] ?: hdrs["referer"] ?: if (isProxiedOnBase) "$baseUrl/" else ""
 
             streams.add(
                 BrFlixResolvedStream(

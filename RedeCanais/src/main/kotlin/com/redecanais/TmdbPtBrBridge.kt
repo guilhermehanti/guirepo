@@ -1,4 +1,4 @@
-﻿package com.redecanais
+package com.redecanais
 
 import com.lagradost.cloudstream3.AnimeSearchResponse
 import com.lagradost.cloudstream3.MovieSearchResponse
@@ -30,12 +30,18 @@ internal object TmdbPtBrBridge {
             if (meta.ptTitle.length >= 2) add(meta.ptTitle)
             val ptBase = meta.ptTitle.substringBefore(":").substringBefore(" - ").trim()
             if (ptBase.length >= 2 && ptBase !in this) add(ptBase)
-            if (meta.origTitle.length >= 2 && meta.origTitle !in this) add(meta.origTitle)
+            for (alt in meta.altTitles) {
+                if (alt.length >= 2 && this.none { it.equals(alt, ignoreCase = true) }) add(alt)
+            }
+            if (meta.origTitle.length >= 2 && this.none { it.equals(meta.origTitle, ignoreCase = true) }) add(meta.origTitle)
         }
 
         val targetNorms = buildList {
             normalize(meta.ptTitle).takeIf { it.isNotBlank() }?.let { add(it) }
             normalize(meta.origTitle).takeIf { it.isNotBlank() && it !in this }?.let { add(it) }
+            for (alt in meta.altTitles) {
+                normalize(alt).takeIf { it.isNotBlank() && it !in this }?.let { add(it) }
+            }
         }
         if (targetNorms.isEmpty()) return null
 
@@ -49,7 +55,7 @@ internal object TmdbPtBrBridge {
                 emptyList()
             }
             for (res in results) {
-                if (!matchesMediaType(res.type, isMovie)) continue
+                if (!matchesMediaType(res.type, res.url, isMovie)) continue
                 val score = scoreCandidate(res, targetNorms, meta.year)
                 if (score > bestScore) {
                     bestScore = score
@@ -62,7 +68,12 @@ internal object TmdbPtBrBridge {
         return if (bestScore >= 0.72) bestUrl else null
     }
 
-    private data class TmdbMeta(val ptTitle: String, val origTitle: String, val year: Int?)
+    private data class TmdbMeta(
+        val ptTitle: String,
+        val origTitle: String,
+        val year: Int?,
+        val altTitles: List<String> = emptyList()
+    )
 
     private fun parseTmdbTarget(rawUrl: String): Pair<Int, Boolean>? {
         val t = rawUrl.trim()
@@ -87,8 +98,8 @@ internal object TmdbPtBrBridge {
     private suspend fun fetchTmdbMeta(tmdbId: Int, isMovie: Boolean): TmdbMeta? {
         val kind = if (isMovie) "movie" else "tv"
         val urls = listOf(
-            "https://kairou.space/api/tmdb/$kind/$tmdbId?language=pt-BR" to "https://kairou.space/",
-            "https://brflix.lat/tmdb-cached/$kind/$tmdbId?language=pt-BR" to "https://brflix.lat/"
+            "https://kairou.space/api/tmdb/$kind/$tmdbId?language=pt-BR&append_to_response=alternative_titles" to "https://kairou.space/",
+            "https://brflix.lat/tmdb-cached/$kind/$tmdbId?language=pt-BR&append_to_response=alternative_titles" to "https://brflix.lat/"
         )
         for ((u, ref) in urls) {
             val text = try {
@@ -117,15 +128,44 @@ internal object TmdbPtBrBridge {
             }
             val yearStr = if (isMovie) obj.optString("release_date") else obj.optString("first_air_date")
             val year = yearStr.take(4).toIntOrNull()
-            if (ptTitle.isNotBlank()) return TmdbMeta(ptTitle, origTitle, year)
+
+            val altObj = obj.optJSONObject("alternative_titles")
+            val altArr = altObj?.optJSONArray(if (isMovie) "titles" else "results")
+            val brAlts = mutableListOf<String>()
+            val ptAlts = mutableListOf<String>()
+            val usAlts = mutableListOf<String>()
+            if (altArr != null) {
+                for (i in 0 until altArr.length()) {
+                    val item = altArr.optJSONObject(i) ?: continue
+                    val iso = item.optString("iso_3166_1").uppercase()
+                    val t = item.optString("title").trim()
+                    if (t.length < 2) continue
+                    when (iso) {
+                        "BR" -> if (brAlts.none { it.equals(t, ignoreCase = true) }) brAlts.add(t)
+                        "PT" -> if (ptAlts.none { it.equals(t, ignoreCase = true) }) ptAlts.add(t)
+                        "US" -> if (usAlts.none { it.equals(t, ignoreCase = true) }) usAlts.add(t)
+                    }
+                }
+            }
+            val altTitles = (brAlts + ptAlts + usAlts)
+                .filter { !it.equals(ptTitle, ignoreCase = true) && !it.equals(origTitle, ignoreCase = true) }
+                .distinctBy { it.lowercase() }
+                .take(6)
+
+            if (ptTitle.isNotBlank()) return TmdbMeta(ptTitle, origTitle, year, altTitles)
         }
         return null
     }
 
-    private fun matchesMediaType(type: TvType?, isMovie: Boolean): Boolean {
-        if (type == null) return true
+    private fun matchesMediaType(type: TvType?, url: String, isMovie: Boolean): Boolean {
+        val lowerUrl = url.lowercase()
+        val urlLooksSeries = lowerUrl.contains("/serie/") ||
+            lowerUrl.contains("/series/") ||
+            lowerUrl.contains("lista-de-episodios") ||
+            lowerUrl.contains("/tvshows/")
+        if (type == null) return if (isMovie) !urlLooksSeries else true
         return if (isMovie) {
-            type == TvType.Movie || type == TvType.AnimeMovie || type == TvType.Documentary
+            (type == TvType.Movie || type == TvType.AnimeMovie || type == TvType.Documentary || type == TvType.Cartoon) && !urlLooksSeries
         } else {
             type == TvType.TvSeries || type == TvType.Anime || type == TvType.Cartoon || type == TvType.OVA || type == TvType.AsianDrama
         }

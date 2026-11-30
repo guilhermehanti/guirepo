@@ -242,15 +242,25 @@ internal class UltraCineBrowserStream : Closeable {
                     val cdn = "https://xn--80adalaab0boiodbce7addhh.delivery"
                     val videoOrigins = setOf(cdn, VIDSRC_PLAYER)
                     val providerOrigins = setOf(
-                        "https://superflixapi.baby",
                         "https://superflixapi.boats",
+                        "https://superflixapi.fun",
+                        "https://superflixapi.monster",
+                        "https://superflixapi.lifestyle",
+                        "https://superflixapi.fit",
+                        "https://superflixapi.baby",
                         "https://warezcdn.sbs",
+                        "https://warezcdn.lat",
                         "https://streambetter.xyz"
                     )
                     val superflixOrigins = setOf(
-                        "https://superflixapi.baby",
                         "https://superflixapi.boats",
-                        "https://warezcdn.sbs"
+                        "https://superflixapi.fun",
+                        "https://superflixapi.monster",
+                        "https://superflixapi.lifestyle",
+                        "https://superflixapi.fit",
+                        "https://superflixapi.baby",
+                        "https://warezcdn.sbs",
+                        "https://warezcdn.lat"
                     )
                     // HLS transport listener: strictly isolated to videoOrigins so provider pages can never hijack it.
                     WebViewCompat.addWebMessageListener(web, "BRFlixTransport", videoOrigins) { _, message, source, _, reply ->

@@ -256,12 +256,31 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
 
     /**
      * Header-only reachability probe using Range: bytes=0-1 without downloading body bytes.
-     * Works on hosts that reject HEAD (400/405) as well as hosts that ignore Range.
+     * For HLS playlists (.m3u8), also probes the first media segment/variant URI so streams whose
+     * playlist returns 200 but whose segments return 403 (e.g. direct 9ljp/e5n7) are rejected.
      */
     private suspend fun isExternalStreamReachable(url: String, headers: Map<String, String>): Boolean {
         return try {
-            val probeHeaders = headers.toMutableMap()
-            probeHeaders.putIfAbsent("User-Agent", USER_AGENT)
+            val baseHeaders = headers.toMutableMap()
+            baseHeaders.putIfAbsent("User-Agent", USER_AGENT)
+            val looksHls = url.contains(".m3u8", ignoreCase = true)
+
+            if (looksHls) {
+                val manifestResp = app.get(url, headers = baseHeaders, timeout = 8L)
+                if (manifestResp.code !in 200..299) return false
+                val text = manifestResp.text
+                if (!BRFlixVodParser.isPlayableHlsManifest(text)) return false
+                val firstSeg = BRFlixVodParser.extractFirstHlsMediaUri(text, url) ?: return false
+                val segHeaders = baseHeaders.toMutableMap().apply { put("Range", "bytes=0-1") }
+                val segResp = app.get(firstSeg, headers = segHeaders, timeout = 8L)
+                return segResp.okhttpResponse.use { ok ->
+                    if (ok.code !in 200..299) return false
+                    val ct = ok.header("Content-Type").orEmpty().lowercase()
+                    !ct.contains("text/html") && !ct.contains("application/json")
+                }
+            }
+
+            val probeHeaders = baseHeaders.toMutableMap()
             probeHeaders["Range"] = "bytes=0-1"
             val resp = app.get(url, headers = probeHeaders, timeout = 8L)
             resp.okhttpResponse.use { ok ->
@@ -301,8 +320,9 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
         val rawImdb = if (type == "movie") parts.getOrNull(2).orEmpty() else parts.getOrNull(4).orEmpty()
         val imdbId = resolveImdbId(type, idStr, rawImdb)
 
-        val emittedUrls = ConcurrentHashMap.newKeySet<String>()
+        val emittedKeys = ConcurrentHashMap.newKeySet<String>()
         val emittedSubs = ConcurrentHashMap.newKeySet<String>()
+        val collectedStreams = java.util.Collections.synchronizedList(mutableListOf<BrFlixResolvedStream>())
 
         suspend fun emitSubtitle(sub: BrFlixSubtitle) {
             if (sub.url.isNotBlank() && emittedSubs.add(sub.url)) {
@@ -310,8 +330,13 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
             }
         }
 
-        suspend fun emitStream(stream: BrFlixResolvedStream) {
-            if (!emittedUrls.add(stream.url)) return
+        fun collectStream(stream: BrFlixResolvedStream) {
+            val key = BRFlixVodParser.canonicalStreamKey(stream.url)
+            if (key.isBlank() || !emittedKeys.add(key)) return
+            collectedStreams.add(stream)
+        }
+
+        suspend fun emitStreamNow(stream: BrFlixResolvedStream) {
             val finalHeaders = stream.headers.toMutableMap()
             finalHeaders.putIfAbsent("User-Agent", USER_AGENT)
             val useRangeProxy = !isCasting && !stream.isHls && BRFlixVodParser.needsRangeProxy(stream.url)
@@ -353,7 +378,7 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
                     parsed.subtitles.forEach { emitSubtitle(it) }
                     parsed.streams.take(6).amap { st ->
                         if (isExternalStreamReachable(st.url, st.headers)) {
-                            emitStream(st)
+                            collectStream(st)
                         }
                     }
                 }
@@ -402,7 +427,7 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
                                 val resolvedUrl = browserStreams.probeExternalStream(st.url, emptyMap())
                                 if (resolvedUrl != null) {
                                     val finalUrl = if (BRFlixVodParser.needsRangeProxy(st.url)) st.url else resolvedUrl
-                                    emitStream(st.copy(url = finalUrl))
+                                    collectStream(st.copy(url = finalUrl))
                                 }
                             }
                         } catch (_: Exception) {
@@ -438,7 +463,7 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
                                     val isExternalHost = !directResolved.startsWith(EMBED_ORIGIN)
                                     val probeHeaders = if (isExternalHost) emptyMap() else mapOf("Referer" to embedUrl)
                                     if (isExternalStreamReachable(directResolved, probeHeaders)) {
-                                        emitStream(
+                                        collectStream(
                                             BrFlixResolvedStream(
                                                 label = "BRFlix • ${server.label}",
                                                 url = directResolved,
@@ -487,7 +512,7 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
                                 )
                                 if (verdict == BRFlixVodParser.ProbeVerdict.REJECT) return@amap
 
-                                emitStream(
+                                collectStream(
                                     BrFlixResolvedStream(
                                         label = "BRFlix • ${server.label}",
                                         url = initResult.url,
@@ -512,15 +537,30 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
             }
         }
 
+        // Emit direct streams in deterministic priority order:
+        // 1. Dublado before Legendado
+        // 2. Clean AAC/MP4 hosts before MP3-in-HLS hosts (niftyvaughanhighball.com has 45ms dropouts per segment on Fire TV)
+        // 3. Higher resolution first
+        val orderedStreams = collectedStreams.toList().sortedWith(
+            compareBy<BrFlixResolvedStream>(
+                { if (it.label.contains("Legendado", ignoreCase = true)) 1 else 0 },
+                { if (BRFlixVodParser.isMp3GlitchyHlsHost(it.url)) 1 else 0 },
+                { -it.quality }
+            )
+        )
+        for (st in orderedStreams) {
+            emitStreamNow(st)
+        }
+
         // Emit interactive WebView sources LAST so CloudStream always prefers direct (non-WebView) servers first.
         if (!isCasting) {
             val contentId = imdbId.takeIf { it.startsWith("tt") } ?: idStr
-            listOf("SuperFlix" to "https://superflixapi.baby", "WarezCDN" to "https://warezcdn.sbs").forEach { (provider, origin) ->
-                val path = if (type == "movie") "/filme/$contentId" else {
-                    val seriesId = if (provider == "SuperFlix") idStr else contentId
-                    "/serie/$seriesId/$season/$episode"
-                }
-                listOf(false, true).forEach { subbed ->
+            listOf(false, true).forEach { subbed ->
+                listOf("SuperFlix" to "https://superflixapi.boats", "WarezCDN" to "https://warezcdn.sbs").forEach { (provider, origin) ->
+                    val path = if (type == "movie") "/filme/$contentId" else {
+                        val seriesId = if (provider == "SuperFlix") idStr else contentId
+                        "/serie/$seriesId/$season/$episode"
+                    }
                     callback(newExtractorLink(name, "$provider • ${if (subbed) "Legendado" else "Dublado"}",
                         browserStreams.register(provider, "$origin$path", subbed), ExtractorLinkType.M3U8) {
                         quality = Qualities.Unknown.value
@@ -529,6 +569,6 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
             }
         }
 
-        return emittedUrls.isNotEmpty() || !isCasting
+        return orderedStreams.isNotEmpty() || !isCasting
     }
 }

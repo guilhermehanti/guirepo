@@ -195,4 +195,54 @@ class BRFlixVodParserTest {
         assertFalse(BRFlixVodParser.needsRangeProxy("https://hub.fenixhub.online/r/hf_xyz"))
         assertFalse(BRFlixVodParser.needsRangeProxy("https://cdn.vdcdpstop.lat/series/play/123.mp4"))
     }
+
+    @Test
+    fun parseZeusResponse_prefersProxyFor9ljpAndDeduplicatesDirectVsProxied() {
+        val json = """
+            {
+              "ok": true,
+              "candidates": [
+                {
+                  "provider": "BRFLIX Ultra HD",
+                  "url": "/dynamic-proxy/79cc7.9ljp.com/vod/1/2024/11/24/37f574975050/index5.m3u8?wsSecret=abc",
+                  "rawUrl": "https://79cc7.9ljp.com/vod/1/2024/11/24/37f574975050/index5.m3u8?wsSecret=abc",
+                  "type": "hls",
+                  "height": 720,
+                  "dubbed": true
+                },
+                {
+                  "provider": "BRFLIX Ultra HD",
+                  "url": "/dynamic-proxy/prod-gg.niftyvaughanhighball.com/movies/abc/index.m3u8",
+                  "rawUrl": "https://prod-gg.niftyvaughanhighball.com/movies/abc/index.m3u8",
+                  "type": "hls",
+                  "height": 720,
+                  "dubbed": true
+                }
+              ]
+            }
+        """.trimIndent()
+
+        val res = BRFlixVodParser.parseZeusResponse(json, "https://brflix.lat")
+        assertEquals(2, res.streams.size)
+        // 9ljp must stay on brflix.lat/dynamic-proxy/ with Referer header because direct .ts returns 403
+        assertTrue(res.streams[0].url.startsWith("https://brflix.lat/dynamic-proxy/79cc7.9ljp.com/"))
+        assertEquals("https://brflix.lat/", res.streams[0].headers["Referer"])
+        // nifty uses direct HTTPS and is flagged as glitchy MP3-in-HLS host
+        assertEquals("https://prod-gg.niftyvaughanhighball.com/movies/abc/index.m3u8", res.streams[1].url)
+        assertTrue(BRFlixVodParser.isMp3GlitchyHlsHost(res.streams[1].url))
+        assertFalse(BRFlixVodParser.isMp3GlitchyHlsHost(res.streams[0].url))
+
+        // Canonical key collapses direct and dynamic-proxy URLs
+        assertEquals(
+            BRFlixVodParser.canonicalStreamKey("https://79cc7.9ljp.com/vod/1/index5.m3u8?wsSecret=1"),
+            BRFlixVodParser.canonicalStreamKey("https://brflix.lat/dynamic-proxy/79cc7.9ljp.com/vod/1/index5.m3u8?wsSecret=2")
+        )
+        assertEquals(
+            "https://brflix.lat/dynamic-proxy/79cc7.9ljp.com/vod/1/0000.ts?sz=100",
+            BRFlixVodParser.extractFirstHlsMediaUri(
+                "#EXTM3U\n#EXT-X-VERSION:3\n#EXTINF:10.0,\n0000.ts?sz=100\n",
+                "https://brflix.lat/dynamic-proxy/79cc7.9ljp.com/vod/1/index5.m3u8?wsSecret=abc"
+            )
+        )
+    }
 }

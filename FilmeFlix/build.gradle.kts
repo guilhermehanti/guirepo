@@ -1,4 +1,4 @@
-version = 6
+version = 7
 
 cloudstream {
     description = "Filmes e Séries Dublados e Nacionais em HD no FilmeFlix (Vidmoly e Abyss)"

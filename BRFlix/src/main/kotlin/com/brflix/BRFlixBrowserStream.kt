@@ -231,9 +231,14 @@ internal class BRFlixBrowserStream : Closeable {
                     val cdn = "https://xn--80adalaab0boiodbce7addhh.delivery"
                     val videoOrigins = setOf(cdn, VIDSRC_PLAYER)
                     val providerOrigins = setOf(
-                        "https://superflixapi.baby",
                         "https://superflixapi.boats",
-                        "https://warezcdn.sbs"
+                        "https://superflixapi.fun",
+                        "https://superflixapi.monster",
+                        "https://superflixapi.lifestyle",
+                        "https://superflixapi.fit",
+                        "https://superflixapi.baby",
+                        "https://warezcdn.sbs",
+                        "https://warezcdn.lat"
                     )
                     // HLS transport listener: strictly isolated to videoOrigins so provider pages can never hijack it.
                     WebViewCompat.addWebMessageListener(web, "BRFlixTransport", videoOrigins) { _, message, source, _, reply ->
@@ -285,7 +290,41 @@ internal class BRFlixBrowserStream : Closeable {
                     WebViewCompat.addDocumentStartJavaScript(web, NATIVE_TRANSPORT, providerOrigins)
                     // Only ordinary language/server controls; verification widgets are left to the user.
                     WebViewCompat.addDocumentStartJavaScript(web, selectionScript(subbed), providerOrigins)
+                    val superflixMirrors = listOf(
+                        "https://superflixapi.boats",
+                        "https://superflixapi.fun",
+                        "https://superflixapi.monster",
+                        "https://superflixapi.lifestyle",
+                        "https://superflixapi.fit"
+                    )
+                    var currentEmbed = embed
+                    var mirrorIdx = superflixMirrors.indexOfFirst { embed.startsWith(it, ignoreCase = true) }.coerceAtLeast(0)
                     web.webViewClient = object : WebViewClient() {
+                        override fun onReceivedError(
+                            view: WebView,
+                            request: WebResourceRequest,
+                            error: android.webkit.WebResourceError
+                        ) {
+                            val failedUrl = request.url?.toString().orEmpty()
+                            if (error.errorCode == ERROR_HOST_LOOKUP &&
+                                failedUrl.contains("superflixapi.", ignoreCase = true) &&
+                                mirrorIdx + 1 < superflixMirrors.size
+                            ) {
+                                mirrorIdx++
+                                val nextOrigin = superflixMirrors[mirrorIdx]
+                                val path = currentEmbed.replace(Regex("^https?://[^/]+"), "")
+                                currentEmbed = "$nextOrigin$path"
+                                ui.post {
+                                    if (!disposed && !master.isCompleted) {
+                                        view.loadDataWithBaseURL("https://brflix.lat/",
+                                            "<!doctype html><meta name=viewport content=width=device-width,initial-scale=1>" +
+                                                "<style>html,body,iframe{margin:0;width:100%;height:100%;border:0;background:#111}</style>" +
+                                                "<iframe src=\"$currentEmbed\" allow=\"autoplay *; encrypted-media *; picture-in-picture *; fullscreen *\" allowfullscreen></iframe>",
+                                            "text/html", "UTF-8", null)
+                                    }
+                                }
+                            }
+                        }
                         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                             val uri = request.url
                             val uriOrigin = if (uri.scheme == "https" && uri.host != null) "https://${uri.host}" else null
