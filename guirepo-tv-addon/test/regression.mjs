@@ -16,7 +16,7 @@ globalThis.fetch = async (raw) => {
   return new Response(body,{status});
 };
 const {getUnifiedChannels,getUnifiedEvents,resolveStreamsById}=await import("../src/aggregator.mjs");
-const channels=await getUnifiedChannels(); const combate=channels.find(c=>c.key==="combate");
+const channels=await getUnifiedChannels(true); const combate=channels.find(c=>c.key==="combate");
 assert.ok(combate.sources.some(s=>s.provider==="reidosembeds"));
 assert.ok(combate.sources.some(s=>s.provider==="tvacabo"));
 assert.ok(!channels.some(c=>c.key==="combate-op2"));
