@@ -20,8 +20,12 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Install addon dependencies
+        run: npm ci --prefix guirepo-tv-addon
+
       - name: Validate catalog refresh
         run: |
+          node guirepo-tv-addon/test/brflix-presentation.mjs
           node guirepo-tv-addon/test/catalog-refresh.mjs
           node guirepo-tv-addon/test/regression.mjs
           node guirepo-tv-addon/test/redecanais.mjs
