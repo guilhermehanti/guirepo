@@ -22,10 +22,10 @@
     },
     {
         "iconUrl": "https://animesfhd.net/assets/img/pwa/apple-touch-icon-180.png",
-        "fileHash": "sha256-765343c22dfa63bfce754871feb527cd478d2eef5ccb79109ca3c6feeb248628",
+        "fileHash": "sha256-304ef78eee2bdd2c7fd189fae12b9618d03b8c2a8c54dda7eee294a5ffbef14b",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 29821,
+        "fileSize": 33758,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -35,7 +35,7 @@
             "Anime",
             "AnimeMovie"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "AnimesFHD",
         "description": "Animes Dublados e Legendados em Full HD com m\u00faltiplos servidores no AnimesFHD",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/AnimesFHD.cs3",
