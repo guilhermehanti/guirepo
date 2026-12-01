@@ -198,6 +198,7 @@ internal class UltraCineBrowserStream : Closeable {
         private val nativePending = ConcurrentHashMap<String, CompletableDeferred<Reply>>()
         private val nativeRelays = ConcurrentHashMap<String, JavaScriptReplyProxy>()
         private val nativeFetchInFlight = AtomicInteger(0)
+        private val hlsFetchInFlight = AtomicInteger(0)
         @Volatile private var rateLimited: Pair<Long, Reply>? = null
         private val resources = ConcurrentHashMap<String, String>()
         private val hosts = ConcurrentHashMap.newKeySet<String>()
@@ -359,7 +360,12 @@ internal class UltraCineBrowserStream : Closeable {
                                 it.key.equals("Referer", true) && it.value.startsWith("$VIDSRC_PLAYER/")
                             }
                             if (uri.scheme == "https" && (cdnHls || vidsrcHls)) {
+                                // Let our own WebView transport fetch() pass directly to the network.
+                                if (hlsFetchInFlight.get() > 0) return null
                                 ui.post { if (!disposed) { captured = uri.toString(); complete() } }
+                                // Prevent the hidden WebView player from loading/decoding the HLS concurrently
+                                // (avoids Chromium OMX/AAudio/AudioFocus collision with ExoPlayer).
+                                return WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(ByteArray(0)))
                             }
                             return null
                         }
@@ -460,6 +466,7 @@ internal class UltraCineBrowserStream : Closeable {
             val requestId = UUID.randomUUID().toString()
             val future = CompletableDeferred<Reply>()
             pending[requestId] = future
+            hlsFetchInFlight.incrementAndGet()
             ui.post {
                 try {
                     check(!disposed)
@@ -468,7 +475,10 @@ internal class UltraCineBrowserStream : Closeable {
                     (relay ?: error("Sessão indisponível")).postMessage(request.toString())
                 } catch (e: Exception) { future.completeExceptionally(e) }
             }
-            return try { url to runBlocking { withTimeout(35000) { future.await() } } } finally { pending.remove(requestId) }
+            return try { url to runBlocking { withTimeout(35000) { future.await() } } } finally {
+                pending.remove(requestId)
+                hlsFetchInFlight.decrementAndGet()
+            }
         }
 
         private fun fetchViaNativeWebView(url: String, range: String?): Reply? {
@@ -1003,11 +1013,33 @@ internal class UltraCineBrowserStream : Closeable {
         }
 
         private val TRANSPORT = """
+            let __brflixStopped=false;
+            const __brflixKillMedia=()=>{
+              try{
+                if(typeof window.jwplayer==='function'){
+                  const player=window.jwplayer();
+                  if(player&&typeof player.stop==='function')player.stop();
+                  else if(player&&typeof player.pause==='function')player.pause();
+                  if(player&&typeof player.remove==='function')player.remove();
+                }
+              }catch(_){}
+              document.querySelectorAll('video,audio').forEach(v=>{
+                try{v.pause();v.muted=true;v.removeAttribute('src');v.srcObject=null;v.load();v.remove();}catch(_){}
+              });
+            };
+            document.addEventListener('play',ev=>{
+              if(!__brflixStopped)return;
+              const t=ev.target;
+              if(t&&typeof t.pause==='function'){
+                try{t.pause();t.muted=true;t.removeAttribute('src');t.srcObject=null;t.load();}catch(_){}
+              }
+            },true);
             BRFlixTransport.onmessage=async e=>{
               let m;
               try {
                 m=JSON.parse(e.data);
                 if(m.action==='play'){
+                  if(__brflixStopped)return;
                   const button=document.getElementById('bigPlay');
                   if(button){button.click();return;}
                   if(typeof window.jwplayer==='function'){
@@ -1021,10 +1053,9 @@ internal class UltraCineBrowserStream : Closeable {
                   else BRFlixTransport.postMessage('play-unavailable');return;
                 }
                 if(m.action==='pause'){
-                  if(typeof window.jwplayer==='function'){
-                    const player=window.jwplayer();if(typeof player.pause==='function')player.pause();
-                  }
-                  document.querySelectorAll('video,audio').forEach(v=>{v.pause();v.muted=true;});return;
+                  __brflixStopped=true;
+                  __brflixKillMedia();
+                  return;
                 }
                 const u=new URL(m.url);
                 if(u.protocol!=='https:'&&u.protocol!=='http:')throw Error('scheme');
