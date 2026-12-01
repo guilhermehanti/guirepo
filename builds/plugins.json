@@ -445,6 +445,26 @@
         "name": "UltraCineTV"
     },
     {
+        "iconUrl": "https://archive.org/images/glogo.png",
+        "fileHash": "sha256-2183f5243b8425204a5029a009b40827db6da75e91489b6559b7e3942c89e77c",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
+        "fileSize": 44049,
+        "status": 1,
+        "language": "pt-br",
+        "authors": [
+            "guilhermehanti"
+        ],
+        "tvTypes": [
+            "Movie"
+        ],
+        "version": 1,
+        "internalName": "VilibazmioArchive",
+        "description": "Vilibazmio Archive - Filmes cult e cinema mundial via Archive.org (atualizado automaticamente pela planilha)",
+        "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/VilibazmioArchive.cs3",
+        "name": "VilibazmioArchive"
+    },
+    {
         "iconUrl": "https://watchf1full.com/uploads/images/2026/08/32365e513609f68d5da404fe22a5a262.png",
         "fileHash": "sha256-046768e1f97458153bc08ddba8eecfe01cd4cdf5595ff80d92c3c8ce3f1b1105",
         "apiVersion": 1,
