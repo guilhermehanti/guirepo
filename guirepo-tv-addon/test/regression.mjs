@@ -25,3 +25,17 @@ assert.equal(streams.filter(s=>s.url.startsWith("https://media.example/")).lengt
 assert.ok(streams.some(s=>s.label.includes("Disponibilidade nao confirmada")));
 const events=await getUnifiedEvents(); assert.equal(events.length,1); assert.equal(events[0].entries.length,2);
 console.log("Regression checks passed: pagination, aliases, query identity, uncertain streams, event matching.");
+
+const snapshots = new Map();
+globalThis.caches = {default:{
+  async match(key){return snapshots.get(key)?.clone();},
+  async put(key,response){snapshots.set(key,response.clone());}
+}};
+await getUnifiedChannels(true);
+assert.ok(snapshots.size);
+let coldRequests=0;const previousFetch=globalThis.fetch;
+globalThis.fetch=(...args)=>{coldRequests++;return previousFetch(...args);};
+const cold=await import("../src/aggregator.mjs?cold-isolate-test");
+const [first,second]=await Promise.all([cold.getUnifiedChannels(),cold.getUnifiedChannels()]);
+assert.ok(first.some(c=>c.key==="combate"));assert.equal(first.length,second.length);assert.equal(coldRequests,0);
+console.log("Shared Worker catalog cache passed: new isolate and concurrent requests need no upstream rebuild.");
