@@ -16,6 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Bundle provider channel catalog
+        run: node guirepo-tv-addon/build-catalog.mjs
+
       - name: Check Cloudflare secrets
         id: cf_check
         env:

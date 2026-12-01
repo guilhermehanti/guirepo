@@ -4,6 +4,7 @@ import { getEmbedTvCatalog, resolveEmbedTvBySlug, resolveEmbedTvPlayer } from ".
 import { getTvaCaboChannels, getTvaCaboEvents, resolveTvaCaboTarget } from "./providers/tvacabo.mjs";
 import { getRedeCanaisTvChannels, resolveRedeCanaisTvChannel } from "./providers/redecanaistv.mjs";
 import { getReiDosEmbedsChannels, getReiDosEmbedsEvents, resolveReiDosEmbedsUrl } from "./providers/reidosembeds.mjs";
+import catalogSnapshot from "./catalog-snapshot.mjs";
 
 const CHANNELS_TTL_MS = 2 * 60 * 1000;
 const EVENTS_TTL_MS = 5 * 60 * 1000;
@@ -31,9 +32,9 @@ const PROVIDER_PRIORITY = {
 const lastGoodCatalogs = [];
 
 let cache = {
-  channels: null,
-  channelsMap: new Map(),
-  channelsAt: 0,
+  channels: catalogSnapshot.length ? catalogSnapshot : null,
+  channelsMap: new Map(catalogSnapshot.map(channel => [channel.id, channel])),
+  channelsAt: catalogSnapshot.length ? Date.now() : 0,
   events: null,
   eventsMap: new Map(),
   eventsAt: 0
@@ -263,7 +264,7 @@ async function loadUnifiedEvents(force = false) {
     group.entries.push(ev);
   }
 
-  const channels = await getUnifiedChannels();
+  const channels = cache.channels || await getUnifiedChannels();
   const channelsByKey = new Map(channels.map((c) => [c.key, c]));
 
   const unified = [...byKey.values()].map((ev) => {
@@ -383,7 +384,7 @@ async function resolveCrossProviderChannelsForEvent(ev) {
   }
   if (channelCandidates.length === 0) return [];
 
-  const channels = await getUnifiedChannels();
+  const channels = cache.channels || await getUnifiedChannels();
   const byKey = new Map(channels.map((c) => [c.key, c]));
   const tasks = [];
 
@@ -461,7 +462,7 @@ async function probeStreamLive(stream) {
   }
 }
 
-export async function resolveStreamsById(id) {
+export async function resolveStreamsById(id, { probe = true } = {}) {
   let rawStreams = [];
 
   if (id.startsWith("grtv:ev:")) {
@@ -516,7 +517,9 @@ export async function resolveStreamsById(id) {
     return aTxt - bTxt;
   });
 
-  // Pre-flight probe in parallel so dead 404/403/offline streams are filtered out before NuvioTV displays them
+  // Workers reserve external requests for resolving all provider alternatives.
+  // Optional playlist/segment probes are useful for local diagnostics only.
+  if (!probe) return deduped;
   const probed = await Promise.all(
     deduped.map(async (s) => ({ s, ok: await probeStreamLive(s) }))
   );

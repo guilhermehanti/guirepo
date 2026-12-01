@@ -17,7 +17,7 @@ const CORS_HEADERS = {
 export function getManifest() {
   return {
     id: "com.guirepo.tv.br",
-    version: "1.1.1",
+    version: "1.1.2",
     name: "GuiRepo TV & Esportes BR",
     description:
       "Canais ao Vivo e Agenda Esportiva unificados (BRFlix TV, EmbedTV, TV a Cabo, RedeCanais TV e Rei dos Embeds).",
@@ -372,7 +372,7 @@ export async function handleRequest(request) {
   const streamM = /^\/stream\/([^/]+)\/(.+)\.json$/i.exec(path);
   if (streamM) {
     const id = decodeURIComponent(streamM[2]);
-    const streams = await resolveStreamsById(id);
+    const streams = await resolveStreamsById(id, { probe: false });
     return jsonResponse(
       {
         streams: streams.map((s) => toStremioStream(s, baseOrigin))
