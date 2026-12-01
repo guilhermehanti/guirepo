@@ -150,14 +150,14 @@ internal class BRFlixBrowserStream : Closeable {
         val key = "$embed|$subbed"
         val cutoff = System.currentTimeMillis() - TimeUnit.MINUTES.toMillis(20)
         sessions.values.filter { it.touched < cutoff }.forEach { sessions.remove(it.id); it.close() }
-        sessions.values.firstOrNull { it.key == key }?.let { return local(it.id, "master") }
+        sessions.values.firstOrNull { it.key == key }?.let { return local(it.id, "master.m3u8") }
         while (sessions.size >= 16) {
             val oldest = sessions.values.minByOrNull { it.touched } ?: break
             sessions.remove(oldest.id); oldest.close()
         }
         val session = Session(provider, embed, subbed, key)
         sessions[session.id] = session
-        return local(session.id, "master")
+        return local(session.id, "master.m3u8")
     }
 
     private fun local(session: String, resource: String) =
@@ -226,7 +226,9 @@ internal class BRFlixBrowserStream : Closeable {
                     web.settings.javaScriptEnabled = true
                     web.settings.domStorageEnabled = true
                     web.settings.mediaPlaybackRequiresUserGesture = false
+                    web.settings.setSupportMultipleWindows(false)
                     web.webChromeClient = WebChromeClient()
+                    CookieManager.getInstance().setAcceptCookie(true)
                     CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
                     val cdn = "https://xn--80adalaab0boiodbce7addhh.delivery"
                     val videoOrigins = setOf(cdn, VIDSRC_PLAYER)
@@ -400,6 +402,7 @@ internal class BRFlixBrowserStream : Closeable {
         private fun complete() {
             val url = captured ?: return
             if (isNativeMedia || relay == null || master.isCompleted) return
+            runCatching { CookieManager.getInstance().flush() }
             relay?.postMessage("{\"action\":\"pause\"}")
             master.complete(url)
             dialog?.dismiss(); dialog = null
@@ -410,6 +413,7 @@ internal class BRFlixBrowserStream : Closeable {
         private fun completeNative() {
             val url = captured ?: return
             if (master.isCompleted) return
+            runCatching { CookieManager.getInstance().flush() }
             isNativeMedia = true
             capturedNativeOrigin?.let { origin ->
                 nativeRelays[origin]?.postMessage("{\"action\":\"stop\"}")
@@ -446,7 +450,7 @@ internal class BRFlixBrowserStream : Closeable {
 
         fun fetch(resource: String, range: String?): Pair<String, Reply> {
             val root = awaitRoot()
-            val url = if (resource == "master") root else resources[resource] ?: error("Recurso expirado")
+            val url = if (resource == "master" || resource == "master.m3u8") root else resources[resource] ?: error("Recurso expirado")
             rateLimited?.takeIf { it.first > System.currentTimeMillis() }?.let { return url to it.second }
             check(!disposed)
             val requestId = UUID.randomUUID().toString()
@@ -878,7 +882,7 @@ internal class BRFlixBrowserStream : Closeable {
                 session.awaitRoot()
                 if (session.isNativeMedia) {
                     when {
-                        resource == "master" -> {
+                        resource == "master" || resource == "master.m3u8" -> {
                             val (ct, body) = session.ensureNativePrepared()
                             write(client, 200, if (method == "HEAD") ByteArray(0) else body, ct, null)
                             return
