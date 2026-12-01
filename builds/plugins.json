@@ -87,10 +87,10 @@
     },
     {
         "iconUrl": "https://brflix.lat/favicon.png?v=2.3.2",
-        "fileHash": "sha256-40a1fd9d6a4130235758be017f5af52c7551d96adbf940250d24ede75aeb8596",
+        "fileHash": "sha256-15d503074f66424da999dcf9d2f15c00f2c67cd0c3a0173e7d27abc956fcfb8e",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 164688,
+        "fileSize": 165419,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -101,7 +101,7 @@
             "TvSeries",
             "Anime"
         ],
-        "version": 14,
+        "version": 15,
         "internalName": "BRFlix",
         "description": "Filmes, S\u00e9ries e Animes Dublados e Legendados em HD no BRFlix",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/BRFlix.cs3",
@@ -299,10 +299,10 @@
     },
     {
         "iconUrl": "https://www.pobreflixtvfilmes.com/assets/img/favicon.png",
-        "fileHash": "sha256-6c729ddc213ed87d1dc17267182ea9a29d4912cea3f1b1c6d5bb985a3be787f8",
+        "fileHash": "sha256-90dd0e50c349f5a1bdf082fdae1f28c7ce597911e3f8b7032bee6c921f5e2805",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 152504,
+        "fileSize": 153359,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -313,7 +313,7 @@
             "TvSeries",
             "Cartoon"
         ],
-        "version": 7,
+        "version": 8,
         "internalName": "PobreFlixTV",
         "description": "Filmes, S\u00e9ries e Anima\u00e7\u00f5es Dublados e Legendados em HD no PobreFlixTV",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/PobreFlixTV.cs3",
@@ -425,10 +425,10 @@
     },
     {
         "iconUrl": "https://www.ultracinetv.lat/wp-content/uploads/2024/07/cropped-favicon-300x300.png",
-        "fileHash": "sha256-71b9e01843843edc4432c39c3ee50591f596b5ef178bfa0cc0ecab9e6f2a09ac",
+        "fileHash": "sha256-6e47138092a9f7b090eee37aad0ff48323ef929fe9f249b5c8a471f192bb1aeb",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 173622,
+        "fileSize": 174535,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -438,7 +438,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 12,
+        "version": 13,
         "internalName": "UltraCineTV",
         "description": "Filmes e S\u00e9ries Dublados e Legendados em HD no UltraCineTV",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/UltraCineTV.cs3",
