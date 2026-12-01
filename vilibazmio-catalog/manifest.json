@@ -1,0 +1,23 @@
+{
+  "id": "org.guirepo.vilibazmio.favorites",
+  "version": "1.0.0",
+  "name": "Vilibazmio Favorite Films",
+  "description": "Ranking dos filmes favoritos (5★) de Vilibazmio no Letterboxd — catálogo estático sem Worker, integrado ao plugin Vilibazmio Archive.",
+  "logo": "https://archive.org/images/glogo.png",
+  "resources": [
+    "catalog"
+  ],
+  "types": [
+    "movie"
+  ],
+  "catalogs": [
+    {
+      "type": "movie",
+      "id": "vilibazmio_favorites",
+      "name": "Vilibazmio Favorite Films"
+    }
+  ],
+  "idPrefixes": [
+    "tt"
+  ]
+}

@@ -1,0 +1,1292 @@
+{
+  "metas": [
+    {
+      "id": "tt8185182",
+      "type": "movie",
+      "name": "Long Day's Journey Into Night",
+      "releaseInfo": "2018",
+      "description": "#1 — Vilibazmio Favorite Films (5★) • Direção: Bi Gan • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/8wUxYW7v2sahnFwipwzjRo8Z3sP.jpg"
+    },
+    {
+      "id": "tt0113834",
+      "type": "movie",
+      "name": "August in the Water",
+      "releaseInfo": "1995",
+      "description": "#2 — Vilibazmio Favorite Films (5★) • Direção: Gakuryu Ishii • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/7DSzmj7srsNMtiYntX2VeZEVufN.jpg"
+    },
+    {
+      "id": "tt8020896",
+      "type": "movie",
+      "name": "An Elephant Sitting Still",
+      "releaseInfo": "2018",
+      "description": "#3 — Vilibazmio Favorite Films (5★) • Direção: Hu Bo • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/bJfkDnsY9z9ohWdyzyCAqYZxbnS.jpg"
+    },
+    {
+      "id": "tt0243889",
+      "type": "movie",
+      "name": "Eureka",
+      "releaseInfo": "2000",
+      "description": "#4 — Vilibazmio Favorite Films (5★) • Direção: Shinji Aoyama • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/zuF4MXx6eXEo9AtOtYVfOUC8mqb.jpg"
+    },
+    {
+      "id": "tt0244316",
+      "type": "movie",
+      "name": "Yi Yi",
+      "releaseInfo": "2000",
+      "description": "#5 — Vilibazmio Favorite Films (5★) • Direção: Edward Yang • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/mR8dSQZI8X6Z1NClJhFrtJp636z.jpg"
+    },
+    {
+      "id": "tt0109424",
+      "type": "movie",
+      "name": "Chungking Express",
+      "releaseInfo": "1994",
+      "description": "#6 — Vilibazmio Favorite Films (5★) • Direção: Wong Kar-wai • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/43I9DcNoCzpyzK8JCkJYpHqHqGG.jpg"
+    },
+    {
+      "id": "tt0079944",
+      "type": "movie",
+      "name": "Stalker",
+      "releaseInfo": "1979",
+      "description": "#7 — Vilibazmio Favorite Films (5★) • Direção: Andrei Tarkovsky • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/1qhOyf5C4s9ZdvY8d5JDx9DFMeT.jpg"
+    },
+    {
+      "id": "tt1128075",
+      "type": "movie",
+      "name": "Love Exposure",
+      "releaseInfo": "2008",
+      "description": "#8 — Vilibazmio Favorite Films (5★) • Direção: Sion Sono • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/iCjpPMQRh1jcMQl7CZ5P2fR8aXN.jpg"
+    },
+    {
+      "id": "tt0283283",
+      "type": "movie",
+      "name": "Millennium Mambo",
+      "releaseInfo": "2001",
+      "description": "#9 — Vilibazmio Favorite Films (5★) • Direção: Hou Hsiao-hsien • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/wSc6tOp1yoAFbZqxG5XVGHcFvRN.jpg"
+    },
+    {
+      "id": "tt0118694",
+      "type": "movie",
+      "name": "In the Mood for Love",
+      "releaseInfo": "2000",
+      "description": "#10 — Vilibazmio Favorite Films (5★) • Direção: Wong Kar-wai • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/8BgGbbWiLNhPtkMkN0gGTnbtvBv.jpg"
+    },
+    {
+      "id": "tt0101985",
+      "type": "movie",
+      "name": "A Brighter Summer Day",
+      "releaseInfo": "1991",
+      "description": "#11 — Vilibazmio Favorite Films (5★) • Direção: Edward Yang • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/3l8fOAwiN3N5n3hHnZ51eog7Zu2.jpg"
+    },
+    {
+      "id": "tt0123948",
+      "type": "movie",
+      "name": "Cure",
+      "releaseInfo": "1997",
+      "description": "#12 — Vilibazmio Favorite Films (5★) • Direção: Kiyoshi Kurosawa • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/xNVJr9q6AtSbjosS6Ed9YirOkSo.jpg"
+    },
+    {
+      "id": "tt0064451",
+      "type": "movie",
+      "name": "A Touch of Zen",
+      "releaseInfo": "1970",
+      "description": "#13 — Vilibazmio Favorite Films (5★) • Direção: King Hu • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/pgveqayMFUIZbFqN87ghiKmmxt3.jpg"
+    },
+    {
+      "id": "tt0065834",
+      "type": "movie",
+      "name": "Heroic Purgatory",
+      "releaseInfo": "1970",
+      "description": "#14 — Vilibazmio Favorite Films (5★) • Direção: Yoshishige Yoshida • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/tTKXjxCDHdFztiT212xq9mBOX9G.jpg"
+    },
+    {
+      "id": "tt0297721",
+      "type": "movie",
+      "name": "All About Lily Chou-Chou",
+      "releaseInfo": "2001",
+      "description": "#15 — Vilibazmio Favorite Films (5★) • Direção: Shunji Iwai • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/pLBNmJUH9JYRCRsh349PJ22WpkS.jpg"
+    },
+    {
+      "id": "tt0072443",
+      "type": "movie",
+      "name": "Mirror",
+      "releaseInfo": "1975",
+      "description": "#16 — Vilibazmio Favorite Films (5★) • Direção: Andrei Tarkovsky • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/AttDP5OEsMxtHPPN7Z92p2Ntnmd.jpg"
+    },
+    {
+      "id": "tt0459804",
+      "type": "movie",
+      "name": "Flic",
+      "releaseInfo": "2005",
+      "description": "#17 — Vilibazmio Favorite Films (5★) • Direção: Masahiro Kobayashi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/ag6f6autKOL0uBSTdVIZ1YYp7AK.jpg"
+    },
+    {
+      "id": "tt0111341",
+      "type": "movie",
+      "name": "Satantango",
+      "releaseInfo": "1994",
+      "description": "#18 — Vilibazmio Favorite Films (5★) • Direção: Béla Tarr • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/hySy5g6xncM3U1iRsdPgYyahXM0.jpg"
+    },
+    {
+      "id": "tt0058625",
+      "type": "movie",
+      "name": "Woman in the Dunes",
+      "releaseInfo": "1964",
+      "description": "#19 — Vilibazmio Favorite Films (5★) • Direção: Hiroshi Teshigahara • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/rE6vtXBDXy3cjyFmxfsDese0Eo4.jpg"
+    },
+    {
+      "id": "tt1500689",
+      "type": "movie",
+      "name": "Café Noir",
+      "releaseInfo": "2009",
+      "description": "#20 — Vilibazmio Favorite Films (5★) • Direção: Jung Sung-il • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/6Ay8EadnuizFlRYRt5pBDjfbobb.jpg"
+    },
+    {
+      "id": "tt0047478",
+      "type": "movie",
+      "name": "Seven Samurai",
+      "releaseInfo": "1954",
+      "description": "#21 — Vilibazmio Favorite Films (5★) • Direção: Akira Kurosawa • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/lOMGc8bnSwQhS4XyE1S99uH8NXf.jpg"
+    },
+    {
+      "id": "tt14039582",
+      "type": "movie",
+      "name": "Drive My Car",
+      "releaseInfo": "2021",
+      "description": "#22 — Vilibazmio Favorite Films (5★) • Direção: Ryusuke Hamaguchi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/znXps7wPyYq8UDCfeyO2vfEIeRS.jpg"
+    },
+    {
+      "id": "tt8399288",
+      "type": "movie",
+      "name": "Memoria",
+      "releaseInfo": "2021",
+      "description": "#23 — Vilibazmio Favorite Films (5★) • Direção: Apichatpong Weerasethakul • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/mkJl2dVJnPgWAALCuIXJ61TlwHf.jpg"
+    },
+    {
+      "id": "tt0060107",
+      "type": "movie",
+      "name": "Andrei Rublev",
+      "releaseInfo": "1966",
+      "description": "#24 — Vilibazmio Favorite Films (5★) • Direção: Andrei Tarkovsky • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/jUihkn16SwPPIjuOyo6orHWUep6.jpg"
+    },
+    {
+      "id": "tt0156794",
+      "type": "movie",
+      "name": "Eternity and a Day",
+      "releaseInfo": "1998",
+      "description": "#25 — Vilibazmio Favorite Films (5★) • Direção: Theo Angelopoulos • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/wH8sfLJCqNjsIw8zkXpvxdSzj60.jpg"
+    },
+    {
+      "id": "tt0112913",
+      "type": "movie",
+      "name": "Fallen Angels",
+      "releaseInfo": "1995",
+      "description": "#26 — Vilibazmio Favorite Films (5★) • Direção: Wong Kar-wai • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/yyM9BPdwttK5LKZSLvHae7QPKo1.jpg"
+    },
+    {
+      "id": "tt0079886",
+      "type": "movie",
+      "name": "Legend of the Mountain",
+      "releaseInfo": "1979",
+      "description": "#27 — Vilibazmio Favorite Films (5★) • Direção: King Hu • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/94ZZwpRyTlstNNSw67jFxCJQhYr.jpg"
+    },
+    {
+      "id": "tt0478304",
+      "type": "movie",
+      "name": "The Tree of Life",
+      "releaseInfo": "2011",
+      "description": "#28 — Vilibazmio Favorite Films (5★) • Direção: Terrence Malick",
+      "poster": "https://image.tmdb.org/t/p/w500/l8cwuB5WJSoj4uMAsnzuHBOMaSJ.jpg"
+    },
+    {
+      "id": "tt0381668",
+      "type": "movie",
+      "name": "Tropical Malady",
+      "releaseInfo": "2004",
+      "description": "#29 — Vilibazmio Favorite Films (5★) • Direção: Apichatpong Weerasethakul • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/9WJ8ZSZp2NC7jSvweFLskldpzzg.jpg"
+    },
+    {
+      "id": "tt0212712",
+      "type": "movie",
+      "name": "2046",
+      "releaseInfo": "2004",
+      "description": "#30 — Vilibazmio Favorite Films (5★) • Direção: Wong Kar-wai • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/jIN65qw0Giplo4CshzMrxz204Wn.jpg"
+    },
+    {
+      "id": "tt0091670",
+      "type": "movie",
+      "name": "The Sacrifice",
+      "releaseInfo": "1986",
+      "description": "#31 — Vilibazmio Favorite Films (5★) • Direção: Andrei Tarkovsky • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/v7nEBG4ulpGol1QKC5EHnLomFa.jpg"
+    },
+    {
+      "id": "tt0109733",
+      "type": "movie",
+      "name": "Angel Dust",
+      "releaseInfo": "1994",
+      "description": "#32 — Vilibazmio Favorite Films (5★) • Direção: Gakuryu Ishii • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/oCCjvRIJJygkavmSg6DbtPOimWR.jpg"
+    },
+    {
+      "id": "tt0109066",
+      "type": "movie",
+      "name": "Vive L'Amour",
+      "releaseInfo": "1994",
+      "description": "#33 — Vilibazmio Favorite Films (5★) • Direção: Tsai Ming-liang • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/w5fAXsJaguGtLYLNAE2imEJnQxS.jpg"
+    },
+    {
+      "id": "tt0062622",
+      "type": "movie",
+      "name": "2001: A Space Odyssey",
+      "releaseInfo": "1968",
+      "description": "#34 — Vilibazmio Favorite Films (5★) • Direção: Stanley Kubrick • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/ve72VxNqjGM69Uky4WTo2bK6rfq.jpg"
+    },
+    {
+      "id": "tt29002950",
+      "type": "movie",
+      "name": "Resurrection",
+      "releaseInfo": "2025",
+      "description": "#35 — Vilibazmio Favorite Films (5★) • Direção: Bi Gan",
+      "poster": "https://image.tmdb.org/t/p/w500/n4YEPanrb976XfPKjSsHaIrlSt9.jpg"
+    },
+    {
+      "id": "tt0169858",
+      "type": "movie",
+      "name": "Neon Genesis Evangelion: The End of Evangelion",
+      "releaseInfo": "1997",
+      "description": "#36 — Vilibazmio Favorite Films (5★) • Direção: Kazuya Tsurumaki, Hideaki Anno • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/j6G24dqI4WgUtChhWjfnI4lnmiK.jpg"
+    },
+    {
+      "id": "tt0063198",
+      "type": "movie",
+      "name": "Death by Hanging",
+      "releaseInfo": "1968",
+      "description": "#37 — Vilibazmio Favorite Films (5★) • Direção: Nagisa Ōshima • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/tszrnBe8XACsDxLJjt1rKfFHfHi.jpg"
+    },
+    {
+      "id": "tt0056058",
+      "type": "movie",
+      "name": "Harakiri",
+      "releaseInfo": "1962",
+      "description": "#38 — Vilibazmio Favorite Films (5★) • Direção: Masaki Kobayashi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/5konZnIbcAxZjP616Cz5o9bKEfW.jpg"
+    },
+    {
+      "id": "tt0055233",
+      "type": "movie",
+      "name": "The Human Condition III: A Soldier's Prayer",
+      "releaseInfo": "1961",
+      "description": "#39 — Vilibazmio Favorite Films (5★) • Direção: Masaki Kobayashi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/pag7gyxSFe7vTl6riHfZ5Xci6q7.jpg"
+    },
+    {
+      "id": "tt1588895",
+      "type": "movie",
+      "name": "Uncle Boonmee Who Can Recall His Past Lives",
+      "releaseInfo": "2010",
+      "description": "#40 — Vilibazmio Favorite Films (5★) • Direção: Apichatpong Weerasethakul • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/kPFkC9EBvllCIuDTR7A0DSEK6gJ.jpg"
+    },
+    {
+      "id": "tt0056801",
+      "type": "movie",
+      "name": "8½",
+      "releaseInfo": "1963",
+      "description": "#41 — Vilibazmio Favorite Films (5★) • Direção: Federico Fellini • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/23VIf7zNxAgaXwIlvzd3IvOd9sY.jpg"
+    },
+    {
+      "id": "tt0165473",
+      "type": "movie",
+      "name": "Demons",
+      "releaseInfo": "1971",
+      "description": "#42 — Vilibazmio Favorite Films (5★) • Direção: Toshio Matsumoto • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/kUsODPIBhUdWz5N6jeXqrLIWOJu.jpg"
+    },
+    {
+      "id": "tt0057565",
+      "type": "movie",
+      "name": "High and Low",
+      "releaseInfo": "1963",
+      "description": "#43 — Vilibazmio Favorite Films (5★) • Direção: Akira Kurosawa • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/tgNjemQPG96uIezpiUiXFcer5ga.jpg"
+    },
+    {
+      "id": "tt0166924",
+      "type": "movie",
+      "name": "Mulholland Drive",
+      "releaseInfo": "2001",
+      "description": "#44 — Vilibazmio Favorite Films (5★) • Direção: David Lynch • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/x7A59t6ySylr1L7aubOQEA480vM.jpg"
+    },
+    {
+      "id": "tt0093593",
+      "type": "movie",
+      "name": "On the Silver Globe",
+      "releaseInfo": "1988",
+      "description": "#45 — Vilibazmio Favorite Films (5★) • Direção: Andrzej Żuławski • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/fOeMeTdGBlueTPtXgdamH8CkioX.jpg"
+    },
+    {
+      "id": "tt0249241",
+      "type": "movie",
+      "name": "Werckmeister Harmonies",
+      "releaseInfo": "2000",
+      "description": "#46 — Vilibazmio Favorite Films (5★) • Direção: Béla Tarr • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/ix3pquGqTkCW86UbVTdRcrhGEFm.jpg"
+    },
+    {
+      "id": "tt0047445",
+      "type": "movie",
+      "name": "Sansho the Bailiff",
+      "releaseInfo": "1954",
+      "description": "#47 — Vilibazmio Favorite Films (5★) • Direção: Kenji Mizoguchi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/cOBsWxFtEoqXIPx4JZP5E7g1WEo.jpg"
+    },
+    {
+      "id": "tt0060635",
+      "type": "movie",
+      "name": "Dragon Inn",
+      "releaseInfo": "1967",
+      "description": "#48 — Vilibazmio Favorite Films (5★) • Direção: King Hu • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/x1EVgOjZ4gfnRTFSZIsr1UoAx0W.jpg"
+    },
+    {
+      "id": "tt0228853",
+      "type": "movie",
+      "name": "Throw Away Your Books, Rally in the Streets",
+      "releaseInfo": "1971",
+      "description": "#49 — Vilibazmio Favorite Films (5★) • Direção: Shūji Terayama • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/2TW1nVMOKzly6q1eoAldfZ3HsP2.jpg"
+    },
+    {
+      "id": "tt0229553",
+      "type": "movie",
+      "name": "Mandala",
+      "releaseInfo": "1971",
+      "description": "#50 — Vilibazmio Favorite Films (5★) • Direção: Akio Jissoji • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/1CIk1d6k9vsn5VrZ7fhFibBwjWQ.jpg"
+    },
+    {
+      "id": "tt0096288",
+      "type": "movie",
+      "name": "Landscape in the Mist",
+      "releaseInfo": "1988",
+      "description": "#51 — Vilibazmio Favorite Films (5★) • Direção: Theo Angelopoulos • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/icNqzWxjwXuD6FSRtTWNj8sa5B1.jpg"
+    },
+    {
+      "id": "tt0064296",
+      "type": "movie",
+      "name": "Eros + Massacre",
+      "releaseInfo": "1969",
+      "description": "#52 — Vilibazmio Favorite Films (5★) • Direção: Yoshishige Yoshida • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/v8n58R9xGy6LXEV9LGuiRpTBe97.jpg"
+    },
+    {
+      "id": "tt0156610",
+      "type": "movie",
+      "name": "The Hole",
+      "releaseInfo": "1998",
+      "description": "#53 — Vilibazmio Favorite Films (5★) • Direção: Tsai Ming-liang • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/lsuvfxyCxlnkzc49hGMUmPDibCk.jpg"
+    },
+    {
+      "id": "tt0116922",
+      "type": "movie",
+      "name": "Lost Highway",
+      "releaseInfo": "1997",
+      "description": "#54 — Vilibazmio Favorite Films (5★) • Direção: David Lynch • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/5POhfNeFPIi4VUNwCTaK85sh98r.jpg"
+    },
+    {
+      "id": "tt0364569",
+      "type": "movie",
+      "name": "Oldboy",
+      "releaseInfo": "2003",
+      "description": "#55 — Vilibazmio Favorite Films (5★) • Direção: Park Chan-wook • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/pWDtjs568ZfOTMbURQBYuT4Qxka.jpg"
+    },
+    {
+      "id": "tt0069293",
+      "type": "movie",
+      "name": "Solaris",
+      "releaseInfo": "1972",
+      "description": "#56 — Vilibazmio Favorite Films (5★) • Direção: Andrei Tarkovsky • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/pgqj7QoBPWFLLKtLEpPmFYFRMgB.jpg"
+    },
+    {
+      "id": "tt0053114",
+      "type": "movie",
+      "name": "The Human Condition I: No Greater Love",
+      "releaseInfo": "1959",
+      "description": "#57 — Vilibazmio Favorite Films (5★) • Direção: Masaki Kobayashi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/q7godavx5XEbeVxEeqi4pmiOKdI.jpg"
+    },
+    {
+      "id": "tt0041154",
+      "type": "movie",
+      "name": "Late Spring",
+      "releaseInfo": "1949",
+      "description": "#58 — Vilibazmio Favorite Films (5★) • Direção: Yasujirō Ozu • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/iNtRSY2AGjW1VDXDR79bKsNUdus.jpg"
+    },
+    {
+      "id": "tt0377556",
+      "type": "movie",
+      "name": "Goodbye, Dragon Inn",
+      "releaseInfo": "2003",
+      "description": "#59 — Vilibazmio Favorite Films (5★) • Direção: Tsai Ming-liang • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/js1uTY2FuKspVRQWLudFkEteFI5.jpg"
+    },
+    {
+      "id": "tt0061065",
+      "type": "movie",
+      "name": "The Face of Another",
+      "releaseInfo": "1966",
+      "description": "#60 — Vilibazmio Favorite Films (5★) • Direção: Hiroshi Teshigahara • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/eUnFdf1Mf1b8AD3ChMPOCUfTBDQ.jpg"
+    },
+    {
+      "id": "tt0091355",
+      "type": "movie",
+      "name": "Terrorizers",
+      "releaseInfo": "1986",
+      "description": "#61 — Vilibazmio Favorite Films (5★) • Direção: Edward Yang • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/7uX1PVn9Tob81hqwdzAjqPeaXZO.jpg"
+    },
+    {
+      "id": "tt0120265",
+      "type": "movie",
+      "name": "Taste of Cherry",
+      "releaseInfo": "1997",
+      "description": "#62 — Vilibazmio Favorite Films (5★) • Direção: Abbas Kiarostami • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/vgPwjgbSdbYWrS1ty8TIZtmi6Tn.jpg"
+    },
+    {
+      "id": "tt0071381",
+      "type": "movie",
+      "name": "Céline and Julie Go Boating",
+      "releaseInfo": "1974",
+      "description": "#63 — Vilibazmio Favorite Films (5★) • Direção: Jacques Rivette • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/h62tGTMdVVUThFwl5b4EP18cBhb.jpg"
+    },
+    {
+      "id": "tt0077711",
+      "type": "movie",
+      "name": "Autumn Sonata",
+      "releaseInfo": "1978",
+      "description": "#64 — Vilibazmio Favorite Films (5★) • Direção: Ingmar Bergman • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/6beNbtCXv3GkzHkxkGYf38ib7v8.jpg"
+    },
+    {
+      "id": "tt0044741",
+      "type": "movie",
+      "name": "Ikiru",
+      "releaseInfo": "1952",
+      "description": "#65 — Vilibazmio Favorite Films (5★) • Direção: Akira Kurosawa • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/dgNTS4EQDDVfkzJI5msKuHu2Ei3.jpg"
+    },
+    {
+      "id": "tt0103935",
+      "type": "movie",
+      "name": "Rebels of the Neon God",
+      "releaseInfo": "1992",
+      "description": "#66 — Vilibazmio Favorite Films (5★) • Direção: Tsai Ming-liang • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/eVNOoFSpRnaCNSJwerAD0KkeibD.jpg"
+    },
+    {
+      "id": "tt0060827",
+      "type": "movie",
+      "name": "Persona",
+      "releaseInfo": "1966",
+      "description": "#67 — Vilibazmio Favorite Films (5★) • Direção: Ingmar Bergman • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/cl0HEZT8UfzLqaMrYTvGNHOfPYj.jpg"
+    },
+    {
+      "id": "tt0089603",
+      "type": "movie",
+      "name": "Mishima: A Life in Four Chapters",
+      "releaseInfo": "1985",
+      "description": "#68 — Vilibazmio Favorite Films (5★) • Direção: Paul Schrader • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/4kIXsE4SwUjO0eUqpolsHNO5GLH.jpg"
+    },
+    {
+      "id": "tt0156887",
+      "type": "movie",
+      "name": "Perfect Blue",
+      "releaseInfo": "1997",
+      "description": "#69 — Vilibazmio Favorite Films (5★) • Direção: Satoshi Kon • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/6WTiOCfDPP8XV4jqfloiVWf7KHq.jpg"
+    },
+    {
+      "id": "tt4780662",
+      "type": "movie",
+      "name": "Happy Hour",
+      "releaseInfo": "2015",
+      "description": "#70 — Vilibazmio Favorite Films (5★) • Direção: Ryusuke Hamaguchi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/vocqarMfsL4TtyDqf9eMD8FdqnR.jpg"
+    },
+    {
+      "id": "tt0075467",
+      "type": "movie",
+      "name": "The Fifth Seal",
+      "releaseInfo": "1976",
+      "description": "#71 — Vilibazmio Favorite Films (5★) • Direção: Zoltán Fábri • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/sXF5QK4pB1Nqklqq1zxQUaNC522.jpg"
+    },
+    {
+      "id": "tt0269746",
+      "type": "movie",
+      "name": "What Time Is It There?",
+      "releaseInfo": "2001",
+      "description": "#72 — Vilibazmio Favorite Films (5★) • Direção: Tsai Ming-liang • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/dRsZF1I4s4jx99wEyZyIsOpu3Uw.jpg"
+    },
+    {
+      "id": "tt0128364",
+      "type": "movie",
+      "name": "This Transient Life",
+      "releaseInfo": "1970",
+      "description": "#73 — Vilibazmio Favorite Films (5★) • Direção: Akio Jissoji • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/r9UJitBSy1DE9zZfOjWJuqn8Abg.jpg"
+    },
+    {
+      "id": "tt0938341",
+      "type": "movie",
+      "name": "Tokyo Sonata",
+      "releaseInfo": "2008",
+      "description": "#74 — Vilibazmio Favorite Films (5★) • Direção: Kiyoshi Kurosawa • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/6Y0ZRyh5eH7WLY4fcF92swhtgUz.jpg"
+    },
+    {
+      "id": "tt1685536",
+      "type": "movie",
+      "name": "Heaven's Story",
+      "releaseInfo": "2010",
+      "description": "#75 — Vilibazmio Favorite Films (5★) • Direção: Takahisa Zeze • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/mIC1Tn33ItVvcoObLNmVHEEtmst.jpg"
+    },
+    {
+      "id": "tt0050083",
+      "type": "movie",
+      "name": "12 Angry Men",
+      "releaseInfo": "1957",
+      "description": "#76 — Vilibazmio Favorite Films (5★) • Direção: Sidney Lumet • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/zhG3vKWyDRaZYoaww1UVAi29T9h.jpg"
+    },
+    {
+      "id": "tt0086022",
+      "type": "movie",
+      "name": "Nostalgia",
+      "releaseInfo": "1983",
+      "description": "#77 — Vilibazmio Favorite Films (5★) • Direção: Andrei Tarkovsky • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/fCYSidPXp3LpDa9wlLNv0gZvjyF.jpg"
+    },
+    {
+      "id": "tt7282468",
+      "type": "movie",
+      "name": "Burning",
+      "releaseInfo": "2018",
+      "description": "#78 — Vilibazmio Favorite Films (5★) • Direção: Lee Chang-dong • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/kXiF80o74fE9gf3Utf9moAI7ar0.jpg"
+    },
+    {
+      "id": "tt0093191",
+      "type": "movie",
+      "name": "Wings of Desire",
+      "releaseInfo": "1987",
+      "description": "#79 — Vilibazmio Favorite Films (5★) • Direção: Wim Wenders • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/iZQs2vUeCzvS1KfZJ6uYNCGJBBV.jpg"
+    },
+    {
+      "id": "tt0046438",
+      "type": "movie",
+      "name": "Tokyo Story",
+      "releaseInfo": "1953",
+      "description": "#80 — Vilibazmio Favorite Films (5★) • Direção: Yasujirō Ozu • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/g2YbTYKpY7N2yDSk7BfXZ18I5QV.jpg"
+    },
+    {
+      "id": "tt12477480",
+      "type": "movie",
+      "name": "Decision to Leave",
+      "releaseInfo": "2022",
+      "description": "#81 — Vilibazmio Favorite Films (5★) • Direção: Park Chan-wook",
+      "poster": "https://image.tmdb.org/t/p/w500/zI8KZ4EdLUymWKX1YEkpZ0gtPUa.jpg"
+    },
+    {
+      "id": "tt4613272",
+      "type": "movie",
+      "name": "Kaili Blues",
+      "releaseInfo": "2015",
+      "description": "#82 — Vilibazmio Favorite Films (5★) • Direção: Bi Gan • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/qLalOYSO378lfnBLTKydoCREtdb.jpg"
+    },
+    {
+      "id": "tt0046478",
+      "type": "movie",
+      "name": "Ugetsu",
+      "releaseInfo": "1953",
+      "description": "#83 — Vilibazmio Favorite Films (5★) • Direção: Kenji Mizoguchi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/r8RiuKTIYIJBjczBVsfeP5C00CJ.jpg"
+    },
+    {
+      "id": "tt0119250",
+      "type": "movie",
+      "name": "Fireworks",
+      "releaseInfo": "1997",
+      "description": "#84 — Vilibazmio Favorite Films (5★) • Direção: Takeshi Kitano • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/bWIo1nDJnSyGJvVt8bRw8PHBqo4.jpg"
+    },
+    {
+      "id": "tt0119698",
+      "type": "movie",
+      "name": "Princess Mononoke",
+      "releaseInfo": "1997",
+      "description": "#85 — Vilibazmio Favorite Films (5★) • Direção: Hayao Miyazaki • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/cMYCDADoLKLbB83g4WnJegaZimC.jpg"
+    },
+    {
+      "id": "tt0089881",
+      "type": "movie",
+      "name": "Ran",
+      "releaseInfo": "1985",
+      "description": "#86 — Vilibazmio Favorite Films (5★) • Direção: Akira Kurosawa • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/dGgiXMWDcS5aJTBEFu7bmaQPNox.jpg"
+    },
+    {
+      "id": "tt0125298",
+      "type": "movie",
+      "name": "His Motorbike, Her Island",
+      "releaseInfo": "1986",
+      "description": "#87 — Vilibazmio Favorite Films (5★) • Direção: Nobuhiko Obayashi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/uzMD0xrqGiJGkDmOY3bjiBQI0zK.jpg"
+    },
+    {
+      "id": "tt0101640",
+      "type": "movie",
+      "name": "Raise the Red Lantern",
+      "releaseInfo": "1991",
+      "description": "#88 — Vilibazmio Favorite Films (5★) • Direção: Zhang Yimou • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/j6MGZpg55cTqlHHwahBtzI2qQg1.jpg"
+    },
+    {
+      "id": "tt10399622",
+      "type": "movie",
+      "name": "Inside the Yellow Cocoon Shell",
+      "releaseInfo": "2023",
+      "description": "#89 — Vilibazmio Favorite Films (5★) • Direção: Phạm Thiên Ân • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/7k1QaP44m4jpavnmn1G1Fs2mGFD.jpg"
+    },
+    {
+      "id": "tt0165078",
+      "type": "movie",
+      "name": "After Life",
+      "releaseInfo": "1998",
+      "description": "#90 — Vilibazmio Favorite Films (5★) • Direção: Hirokazu Kore-eda • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/bs2M1hqAQl5LeAOPPRV4drwouZS.jpg"
+    },
+    {
+      "id": "tt0090952",
+      "type": "movie",
+      "name": "Peking Opera Blues",
+      "releaseInfo": "1986",
+      "description": "#91 — Vilibazmio Favorite Films (5★) • Direção: Tsui Hark • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/vZvm1TnsXMDcNmN4ByoiNCCYFZt.jpg"
+    },
+    {
+      "id": "tt0201517",
+      "type": "movie",
+      "name": "Charisma",
+      "releaseInfo": "1999",
+      "description": "#92 — Vilibazmio Favorite Films (5★) • Direção: Kiyoshi Kurosawa • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/vILXJXcTjBUZFsXViw2vmpxO0uv.jpg"
+    },
+    {
+      "id": "tt3119416",
+      "type": "movie",
+      "name": "Stray Dogs",
+      "releaseInfo": "2013",
+      "description": "#93 — Vilibazmio Favorite Films (5★) • Direção: Tsai Ming-liang • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/zRwQzUDQlGwCeHkRUTuCkIyaaJj.jpg"
+    },
+    {
+      "id": "tt0269856",
+      "type": "movie",
+      "name": "Ritual",
+      "releaseInfo": "2000",
+      "description": "#94 — Vilibazmio Favorite Films (5★) • Direção: Hideaki Anno • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/h88yVKhgPAaPNEllDqsuhpQOJeL.jpg"
+    },
+    {
+      "id": "tt0477731",
+      "type": "movie",
+      "name": "Syndromes and a Century",
+      "releaseInfo": "2006",
+      "description": "#95 — Vilibazmio Favorite Films (5★) • Direção: Apichatpong Weerasethakul • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/1XUMd93PRMUkCtE2NWn0zQb1NC6.jpg"
+    },
+    {
+      "id": "tt0101428",
+      "type": "movie",
+      "name": "La Belle Noiseuse",
+      "releaseInfo": "1991",
+      "description": "#96 — Vilibazmio Favorite Films (5★) • Direção: Jacques Rivette • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/n6f7I9RUdoDa9AgM9X2oAc3pk4l.jpg"
+    },
+    {
+      "id": "tt6887624",
+      "type": "movie",
+      "name": "Hanagatami",
+      "releaseInfo": "2017",
+      "description": "#97 — Vilibazmio Favorite Films (5★) • Direção: Nobuhiko Obayashi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/gk6q7uRWKHgHEnqQLttKy7Bqhee.jpg"
+    },
+    {
+      "id": "tt0353969",
+      "type": "movie",
+      "name": "Memories of Murder",
+      "releaseInfo": "2003",
+      "description": "#98 — Vilibazmio Favorite Films (5★) • Direção: Bong Joon Ho • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/jcgUjx1QcupGzjntTVlnQ15lHqy.jpg"
+    },
+    {
+      "id": "tt0050976",
+      "type": "movie",
+      "name": "The Seventh Seal",
+      "releaseInfo": "1957",
+      "description": "#99 — Vilibazmio Favorite Films (5★) • Direção: Ingmar Bergman • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/wcZ21zrOsy0b52AfAF50XpTiv75.jpg"
+    },
+    {
+      "id": "tt0408664",
+      "type": "movie",
+      "name": "Nobody Knows",
+      "releaseInfo": "2004",
+      "description": "#100 — Vilibazmio Favorite Films (5★) • Direção: Hirokazu Kore-eda • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/kDUUdWrbBBVqzSmm27pHFJcTvCU.jpg"
+    },
+    {
+      "id": "tt0103704",
+      "type": "movie",
+      "name": "A Scene at the Sea",
+      "releaseInfo": "1991",
+      "description": "#101 — Vilibazmio Favorite Films (5★) • Direção: Takeshi Kitano • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/uSwYQjd48iXVU8KHSSV9V6QYvBd.jpg"
+    },
+    {
+      "id": "tt0083922",
+      "type": "movie",
+      "name": "Fanny and Alexander",
+      "releaseInfo": "1982",
+      "description": "#102 — Vilibazmio Favorite Films (5★) • Direção: Ingmar Bergman • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/hINIehr41DPZ4jB0aKoymGJML4.jpg"
+    },
+    {
+      "id": "tt0402399",
+      "type": "movie",
+      "name": "The New World",
+      "releaseInfo": "2005",
+      "description": "#103 — Vilibazmio Favorite Films (5★) • Direção: Terrence Malick • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/dPyWMlQd54r3pK17GKG3iqjvNZ7.jpg"
+    },
+    {
+      "id": "tt0245429",
+      "type": "movie",
+      "name": "Spirited Away",
+      "releaseInfo": "2001",
+      "description": "#104 — Vilibazmio Favorite Films (5★) • Direção: Hayao Miyazaki • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/jUo8cNmU400WtZiJss45HNXlQ2e.jpg"
+    },
+    {
+      "id": "tt0374546",
+      "type": "movie",
+      "name": "Spring, Summer, Fall, Winter... and Spring",
+      "releaseInfo": "2003",
+      "description": "#105 — Vilibazmio Favorite Films (5★) • Direção: Kim Ki-duk • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/6SQQ5REuAz7k0FMQ9mSCT40T2LN.jpg"
+    },
+    {
+      "id": "tt0058604",
+      "type": "movie",
+      "name": "I Am Cuba",
+      "releaseInfo": "1964",
+      "description": "#106 — Vilibazmio Favorite Films (5★) • Direção: Mikhail Kalatozov • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/qQxv27Lae6Uph7iOEzyZ5BOZxJh.jpg"
+    },
+    {
+      "id": "tt0252335",
+      "type": "movie",
+      "name": "Love Torn in a Dream",
+      "releaseInfo": "2000",
+      "description": "#107 — Vilibazmio Favorite Films (5★) • Direção: Raúl Ruiz • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/aHkNArgS9kyX2BWnzv1n9LWDnCL.jpg"
+    },
+    {
+      "id": "tt0299977",
+      "type": "movie",
+      "name": "Hero",
+      "releaseInfo": "2002",
+      "description": "#108 — Vilibazmio Favorite Films (5★) • Direção: Zhang Yimou",
+      "poster": "https://image.tmdb.org/t/p/w500/1NBtOH3KPU9UUp1vzVHJ8qzdW88.jpg"
+    },
+    {
+      "id": "tt0064975",
+      "type": "movie",
+      "name": "Double Suicide",
+      "releaseInfo": "1969",
+      "description": "#109 — Vilibazmio Favorite Films (5★) • Direção: Masahiro Shinoda • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/xACR5JGGZsWCnP3j3CUOFhFpUoU.jpg"
+    },
+    {
+      "id": "tt2818654",
+      "type": "movie",
+      "name": "Cemetery of Splendor",
+      "releaseInfo": "2015",
+      "description": "#110 — Vilibazmio Favorite Films (5★) • Direção: Apichatpong Weerasethakul • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/pK5y82ISbaBWa87R5neub8qojDk.jpg"
+    },
+    {
+      "id": "tt0167260",
+      "type": "movie",
+      "name": "The Lord of the Rings: The Return of the King",
+      "releaseInfo": "2003",
+      "description": "#111 — Vilibazmio Favorite Films (5★) • Direção: Peter Jackson",
+      "poster": "https://image.tmdb.org/t/p/w500/rCzpDGLbOoPwLjy3OAm5NUPOTrC.jpg"
+    },
+    {
+      "id": "tt0100234",
+      "type": "movie",
+      "name": "Close-Up",
+      "releaseInfo": "1990",
+      "description": "#112 — Vilibazmio Favorite Films (5★) • Direção: Abbas Kiarostami • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/m9HG2N9ZKCmNN9qOHJTNyy18wn3.jpg"
+    },
+    {
+      "id": "tt0101765",
+      "type": "movie",
+      "name": "The Double Life of Véronique",
+      "releaseInfo": "1991",
+      "description": "#113 — Vilibazmio Favorite Films (5★) • Direção: Krzysztof Kieślowski • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/oqRyO9xrNBRaxqF9pCHHgLuaATx.jpg"
+    },
+    {
+      "id": "tt0209933",
+      "type": "movie",
+      "name": "Beau Travail",
+      "releaseInfo": "1999",
+      "description": "#114 — Vilibazmio Favorite Films (5★) • Direção: Claire Denis • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/m3FaQ55Ywk0oUBDrBVarHOcXZw6.jpg"
+    },
+    {
+      "id": "tt0071406",
+      "type": "movie",
+      "name": "Pastoral: To Die in the Country",
+      "releaseInfo": "1974",
+      "description": "#115 — Vilibazmio Favorite Films (5★) • Direção: Shūji Terayama • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/bnCaJFugZUZI0iACm9O2vbU24Af.jpg"
+    },
+    {
+      "id": "tt0081505",
+      "type": "movie",
+      "name": "The Shining",
+      "releaseInfo": "1980",
+      "description": "#116 — Vilibazmio Favorite Films (5★) • Direção: Stanley Kubrick",
+      "poster": "https://image.tmdb.org/t/p/w500/uAR0AWqhQL1hQa69UDEbb2rE5Wx.jpg"
+    },
+    {
+      "id": "tt0118845",
+      "type": "movie",
+      "name": "Happy Together",
+      "releaseInfo": "1997",
+      "description": "#117 — Vilibazmio Favorite Films (5★) • Direção: Wong Kar-wai • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/kO4KjUkQOfWSBw06Bdl7m6AlEP7.jpg"
+    },
+    {
+      "id": "tt0072684",
+      "type": "movie",
+      "name": "Barry Lyndon",
+      "releaseInfo": "1975",
+      "description": "#118 — Vilibazmio Favorite Films (5★) • Direção: Stanley Kubrick • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/gZFoY1aL5x7AlfCbLPp3ysAmHt6.jpg"
+    },
+    {
+      "id": "tt0120863",
+      "type": "movie",
+      "name": "The Thin Red Line",
+      "releaseInfo": "1998",
+      "description": "#119 — Vilibazmio Favorite Films (5★) • Direção: Terrence Malick • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/seMydAaoxQP6F0xbE1jOcTmn5Jr.jpg"
+    },
+    {
+      "id": "tt1316540",
+      "type": "movie",
+      "name": "The Turin Horse",
+      "releaseInfo": "2011",
+      "description": "#120 — Vilibazmio Favorite Films (5★) • Direção: Béla Tarr • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/2kSElneXSKmMsGL55k0CbPGqLbu.jpg"
+    },
+    {
+      "id": "tt0100271",
+      "type": "movie",
+      "name": "Nostos: The Return",
+      "releaseInfo": "1989",
+      "description": "#121 — Vilibazmio Favorite Films (5★) • Direção: Franco Piavoli • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/xDSH9Pxmj0MtXPYd0f8SiXdGJ88.jpg"
+    },
+    {
+      "id": "tt0063794",
+      "type": "movie",
+      "name": "War and Peace",
+      "releaseInfo": "1965",
+      "description": "#122 — Vilibazmio Favorite Films (5★) • Direção: Sergei Bondarchuk • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/tvMJ84g2lx2XusA29wvOeaanwWZ.jpg"
+    },
+    {
+      "id": "tt0120737",
+      "type": "movie",
+      "name": "The Lord of the Rings: The Fellowship of the Ring",
+      "releaseInfo": "2001",
+      "description": "#123 — Vilibazmio Favorite Films (5★) • Direção: Peter Jackson",
+      "poster": "https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg"
+    },
+    {
+      "id": "tt0084787",
+      "type": "movie",
+      "name": "The Thing",
+      "releaseInfo": "1982",
+      "description": "#124 — Vilibazmio Favorite Films (5★) • Direção: John Carpenter • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/tzGY49kseSE9QAKk47uuDGwnSCu.jpg"
+    },
+    {
+      "id": "tt6751668",
+      "type": "movie",
+      "name": "Parasite",
+      "releaseInfo": "2019",
+      "description": "#125 — Vilibazmio Favorite Films (5★) • Direção: Bong Joon Ho • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg"
+    },
+    {
+      "id": "tt4016934",
+      "type": "movie",
+      "name": "The Handmaiden",
+      "releaseInfo": "2016",
+      "description": "#126 — Vilibazmio Favorite Films (5★) • Direção: Park Chan-wook • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/dLlH4aNHdnmf62umnInL8xPlPzw.jpg"
+    },
+    {
+      "id": "tt0058888",
+      "type": "movie",
+      "name": "Red Beard",
+      "releaseInfo": "1965",
+      "description": "#127 — Vilibazmio Favorite Films (5★) • Direção: Akira Kurosawa • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/iYNH3Re0JSypoYaWvZtERUnNaJL.jpg"
+    },
+    {
+      "id": "tt0060196",
+      "type": "movie",
+      "name": "The Good, the Bad and the Ugly",
+      "releaseInfo": "1966",
+      "description": "#128 — Vilibazmio Favorite Films (5★) • Direção: Sergio Leone • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/bX2xnavhMYjWDoZp1VM6VnU1xwe.jpg"
+    },
+    {
+      "id": "tt2409302",
+      "type": "movie",
+      "name": "Why Don't You Play in Hell?",
+      "releaseInfo": "2013",
+      "description": "#129 — Vilibazmio Favorite Films (5★) • Direção: Sion Sono • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/6jVK9vvUDp9eH0JSIUgcvlrqdGa.jpg"
+    },
+    {
+      "id": "tt0303720",
+      "type": "movie",
+      "name": "Batang West Side",
+      "releaseInfo": "2001",
+      "description": "#130 — Vilibazmio Favorite Films (5★) • Direção: Lav Diaz • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/a04Jy9GTfMxJ1es3xoJ9UBZb86D.jpg"
+    },
+    {
+      "id": "tt14034966",
+      "type": "movie",
+      "name": "Wheel of Fortune and Fantasy",
+      "releaseInfo": "2021",
+      "description": "#131 — Vilibazmio Favorite Films (5★) • Direção: Ryusuke Hamaguchi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/z3xqVWOsetW6pSEgx1uiqXfzRet.jpg"
+    },
+    {
+      "id": "tt0156587",
+      "type": "movie",
+      "name": "Flowers of Shanghai",
+      "releaseInfo": "1998",
+      "description": "#132 — Vilibazmio Favorite Films (5★) • Direção: Hou Hsiao-hsien • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/9N3TdNbr5pyT69M5cHODmfc4zTs.jpg"
+    },
+    {
+      "id": "tt0327437",
+      "type": "movie",
+      "name": "The World",
+      "releaseInfo": "2004",
+      "description": "#133 — Vilibazmio Favorite Films (5★) • Direção: Frank Coraci",
+      "poster": "https://image.tmdb.org/t/p/w500/bBiMw6Jtg8tSTcEq8jFV7qk9TRW.jpg"
+    },
+    {
+      "id": "tt0082933",
+      "type": "movie",
+      "name": "Possession",
+      "releaseInfo": "1981",
+      "description": "#134 — Vilibazmio Favorite Films (5★) • Direção: Andrzej Żuławski • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/A9bnRn05riOKWftvQlLKa2gl51n.jpg"
+    },
+    {
+      "id": "tt1843287",
+      "type": "movie",
+      "name": "Like Someone in Love",
+      "releaseInfo": "2012",
+      "description": "#135 — Vilibazmio Favorite Films (5★) • Direção: Abbas Kiarostami • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/j1gotCDkKFmMdcSagxBUGalVbtt.jpg"
+    },
+    {
+      "id": "tt0043313",
+      "type": "movie",
+      "name": "Early Summer",
+      "releaseInfo": "1951",
+      "description": "#136 — Vilibazmio Favorite Films (5★) • Direção: Yasujirō Ozu • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/qVJsIMOYT7pNEldMttuATep6mtB.jpg"
+    },
+    {
+      "id": "tt0045112",
+      "type": "movie",
+      "name": "The Life of Oharu",
+      "releaseInfo": "1952",
+      "description": "#137 — Vilibazmio Favorite Films (5★) • Direção: Kenji Mizoguchi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/8sIZjJdLrXPxrSERSLese1gUIwt.jpg"
+    },
+    {
+      "id": "tt0050986",
+      "type": "movie",
+      "name": "Wild Strawberries",
+      "releaseInfo": "1957",
+      "description": "#138 — Vilibazmio Favorite Films (5★) • Direção: Ingmar Bergman • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/iyTD2QnySNMPUPE3IedZQipSWfz.jpg"
+    },
+    {
+      "id": "tt0064068",
+      "type": "movie",
+      "name": "Funeral Parade of Roses",
+      "releaseInfo": "1969",
+      "description": "#139 — Vilibazmio Favorite Films (5★) • Direção: Toshio Matsumoto • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/7cRQ6rSGajW2soWDr3voEN2rgYO.jpg"
+    },
+    {
+      "id": "tt10657812",
+      "type": "movie",
+      "name": "Labyrinth of Cinema",
+      "releaseInfo": "2019",
+      "description": "#140 — Vilibazmio Favorite Films (5★) • Direção: Nobuhiko Obayashi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/WZ19cH1sKO5uQ2lopM5oBdN4Zf.jpg"
+    },
+    {
+      "id": "tt0064040",
+      "type": "movie",
+      "name": "Army of Shadows",
+      "releaseInfo": "1969",
+      "description": "#141 — Vilibazmio Favorite Films (5★) • Direção: Jean-Pierre Melville • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/aqNZWM9bspt8zaDvVRIRiWxRVJ7.jpg"
+    },
+    {
+      "id": "tt0096908",
+      "type": "movie",
+      "name": "A City of Sadness",
+      "releaseInfo": "1989",
+      "description": "#142 — Vilibazmio Favorite Films (5★) • Direção: Hou Hsiao-hsien • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/n1aIYLgnrlsUrh77G2OdQT9NV1.jpg"
+    },
+    {
+      "id": "tt1087578",
+      "type": "movie",
+      "name": "Still Walking",
+      "releaseInfo": "2008",
+      "description": "#143 — Vilibazmio Favorite Films (5★) • Direção: Hirokazu Kore-eda • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/FWJbhAPdwiwKhUaAyz841jpYa1.jpg"
+    },
+    {
+      "id": "tt0424062",
+      "type": "movie",
+      "name": "Evolution of a Filipino Family",
+      "releaseInfo": "2004",
+      "description": "#144 — Vilibazmio Favorite Films (5★) • Direção: Lav Diaz • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/3Y5fOWPfjuKvjagRuIIF2fC1EGS.jpg"
+    },
+    {
+      "id": "tt0258885",
+      "type": "movie",
+      "name": "Platform",
+      "releaseInfo": "2000",
+      "description": "#145 — Vilibazmio Favorite Films (5★) • Direção: Jia Zhangke • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/kFsp0NVmzHskDVoCjbpc9Asy8dV.jpg"
+    },
+    {
+      "id": "tt0054130",
+      "type": "movie",
+      "name": "La Notte",
+      "releaseInfo": "1961",
+      "description": "#146 — Vilibazmio Favorite Films (5★) • Direção: Michelangelo Antonioni • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/xkd7wPJSIC76scBRHCFZ85uOH5d.jpg"
+    },
+    {
+      "id": "tt0053115",
+      "type": "movie",
+      "name": "The Human Condition II: Road to Eternity",
+      "releaseInfo": "1959",
+      "description": "#147 — Vilibazmio Favorite Films (5★) • Direção: Masaki Kobayashi • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/7jfv1C4t06VGenQxf3HbmLVmUHZ.jpg"
+    },
+    {
+      "id": "tt0415380",
+      "type": "movie",
+      "name": "Throw Down",
+      "releaseInfo": "2004",
+      "description": "#148 — Vilibazmio Favorite Films (5★) • Direção: Johnnie To • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/17pG3CUE1kAgKglQRB4qZYWGNsw.jpg"
+    },
+    {
+      "id": "tt0423866",
+      "type": "movie",
+      "name": "3-Iron",
+      "releaseInfo": "2004",
+      "description": "#149 — Vilibazmio Favorite Films (5★) • Direção: Kim Ki-duk • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/hr8ghKbdo3UGUROYafpN38Sohfe.jpg"
+    },
+    {
+      "id": "tt0048452",
+      "type": "movie",
+      "name": "Ordet",
+      "releaseInfo": "1955",
+      "description": "#150 — Vilibazmio Favorite Films (5★) • Direção: Carl Theodor Dreyer • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/c9Oef9uQEuadZlnvv8hphRmTIgx.jpg"
+    },
+    {
+      "id": "tt4768776",
+      "type": "movie",
+      "name": "Right Now, Wrong Then",
+      "releaseInfo": "2015",
+      "description": "#151 — Vilibazmio Favorite Films (5★) • Direção: Hong Sang-soo • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/hATTFb4eTiEWfKK6e1mX0zcfSLb.jpg"
+    },
+    {
+      "id": "tt0459666",
+      "type": "movie",
+      "name": "Three Times",
+      "releaseInfo": "2005",
+      "description": "#152 — Vilibazmio Favorite Films (5★) • Direção: Hou Hsiao-hsien • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/Ajd6uUZchc9AR2PHDaAiI79fFUl.jpg"
+    },
+    {
+      "id": "tt0111495",
+      "type": "movie",
+      "name": "Three Colours: Red",
+      "releaseInfo": "1994",
+      "description": "#153 — Vilibazmio Favorite Films (5★) • Direção: Krzysztof Kieślowski • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/JHmsBiX1tjCKqAul1lzC20WcAW.jpg"
+    },
+    {
+      "id": "tt0109685",
+      "type": "movie",
+      "name": "A Confucian Confusion",
+      "releaseInfo": "1994",
+      "description": "#154 — Vilibazmio Favorite Films (5★) • Direção: Edward Yang • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/sDEPrUoBf52AISJd5liP47ofKzp.jpg"
+    },
+    {
+      "id": "tt0115431",
+      "type": "movie",
+      "name": "Haru",
+      "releaseInfo": "1996",
+      "description": "#155 — Vilibazmio Favorite Films (5★) • Direção: Yoshimitsu Morita • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/rzXoCe9Cjw30G76FGwW51tPP2RR.jpg"
+    },
+    {
+      "id": "tt0114863",
+      "type": "movie",
+      "name": "Ulysses' Gaze",
+      "releaseInfo": "1995",
+      "description": "#156 — Vilibazmio Favorite Films (5★) • Direção: Theo Angelopoulos • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/AmRdjyd5nVBd06FzJT8xoTS43ct.jpg"
+    },
+    {
+      "id": "tt0052893",
+      "type": "movie",
+      "name": "Hiroshima Mon Amour",
+      "releaseInfo": "1959",
+      "description": "#157 — Vilibazmio Favorite Films (5★) • Direção: Alain Resnais • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/zieczjWnvalaxwX5EQASEx0on5f.jpg"
+    },
+    {
+      "id": "tt0113725",
+      "type": "movie",
+      "name": "Maborosi",
+      "releaseInfo": "1995",
+      "description": "#158 — Vilibazmio Favorite Films (5★) • Direção: Hirokazu Kore-eda",
+      "poster": "https://image.tmdb.org/t/p/w500/ri9sequtTo9K8I6AQoRbbBzU8F2.jpg"
+    },
+    {
+      "id": "tt0073198",
+      "type": "movie",
+      "name": "Jeanne Dielman, 23, quai du Commerce, 1080 Bruxelles",
+      "releaseInfo": "1975",
+      "description": "#159 — Vilibazmio Favorite Films (5★) • Direção: Chantal Akerman • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/fqfSu8Y1YSVFkoCJyiTXI6woYma.jpg"
+    },
+    {
+      "id": "tt0500092",
+      "type": "movie",
+      "name": "Serial Experiments Lain",
+      "releaseInfo": "1998",
+      "description": "#160 — Vilibazmio Favorite Films (5★) • Direção: Ito Maki • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/q1Pa8A42UUqBkxe6imU6qktyOkV.jpg"
+    },
+    {
+      "id": "tt0061971",
+      "type": "movie",
+      "name": "Two in the Shadow",
+      "releaseInfo": "1967",
+      "description": "#161 — Vilibazmio Favorite Films (5★) • Direção: Mikio Naruse • Disponível no Vilibazmio Archive",
+      "poster": "https://image.tmdb.org/t/p/w500/g2vXkiwEgkL3HkDyohqx8K8PFhZ.jpg"
+    }
+  ]
+}

@@ -30,6 +30,8 @@ class VilibazmioArchive : MainAPI() {
     override val supportedTypes = setOf(TvType.Movie)
 
     companion object {
+        private const val SHEET_HTML_URL =
+            "https://docs.google.com/spreadsheets/d/1feZ2FLcP7QGUhzy6pgrwyhSBDViXHk5h/htmlview/sheet?headers=true&gid=1446593859"
         private const val SHEET_CSV_URL =
             "https://docs.google.com/spreadsheets/d/1feZ2FLcP7QGUhzy6pgrwyhSBDViXHk5h/export?format=csv&gid=1446593859"
         private const val UA =
@@ -141,6 +143,7 @@ class VilibazmioArchive : MainAPI() {
     }
 
     override val mainPage = mainPageOf(
+        "cat:favorites" to "Vilibazmio favorite films",
         "cat:light" to "Streaming Leve (Até 8 GB)",
         "cat:br" to "Cinema Brasileiro Cult",
         "cat:masters" to "Grandes Mestres do Cinema",
@@ -240,6 +243,35 @@ class VilibazmioArchive : MainAPI() {
         return rows
     }
 
+    private suspend fun fetchSheetRows(): List<List<String>> {
+        // 1. Primário: htmlview/sheet via CDN do Google (não sofre HTTP 429)
+        try {
+            val doc = app.get(SHEET_HTML_URL, headers = DEFAULT_HEADERS, timeout = 25L).document
+            val rows = mutableListOf<List<String>>()
+            for (tr in doc.select("tr")) {
+                val tds = tr.select("td")
+                if (tds.size < 6) continue
+                val cols = MutableList(6) { idx -> tds[idx].text().trim() }
+                if (!cols[5].contains("archive.org/", ignoreCase = true)) {
+                    val href = tds[5].selectFirst("a[href]")?.attr("href").orEmpty()
+                    val m = Regex("""archive\.org/(?:details|download)/([^/?#&"]+)""", RegexOption.IGNORE_CASE).find(href)
+                    if (m != null) cols[5] = "https://archive.org/details/${m.groupValues[1]}"
+                }
+                rows.add(cols)
+            }
+            if (rows.size > 50) return rows
+        } catch (_: Exception) {
+        }
+
+        // 2. Fallback: CSV direto
+        return try {
+            val csvText = app.get(SHEET_CSV_URL, headers = DEFAULT_HEADERS, timeout = 20L).text
+            parseCsvRows(csvText)
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
     private suspend fun getCatalog(forceRefresh: Boolean = false): List<FilmEntry> {
         val now = System.currentTimeMillis()
         val current = cachedCatalog
@@ -253,19 +285,12 @@ class VilibazmioArchive : MainAPI() {
                 return@withLock cachedCatalog
             }
 
-            val csvText = try {
-                app.get(SHEET_CSV_URL, headers = DEFAULT_HEADERS, timeout = 20L).text
-            } catch (_: Exception) {
-                return@withLock cachedCatalog
-            }
-
-            val parsedRows = parseCsvRows(csvText)
+            val parsedRows = fetchSheetRows()
             val headerIdx = parsedRows.indexOfFirst { row ->
                 row.size >= 6 &&
                     row[0].trim().equals("Film Name", ignoreCase = true) &&
                     row[5].trim().contains("Archive", ignoreCase = true)
             }
-            if (headerIdx < 0) return@withLock cachedCatalog
 
             data class RawRow(
                 val rawName: String,
@@ -280,39 +305,63 @@ class VilibazmioArchive : MainAPI() {
 
             val grouped = linkedMapOf<String, MutableList<RawRow>>()
 
-            for (idx in (headerIdx + 1) until parsedRows.size) {
-                val cols = parsedRows[idx]
-                if (cols.size < 6) continue
-                val rawName = cols[0].trim()
-                val director = cols[1].trim()
-                val year = cols[2].trim().toIntOrNull()?.takeIf { it in 1880..2100 }
-                val sizeGb = cols[3].trim().replace(',', '.').toDoubleOrNull()
-                val enSubs = cols[4].trim().equals("yes", ignoreCase = true) ||
-                    cols[4].trim().equals("sim", ignoreCase = true)
-                val link = cols[5].trim()
+            if (headerIdx >= 0) {
+                for (idx in (headerIdx + 1) until parsedRows.size) {
+                    val cols = parsedRows[idx]
+                    if (cols.size < 6) continue
+                    val rawName = cols[0].trim()
+                    val director = cols[1].trim()
+                    val year = cols[2].trim().toIntOrNull()?.takeIf { it in 1880..2100 }
+                    val sizeGb = cols[3].trim().replace(',', '.').toDoubleOrNull()
+                    val enSubs = cols[4].trim().equals("yes", ignoreCase = true) ||
+                        cols[4].trim().equals("sim", ignoreCase = true)
+                    val link = cols[5].trim()
 
-                val archiveId = Regex("""archive\.org/(?:details|download)/([^/?#]+)""", RegexOption.IGNORE_CASE)
-                    .find(link)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotBlank() }
-                    ?: continue
-                if (rawName.isBlank()) continue
+                    val archiveId = Regex("""archive\.org/(?:details|download)/([^/?#]+)""", RegexOption.IGNORE_CASE)
+                        .find(link)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotBlank() }
+                        ?: continue
+                    if (rawName.isBlank()) continue
 
-                val cleanTitle = cleanFilmTitle(rawName, year)
-                val normTitle = normalize(cleanTitle)
-                if (normTitle.isBlank()) continue
+                    val cleanTitle = cleanFilmTitle(rawName, year)
+                    val normTitle = normalize(cleanTitle)
+                    if (normTitle.isBlank()) continue
 
-                val groupKey = "$normTitle|${year ?: 0}"
-                grouped.getOrPut(groupKey) { mutableListOf() }.add(
-                    RawRow(
-                        rawName = rawName,
-                        cleanTitle = cleanTitle,
-                        normTitle = normTitle,
-                        director = director,
-                        year = year,
-                        sizeGb = sizeGb,
-                        hasEnSubs = enSubs,
-                        archiveId = archiveId
+                    val groupKey = "$normTitle|${year ?: 0}"
+                    grouped.getOrPut(groupKey) { mutableListOf() }.add(
+                        RawRow(
+                            rawName = rawName,
+                            cleanTitle = cleanTitle,
+                            normTitle = normTitle,
+                            director = director,
+                            year = year,
+                            sizeGb = sizeGb,
+                            hasEnSubs = enSubs,
+                            archiveId = archiveId
+                        )
                     )
-                )
+                }
+            }
+
+            // Integra os filmes extras do ranking Vilibazmio Favorite Films verificados no Internet Archive
+            for (extra in VilibazmioFavorites.EXTRA_ARCHIVE_FILMS) {
+                val nt = normalize(extra.title)
+                if (nt.isBlank()) continue
+                val groupKey = "$nt|${extra.year ?: 0}"
+                val bucket = grouped.getOrPut(groupKey) { mutableListOf() }
+                if (bucket.none { it.archiveId.equals(extra.archiveId, ignoreCase = true) }) {
+                    bucket.add(
+                        RawRow(
+                            rawName = extra.title,
+                            cleanTitle = extra.title,
+                            normTitle = nt,
+                            director = extra.director,
+                            year = extra.year,
+                            sizeGb = extra.sizeGb,
+                            hasEnSubs = true,
+                            archiveId = extra.archiveId
+                        )
+                    )
+                }
             }
 
             val entries = grouped.map { (key, list) ->
@@ -368,6 +417,23 @@ class VilibazmioArchive : MainAPI() {
         if (catalog.isEmpty()) return newHomePageResponse(request.name, emptyList(), hasNext = false)
 
         val filtered: List<FilmEntry> = when (request.data) {
+            "cat:favorites" -> {
+                val byArchiveId = mutableMapOf<String, FilmEntry>()
+                for (e in catalog) {
+                    for (v in e.versions) {
+                        byArchiveId.putIfAbsent(v.archiveId.lowercase(Locale.ROOT), e)
+                    }
+                }
+                val seenKeys = mutableSetOf<String>()
+                VilibazmioFavorites.RANKED_FAVORITES.mapNotNull { rf ->
+                    val hit = byArchiveId[rf.archiveId.lowercase(Locale.ROOT)]
+                        ?: catalog.firstOrNull { e ->
+                            e.normalizedTitle == normalize(rf.title) &&
+                                (rf.year == null || e.year == null || abs(e.year - rf.year) <= 1)
+                        }
+                    if (hit != null && seenKeys.add(hit.key)) hit else null
+                }
+            }
             "cat:light" -> catalog
                 .filter { (it.minSizeGb ?: 999.0) <= LIGHT_STREAM_MAX_GB }
                 .sortedBy { it.minSizeGb ?: 999.0 }
