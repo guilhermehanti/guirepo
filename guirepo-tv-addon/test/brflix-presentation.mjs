@@ -19,7 +19,7 @@ console.log('BRFlix priority and two-team PNG cards passed.');
 let requests=0;
 const saved=new Map();
 globalThis.caches={default:{async match(key){return saved.get(key.url)?.clone();},async put(key,res){saved.set(key.url,res.clone());}}};
-globalThis.fetch=async()=>{requests++;return new Response(solid([255,0,0]));};
+globalThis.fetch=async(url,options)=>{assert.equal(options.redirect,'manual','Workers require manual redirects with current compatibility date');requests++;return new Response(solid([255,0,0]));};
 const req=new Request(eventPoster(ev,'https://addon.example'));
 assert.equal((await eventCardResponse(req,ev)).headers.get('content-type'),'image/png');
 assert.equal((await eventCardResponse(req,ev)).status,200);

@@ -4,7 +4,7 @@ const WIDTH = 480, HEIGHT = 270;
 const cardOf = event => event?.entries?.find(e => e.provider === "brflixtv" && e.card)?.card;
 export function eventPoster(event, origin = "") {
   return cardOf(event) && origin
-    ? `${origin}/event-card/${encodeURIComponent(event.id)}.png?live=${event.isLive ? 1 : 0}`
+    ? `${origin}/event-card/${encodeURIComponent(event.id)}.png?v=2&live=${event.isLive ? 1 : 0}`
     : event.poster;
 }
 
@@ -74,7 +74,7 @@ async function loadLogo(raw) {
   if(url.protocol!=='https:' || !['imagecache.365scores.com','a.espncdn.com'].includes(url.hostname)) throw new Error('Unsupported logo host');
   // The site displays small crests; avoid decoding unnecessarily large HD logos.
   url.pathname=url.pathname.replace(/w_\d+,h_\d+/g,"w_108,h_108").replace(/dpr_\d+/g,"dpr_1");
-  const res=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(8000)});
+  const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(8000)});
   if(!res.ok) throw new Error(`Logo HTTP ${res.status}`);
   const bytes=new Uint8Array(await res.arrayBuffer());
   if(bytes.length>512000) throw new Error('Logo too large');
