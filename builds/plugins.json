@@ -1,10 +1,10 @@
 [
     {
         "iconUrl": "https://animefire.one/favicons/favicon-192x192.png",
-        "fileHash": "sha256-afeb2d82c3b51b05c9a85d57ad7197276cc90bf84aad8bd31252765f330f4db9",
+        "fileHash": "sha256-48b331ee35cff4315766ab42e93d665b3b5d3263f56139ab9ff6213467f0a975",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 21202,
+        "fileSize": 22032,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -14,7 +14,7 @@
             "Anime",
             "AnimeMovie"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "AnimeFire",
         "description": "Animes e Filmes Dublados e Legendados em Full HD no AnimeFire",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/AnimeFire.cs3",
@@ -43,10 +43,10 @@
     },
     {
         "iconUrl": "https://www.anitube.zip/wp-content/uploads/cropped-Favicon6-192x192.png",
-        "fileHash": "sha256-d6de91718f557196d2db64934829637ac512a30e4a24553ce8b4d9f5a9d23b71",
+        "fileHash": "sha256-7763b69b0d285953171c5456c3599aa16d0429e3da4c98718fd684d901a80c9c",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 36019,
+        "fileSize": 43976,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -56,7 +56,7 @@
             "Anime",
             "AnimeMovie"
         ],
-        "version": 5,
+        "version": 6,
         "internalName": "AniTube",
         "description": "AniTube \u00e9 um site para assistir seus animes favoritos online e de onde quiser, temos uma lista completa com diversos animes recentes e antigos para voc\u00ea explorar e o melhor disso tudo \u00e9 a qualidade do nosso site que o diferencia de outros.",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/AniTube.cs3",
