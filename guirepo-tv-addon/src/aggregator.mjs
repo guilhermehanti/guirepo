@@ -5,6 +5,7 @@ import { getTvaCaboChannels, getTvaCaboEvents, resolveTvaCaboTarget } from "./pr
 import { getRedeCanaisTvChannels, resolveRedeCanaisTvChannel } from "./providers/redecanaistv.mjs";
 import { getReiDosEmbedsChannels, getReiDosEmbedsEvents, resolveReiDosEmbedsUrl } from "./providers/reidosembeds.mjs";
 import catalogSnapshot from "./catalog-snapshot.mjs";
+import { hasCatalogStorage, readCatalog } from "./catalog-store.mjs";
 
 const CHANNELS_TTL_MS = 2 * 60 * 1000;
 const EVENTS_TTL_MS = 5 * 60 * 1000;
@@ -75,13 +76,13 @@ function chooseBetterCategory(current, candidate) {
   return current;
 }
 
-async function loadUnifiedChannels(force = false) {
+export async function loadUnifiedChannels(force = false, suppliedLists = null) {
   const now = Date.now();
   if (!force && cache.channels && now - cache.channelsAt < CHANNELS_TTL_MS) {
     return cache.channels;
   }
 
-  const [brRes, emRes, rcRes, tvRes, rdeRes] = await Promise.allSettled([
+  const [brRes, emRes, rcRes, tvRes, rdeRes] = suppliedLists ? suppliedLists.map((value, i) => ({status:"fulfilled", value:i === 1 ? {channels:value} : value})) : await Promise.allSettled([
     getBrFlixChannels(),
     getEmbedTvCatalog(),
     getRedeCanaisTvChannels(),
@@ -204,13 +205,13 @@ function eventMatchKey(event, events) {
   return matches.size === 1 ? [...matches][0] : own;
 }
 
-async function loadUnifiedEvents(force = false) {
+export async function loadUnifiedEvents(force = false, suppliedLists = null) {
   const now = Date.now();
   if (!force && cache.events && now - cache.eventsAt < EVENTS_TTL_MS) {
     return cache.events;
   }
 
-  const [brRes, tvRes, emRes, rdeRes] = await Promise.allSettled([
+  const [brRes, tvRes, emRes, rdeRes] = suppliedLists ? suppliedLists.map((value, i) => ({status:"fulfilled", value:i === 2 ? {events:value} : value})) : await Promise.allSettled([
     getBrFlixEvents(),
     getTvaCaboEvents(),
     getEmbedTvCatalog(),
@@ -291,7 +292,7 @@ export function formatEventTitle(ev) {
 
 export async function getMetaById(id) {
   if (id.startsWith("grtv:ev:")) {
-    if (!cache.eventsMap.has(id)) await getUnifiedEvents();
+    await getUnifiedEvents();
     const ev = cache.eventsMap.get(id);
     if (!ev) return null;
     const providers = [...new Set(ev.entries.map((e) => e.providerLabel))].join(", ");
@@ -308,7 +309,7 @@ export async function getMetaById(id) {
   }
 
   if (id.startsWith("grtv:ch:")) {
-    if (!cache.channelsMap.has(id)) await getUnifiedChannels();
+    await getUnifiedChannels();
     const ch = cache.channelsMap.get(id);
     if (!ch) return null;
     const providers = [...new Set(ch.sources.map((s) => s.providerLabel))].join(", ");
@@ -466,7 +467,7 @@ export async function resolveStreamsById(id, { probe = true } = {}) {
   let rawStreams = [];
 
   if (id.startsWith("grtv:ev:")) {
-    if (!cache.eventsMap.has(id)) await getUnifiedEvents();
+    await getUnifiedEvents();
     const ev = cache.eventsMap.get(id);
     if (!ev) return [];
     const [directSettled, crossStreams] = await Promise.all([
@@ -478,7 +479,7 @@ export async function resolveStreamsById(id, { probe = true } = {}) {
       ...crossStreams
     ];
   } else if (id.startsWith("grtv:ch:")) {
-    if (!cache.channelsMap.has(id)) await getUnifiedChannels();
+    await getUnifiedChannels();
     const ch = cache.channelsMap.get(id);
     if (!ch) return [];
     const hasEmbedTv = ch.sources.some((s) => s.provider === "embedtv");
@@ -533,6 +534,14 @@ export async function resolveStreamsById(id, { probe = true } = {}) {
 // snapshots so a stream request does not rebuild every upstream catalog first.
 const pendingCatalogs = new Map();
 async function sharedCatalog(kind, force, loader, ttl) {
+  if (hasCatalogStorage()) {
+    const saved = await readCatalog(kind);
+    const items = saved?.items || (kind === "channels" ? catalogSnapshot : []);
+    cache[kind] = items;
+    cache[`${kind}Map`] = new Map(items.map(item => [item.id, item]));
+    cache[`${kind}At`] = Date.now();
+    return items;
+  }
   const stored = kind === "channels" ? cache.channels : cache.events;
   const at = kind === "channels" ? cache.channelsAt : cache.eventsAt;
   if (!force && stored && Date.now() - at < ttl) return stored;

@@ -20,8 +20,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Bundle provider channel catalog
-        run: node guirepo-tv-addon/build-catalog.mjs
+      - name: Validate catalog refresh
+        run: |
+          node guirepo-tv-addon/test/catalog-refresh.mjs
+          node guirepo-tv-addon/test/regression.mjs
+          node guirepo-tv-addon/test/redecanais.mjs
 
       - name: Check Cloudflare secrets
         id: cf_check
@@ -35,6 +38,13 @@ jobs:
             echo "configured=false" >> "$GITHUB_OUTPUT"
             echo "::notice::CLOUDFLARE_API_TOKEN e/ou CLOUDFLARE_ACCOUNT_ID ainda não configurados nos Secrets do repositório. Deploy automático pulado."
           fi
+
+      - name: Configure persistent catalog storage
+        if: steps.cf_check.outputs.configured == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node guirepo-tv-addon/prepare-cloudflare.mjs
 
       - name: Deploy to Cloudflare Workers
         if: steps.cf_check.outputs.configured == 'true'

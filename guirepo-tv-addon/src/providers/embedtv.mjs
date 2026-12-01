@@ -28,11 +28,13 @@ function normalizePlayerUrl(raw, channelId) {
   return `${BASE_URL}/${channelId}`;
 }
 
-export async function getEmbedTvCatalog() {
+export async function getEmbedTvCatalog({ strict = false } = {}) {
   try {
     const res = await fetchText(MAIN_SITE, { timeoutMs: 9000 });
+    if (strict && !res.ok) throw new Error(`Catalog HTTP ${res.status}`);
     if (!res.ok) return { channels: [], events: [] };
     const html = res.text;
+    if (strict && !/<section\b/i.test(html)) throw new Error("Invalid catalog HTML");
 
     const channels = [];
     const events = [];
@@ -101,7 +103,8 @@ export async function getEmbedTvCatalog() {
       }
     }
     return { channels, events };
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return { channels: [], events: [] };
   }
 }

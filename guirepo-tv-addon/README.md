@@ -30,8 +30,30 @@ npm test
 
 ## Deploy gratuito no Cloudflare Workers (para usar 24h sem o PC ligado)
 
+O workflow do GitHub cria/reutiliza o namespace KV `guirepo-tv-catalog` e vincula
+`CATALOG` antes de publicar. O token precisa de permissões de edição de Workers
+e de Workers KV. Para deploy manual, execute `node prepare-cloudflare.mjs` com
+`CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` definidos antes do comando abaixo.
+
 ```bash
 npx wrangler deploy
 ```
 
 Depois, adicione `https://<seu-worker>.workers.dev/manifest.json` na aba **Addons** do NuvioTV.
+
+## Atualização compartilhada dos catálogos
+
+- Agenda: a cada cinco minutos, com uma única gravação KV para todas as agendas.
+- Canais: um provedor por execução, nos minutos 2, 12, 22, 32 e 42 de cada hora.
+- Consultas dos usuários leem o catálogo salvo; não fazem descoberta de canais.
+- As páginas de cada canal continuam sendo resolvidas apenas ao abrir suas fontes.
+- Uma falha preserva os dados válidos daquele provedor e aumenta o intervalo entre
+  tentativas. Uma agenda vazia válida remove eventos encerrados. Em falhas prolongadas,
+  eventos sem atualização há mais de 30 minutos deixam de ser apresentados.
+- O catálogo incluído no código é a reserva inicial de canais, sem tokens de vídeo.
+- São 408 gravações KV programadas por dia (288 da agenda e 120 dos canais), além
+  da inicialização. Leituras e tráfego de reprodução dependem do uso do addon.
+- `/catalog-status` mostra contagens, última atualização e falhas por provedor.
+
+O cache local de leituras dura um minuto. O catálogo da agenda permite cache HTTP
+por dois minutos; o Nuvio precisa solicitar novamente a lista para mostrar mudanças.

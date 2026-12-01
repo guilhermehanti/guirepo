@@ -11,13 +11,14 @@ import {
 const BASE_URL = "https://reidosembeds.lat";
 const SOURCES_RE = /var\s+sources\s*=\s*(\[[\s\S]*?\]);/;
 
-async function fetchAgendaStatus(status, maxPages) {
+async function fetchAgendaStatus(status, maxPages, strict = false) {
   const out = [];
   for (let page = 1; page <= maxPages; page++) {
     const res = await fetchText(`${BASE_URL}/agenda?status=${status}&page=${page}`, {
       headers: { Referer: `${BASE_URL}/`, Origin: BASE_URL },
       timeoutMs: 8000
     });
+    if (strict && !res.ok) throw new Error(`Agenda HTTP ${res.status}`);
     if (!res.ok) break;
     const html = res.text;
     const cardRe = /<article\b[^>]*data-event-card[^>]*>([\s\S]*?)<\/article>/gi;
@@ -81,11 +82,11 @@ async function fetchAgendaStatus(status, maxPages) {
   return out;
 }
 
-export async function getReiDosEmbedsEvents() {
+export async function getReiDosEmbedsEvents({ strict = false } = {}) {
   try {
     const [liveEvents, allEvents] = await Promise.all([
-      fetchAgendaStatus("live", 3),
-      fetchAgendaStatus("all", 3)
+      fetchAgendaStatus("live", 3, strict),
+      fetchAgendaStatus("all", 3, strict)
     ]);
     const byUrl = new Map();
     for (const ev of [...liveEvents, ...allEvents]) {
@@ -95,7 +96,8 @@ export async function getReiDosEmbedsEvents() {
       }
     }
     return [...byUrl.values()];
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return [];
   }
 }
