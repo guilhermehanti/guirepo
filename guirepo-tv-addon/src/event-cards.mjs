@@ -75,7 +75,7 @@ async function loadLogo(raw) {
   // The site displays small crests; avoid decoding unnecessarily large HD logos.
   url.pathname=url.pathname.replace(/w_\d+,h_\d+/g,"w_108,h_108").replace(/dpr_\d+/g,"dpr_1");
   const res=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(8000)});
-  if(!res.ok) throw new Error('Logo unavailable');
+  if(!res.ok) throw new Error(`Logo HTTP ${res.status}`);
   const bytes=new Uint8Array(await res.arrayBuffer());
   if(bytes.length>512000) throw new Error('Logo too large');
   return bytes;
@@ -94,8 +94,8 @@ export async function eventCardResponse(request,event) {
     const response=new Response(png,{headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=86400','Access-Control-Allow-Origin':'*'}});
     await edge?.put(key,response.clone());
     return response;
-  } catch {
+  } catch (error) {
     // Do not cache incomplete cards. An upstream logo failure must not poison a day of images.
-    return Response.redirect(event.poster,302);
+    return new Response(null,{status:302,headers:{Location:event.poster,'Cache-Control':'no-store','X-Event-Card-Fallback':String(error.message).replace(/[^a-zA-Z0-9 ._-]/g,'').slice(0,120)}});
   }
 }
