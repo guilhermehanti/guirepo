@@ -397,7 +397,7 @@ class AnimesFHD : MainAPI() {
             ?: return false
 
         val epReferer = "$mainUrl/episod/$epId"
-        val json = try {
+        val primaryJson = try {
             JSONObject(
                 app.get(
                     "$mainUrl/api/episodes/$epId",
@@ -409,51 +409,132 @@ class AnimesFHD : MainAPI() {
             return false
         }
 
-        val epObj = json.optJSONObject("episode")
-        val subUrl = epObj?.optString("subtitle_url")?.trim()
-        if (!subUrl.isNullOrBlank()) {
-            subtitleCallback.invoke(
-                newSubtitleFile("Português", fixUrl(subUrl))
-            )
-        }
-
-        val sourcesArr = json.optJSONArray("sources") ?: return false
         data class RawSource(
             val label: String,
             val url: String,
             val kind: String,
             val audio: String,
-            val hasAss: Boolean
+            val hasAss: Boolean,
+            val referrerPolicy: String,
+            val epId: String,
+            val isPrimary: Boolean
         )
 
-        val sources = mutableListOf<RawSource>()
-        for (i in 0 until sourcesArr.length()) {
-            val s = sourcesArr.optJSONObject(i) ?: continue
-            val rawUrl = s.optString("url").trim()
-            if (rawUrl.isBlank()) continue
-            val kind = s.optString("media_kind").trim()
-            // s2/s11 require client-side Emby/Jellyfin session tokens; skip if client=1
-            if (rawUrl.contains("client=1")) continue
-            sources.add(
-                RawSource(
-                    label = s.optString("label").trim(),
-                    url = if (rawUrl.startsWith("http")) rawUrl else "$mainUrl$rawUrl",
-                    kind = kind,
-                    audio = s.optString("audio").trim(),
-                    hasAss = s.optBoolean("has_ass_subtitles", false)
+        val seenSubUrls = mutableSetOf<String>()
+        val allSources = mutableListOf<RawSource>()
+
+        suspend fun collectPayload(targetEpId: String, payload: JSONObject, fallbackAudio: String, isPrimary: Boolean) {
+            val epObj = payload.optJSONObject("episode")
+            val epAudio = fallbackAudio.ifBlank {
+                epObj?.optString("series_category")?.trim()?.lowercase().orEmpty()
+            }
+            val subUrl = epObj?.optString("subtitle_url")?.trim()
+            if (!subUrl.isNullOrBlank()) {
+                val resolvedSub = fixUrl(subUrl)
+                if (seenSubUrls.add(resolvedSub)) {
+                    subtitleCallback.invoke(newSubtitleFile("Português", resolvedSub))
+                }
+            }
+
+            val sourcesArr = payload.optJSONArray("sources") ?: return
+            var hasAnyAss = false
+            for (i in 0 until sourcesArr.length()) {
+                val s = sourcesArr.optJSONObject(i) ?: continue
+                val rawUrl = s.optString("url").trim()
+                if (rawUrl.isBlank()) continue
+                // s2/s11 require client-side Emby/Jellyfin session tokens; skip if client=1
+                if (rawUrl.contains("client=1")) continue
+                val kind = s.optString("media_kind").trim()
+                val hasAss = s.optBoolean("has_ass_subtitles", false)
+                if (hasAss) hasAnyAss = true
+                allSources.add(
+                    RawSource(
+                        label = s.optString("label").trim(),
+                        url = if (rawUrl.startsWith("http")) rawUrl else "$mainUrl$rawUrl",
+                        kind = kind,
+                        audio = s.optString("audio").trim().ifBlank { epAudio },
+                        hasAss = hasAss,
+                        referrerPolicy = s.optString("referrer_policy").trim().lowercase(),
+                        epId = targetEpId,
+                        isPrimary = isPrimary
+                    )
                 )
-            )
+            }
+
+            if (hasAnyAss && subUrl.isNullOrBlank()) {
+                val assUrl = "$mainUrl/api/subtitle?episode_id=$targetEpId"
+                if (seenSubUrls.add(assUrl)) {
+                    subtitleCallback.invoke(newSubtitleFile("Português (ASS)", assUrl))
+                }
+            }
         }
 
-        if (sources.any { it.hasAss } && subUrl.isNullOrBlank()) {
-            subtitleCallback.invoke(
-                newSubtitleFile("Português (ASS)", "$mainUrl/api/subtitle?episode_id=$epId")
-            )
+        // Collect primary episode sources
+        collectPayload(epId, primaryJson, fallbackAudio = "", isPrimary = true)
+
+        // Also fetch sibling audio version(s) of the SAME season/part (e.g. Legendado when opened
+        // from Dublado, or vice-versa) so both Dublado and Legendado servers appear in Fontes.
+        val siblingSpecs = mutableListOf<Pair<String, String>>()
+        val epIdLong = epId.toLongOrNull() ?: 0L
+        val primarySeriesId = primaryJson.optJSONObject("episode")?.optLong("series_id", 0L) ?: 0L
+        val seenEpIds = mutableSetOf(epId)
+        val versionsArr = primaryJson.optJSONArray("versions")
+        if (versionsArr != null) {
+            var targetSeason: Int? = null
+            var targetPart: Int? = null
+            for (i in 0 until versionsArr.length()) {
+                val v = versionsArr.optJSONObject(i) ?: continue
+                if (v.optLong("episode_id", 0L) == epIdLong ||
+                    (primarySeriesId > 0L && v.optLong("series_id", 0L) == primarySeriesId)
+                ) {
+                    targetSeason = v.optInt("season", 1)
+                    targetPart = v.optInt("part", 0)
+                    break
+                }
+            }
+            if (targetSeason != null) {
+                for (i in 0 until versionsArr.length()) {
+                    val v = versionsArr.optJSONObject(i) ?: continue
+                    if (v.optInt("season", 1) != targetSeason) continue
+                    if (v.optInt("part", 0) != targetPart) continue
+                    val sibId = v.optLong("episode_id", 0L).takeIf { it > 0L }?.toString() ?: continue
+                    if (!seenEpIds.add(sibId)) continue
+                    val sibAudio = v.optString("audio").trim().lowercase()
+                    siblingSpecs.add(sibId to sibAudio)
+                }
+            }
         }
 
-        val ordered = sources.sortedByDescending { serverPriority(it.kind) }
+        if (siblingSpecs.isNotEmpty()) {
+            val siblingPayloads = siblingSpecs.amap { (sibId, sibAudio) ->
+                val sibPayload = try {
+                    JSONObject(
+                        app.get(
+                            "$mainUrl/api/episodes/$sibId",
+                            headers = DEFAULT_HEADERS,
+                            referer = "$mainUrl/episod/$sibId"
+                        ).text
+                    )
+                } catch (_: Exception) {
+                    null
+                }
+                Triple(sibId, sibAudio, sibPayload)
+            }
+            siblingPayloads.forEach { (sibId, sibAudio, sibPayload) ->
+                if (sibPayload != null) {
+                    collectPayload(sibId, sibPayload, fallbackAudio = sibAudio, isPrimary = false)
+                }
+            }
+        }
+
+        val ordered = allSources
+            .distinctBy { it.url }
+            .sortedWith(
+                compareByDescending<RawSource> { it.isPrimary }
+                    .thenByDescending { serverPriority(it.kind) }
+            )
+
         var found = false
-
         ordered.forEach { src ->
             val isHls = src.url.contains(".m3u8", ignoreCase = true) ||
                 src.kind.lowercase() in setOf("s1", "s4", "s6")
@@ -461,6 +542,16 @@ class AnimesFHD : MainAPI() {
             val linkQuality = when (src.kind.lowercase()) {
                 "s4", "s13", "s1", "s5" -> Qualities.P1080.value
                 else -> Qualities.P720.value
+            }
+            val srcReferer = if (src.referrerPolicy == "no-referrer") "" else "$mainUrl/episod/${src.epId}"
+            val srcHeaders = if (src.referrerPolicy == "no-referrer") {
+                mapOf("User-Agent" to UA)
+            } else {
+                mapOf(
+                    "User-Agent" to UA,
+                    "Referer" to srcReferer,
+                    "Origin" to mainUrl
+                )
             }
 
             callback.invoke(
@@ -471,12 +562,8 @@ class AnimesFHD : MainAPI() {
                     type = linkType
                 ) {
                     this.quality = linkQuality
-                    this.referer = epReferer
-                    this.headers = mapOf(
-                        "User-Agent" to UA,
-                        "Referer" to epReferer,
-                        "Origin" to mainUrl
-                    )
+                    this.referer = srcReferer
+                    this.headers = srcHeaders
                 }
             )
             found = true
