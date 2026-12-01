@@ -446,10 +446,10 @@
     },
     {
         "iconUrl": "https://archive.org/images/glogo.png",
-        "fileHash": "sha256-2183f5243b8425204a5029a009b40827db6da75e91489b6559b7e3942c89e77c",
+        "fileHash": "sha256-8a7671db92ceaf0ebc890aec4c6e6d7d858c05ec5f73082578b9fbf62dad25e6",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 44049,
+        "fileSize": 58497,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -458,7 +458,7 @@
         "tvTypes": [
             "Movie"
         ],
-        "version": 1,
+        "version": 2,
         "internalName": "VilibazmioArchive",
         "description": "Vilibazmio Archive - Filmes cult e cinema mundial via Archive.org (atualizado automaticamente pela planilha)",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/VilibazmioArchive.cs3",
