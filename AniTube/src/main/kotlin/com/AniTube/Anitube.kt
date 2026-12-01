@@ -340,15 +340,63 @@ class AniTube : MainAPI() {
         }
 
         val isDubbed = rawTitle.contains("dublado", true) || audioType.contains("dublado", true)
+        val primaryAudio = if (isDubbed) "Dublado" else "Legendado"
+        val siblingAudio = if (isDubbed) "Legendado" else "Dublado"
         val seasonNumber = Regex("""(?:(\d+)\s*[ªaº°]?\s*temporada|temporada\s*(\d+)|season\s*(\d+))""", RegexOption.IGNORE_CASE)
             .find(rawTitle)?.groupValues?.drop(1)?.firstOrNull { it.isNotBlank() }?.toIntOrNull()?.takeIf { it > 0 } ?: 1
 
-        val episodesList = document.select(EPISODE_LIST).mapNotNull { element ->
+        val primaryEpPairs = document.select(EPISODE_LIST).mapNotNull { element ->
             val episodeTitle = element.text().trim()
-            val episodeUrl = element.attr("href")
+            val episodeUrl = element.attr("href").trim().takeIf { it.isNotBlank() } ?: return@mapNotNull null
             val epNumber = extractEpisodeNumber(episodeTitle) ?: 1
+            epNumber to fixUrl(episodeUrl)
+        }
 
-            newEpisode(episodeUrl) {
+        // Procura página irmã (Dublado <-> Legendado) do mesmo anime/temporada para oferecer ambos os áudios
+        val siblingEpMap = mutableMapOf<Int, String>()
+        if (primaryEpPairs.isNotEmpty() && title.length >= 2) {
+            try {
+                fun normKey(s: String): String = stripDiacritics(cleanTitle(s))
+                    .lowercase()
+                    .replace(Regex("""[^a-z0-9]+"""), " ")
+                    .trim()
+                val targetKey = normKey(title)
+                val encoded = java.net.URLEncoder.encode(title, "UTF-8")
+                val searchDoc = app.get("$mainUrl$SEARCH_PATH$encoded").document
+                val siblingPageUrl = searchDoc.select(ANIME_CARD).firstNotNullOfOrNull { card ->
+                    val href = card.selectFirst("a")?.attr("href")?.let { fixUrl(it) } ?: return@firstNotNullOfOrNull null
+                    if (href.trimEnd('/') == actualUrl.trimEnd('/')) return@firstNotNullOfOrNull null
+                    val cardTitle = card.selectFirst(TITLE_SELECTOR)?.text()?.trim() ?: return@firstNotNullOfOrNull null
+                    val cardDub = isDubbed(card) || cardTitle.contains("dublado", true)
+                    if (cardDub == isDubbed) return@firstNotNullOfOrNull null
+                    if (normKey(cardTitle) != targetKey) return@firstNotNullOfOrNull null
+                    val cardSeason = Regex("""(?:(\d+)\s*[ªaº°]?\s*temporada|temporada\s*(\d+)|season\s*(\d+))""", RegexOption.IGNORE_CASE)
+                        .find(cardTitle)?.groupValues?.drop(1)?.firstOrNull { it.isNotBlank() }?.toIntOrNull()?.takeIf { it > 0 } ?: 1
+                    if (cardSeason != seasonNumber) return@firstNotNullOfOrNull null
+                    href
+                }
+                if (siblingPageUrl != null) {
+                    val sibDoc = app.get(siblingPageUrl).document
+                    sibDoc.select(EPISODE_LIST).forEach { el ->
+                        val epUrl = el.attr("href").trim().takeIf { it.isNotBlank() } ?: return@forEach
+                        val epNum = extractEpisodeNumber(el.text().trim()) ?: return@forEach
+                        siblingEpMap.putIfAbsent(epNum, fixUrl(epUrl))
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        }
+
+        val primaryEpMap = primaryEpPairs.toMap()
+
+        val episodesList = primaryEpPairs.map { (epNumber, episodeUrl) ->
+            val altUrl = siblingEpMap[epNumber]
+            val epData = buildString {
+                append(episodeUrl)
+                append("|audio=").append(primaryAudio)
+                if (!altUrl.isNullOrBlank()) append("|alt=").append(altUrl)
+            }
+            newEpisode(epData) {
                 this.name = "Episódio $epNumber"
                 this.season = seasonNumber
                 this.episode = epNumber
@@ -356,8 +404,25 @@ class AniTube : MainAPI() {
             }
         }
 
+        val siblingEpisodesList = siblingEpMap.entries
+            .sortedBy { it.key }
+            .map { (epNumber, sibUrl) ->
+                val altUrl = primaryEpMap[epNumber]
+                val epData = buildString {
+                    append(sibUrl)
+                    append("|audio=").append(siblingAudio)
+                    if (!altUrl.isNullOrBlank()) append("|alt=").append(altUrl)
+                }
+                newEpisode(epData) {
+                    this.name = "Episódio $epNumber"
+                    this.season = seasonNumber
+                    this.episode = epNumber
+                    this.posterUrl = poster
+                }
+            }
+
         val allEpisodes = if (episodesList.isEmpty() && actualUrl.contains("/video/")) {
-            listOf(newEpisode(actualUrl) {
+            listOf(newEpisode("$actualUrl|audio=$primaryAudio") {
                 this.name = "Episódio $episodeNumber"
                 this.season = seasonNumber
                 this.episode = episodeNumber
@@ -378,21 +443,46 @@ class AniTube : MainAPI() {
             this.showStatus = showStatus
 
             if (sortedEpisodes.isNotEmpty()) addEpisodes(if (isDubbed) DubStatus.Dubbed else DubStatus.Subbed, sortedEpisodes)
+            if (siblingEpisodesList.isNotEmpty()) addEpisodes(if (isDubbed) DubStatus.Subbed else DubStatus.Dubbed, siblingEpisodesList)
         }
     }
-override suspend fun loadLinks(
-    data: String,
-    isCasting: Boolean,
-    subtitleCallback: (SubtitleFile) -> Unit,
-    callback: (ExtractorLink) -> Unit
-): Boolean {
-    val actualUrl = data.split("|poster=")[0]
-    
-return AniTubeVideoExtractor.extractVideoLinks(
-        url = actualUrl,
-        mainUrl = mainUrl,
-        name = name,
-        callback = callback
-    )
-}
+    override suspend fun loadLinks(
+        data: String,
+        isCasting: Boolean,
+        subtitleCallback: (SubtitleFile) -> Unit,
+        callback: (ExtractorLink) -> Unit
+    ): Boolean {
+        val cleanData = data.substringBefore("|poster=")
+        val parts = cleanData.split("|")
+        val primaryUrl = parts.firstOrNull()?.trim().orEmpty()
+        if (primaryUrl.isBlank()) return false
+
+        val primaryAudio = parts.firstOrNull { it.startsWith("audio=") }?.substringAfter("audio=")?.trim().orEmpty()
+        val altUrl = parts.firstOrNull { it.startsWith("alt=") }?.substringAfter("alt=")?.trim().orEmpty()
+        val altAudio = when (primaryAudio.lowercase()) {
+            "dublado" -> "Legendado"
+            "legendado" -> "Dublado"
+            else -> ""
+        }
+
+        val primaryOk = AniTubeVideoExtractor.extractVideoLinks(
+            url = primaryUrl,
+            mainUrl = mainUrl,
+            name = name,
+            audioLabel = primaryAudio,
+            callback = callback
+        )
+        val altOk = if (altUrl.isNotBlank() && altUrl != primaryUrl) {
+            AniTubeVideoExtractor.extractVideoLinks(
+                url = altUrl,
+                mainUrl = mainUrl,
+                name = name,
+                audioLabel = altAudio,
+                callback = callback
+            )
+        } else {
+            false
+        }
+        return primaryOk || altOk
+    }
 }

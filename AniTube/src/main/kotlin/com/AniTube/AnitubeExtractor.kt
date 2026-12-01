@@ -22,10 +22,27 @@ object AniTubeVideoExtractor {
         return "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36"
     }
     
+    private fun inferQualityFromTab(tabName: String): Int = when {
+        tabName.contains("FHD", ignoreCase = true) || tabName.contains("1080") -> 1080
+        tabName.contains("HD", ignoreCase = true) || tabName.contains("720") -> 720
+        tabName.contains("SD", ignoreCase = true) || tabName.contains("480") -> 480
+        else -> 720
+    }
+
+    private fun formatLinkName(base: String, audioLabel: String, detail: String): String {
+        val parts = listOfNotNull(
+            base.takeIf { it.isNotBlank() },
+            audioLabel.takeIf { it.isNotBlank() },
+            detail.takeIf { it.isNotBlank() }
+        )
+        return parts.joinToString(" • ")
+    }
+
     suspend fun extractVideoLinks(
         url: String,
         mainUrl: String,
         name: String,
+        audioLabel: String = "",
         callback: (ExtractorLink) -> Unit
     ): Boolean {
         return try {
@@ -59,16 +76,16 @@ object AniTubeVideoExtractor {
                 val iframeSrc = if (rawSrc.startsWith("//")) "https:$rawSrc" else rawSrc
                 val success = when {
                     iframeSrc.contains("anivideo.net", ignoreCase = true) -> {
-                        extractAniVideo(iframeSrc, tabName, url, name, callback)
+                        extractAniVideo(iframeSrc, tabName, url, name, audioLabel, callback)
                     }
                     iframeSrc.contains("videohls.php") || iframeSrc.contains(".m3u8") -> {
-                        extractHlsVideo(iframeSrc, tabName, url, name, callback)
+                        extractHlsVideo(iframeSrc, tabName, url, name, audioLabel, callback)
                     }
                     iframeSrc.contains("anitube.zip/") && !iframeSrc.contains("videohls.php") -> {
-                        extractFromProxy(iframeSrc, tabName, url, name, callback)
+                        extractFromProxy(iframeSrc, tabName, url, name, audioLabel, callback)
                     }
                     iframeSrc.contains("blogger.com") -> {
-                        extractBloggerDirect(iframeSrc, tabName, url, name, callback)
+                        extractBloggerDirect(iframeSrc, tabName, url, name, audioLabel, callback)
                     }
                     else -> false
                 }
@@ -88,6 +105,7 @@ object AniTubeVideoExtractor {
         tabName: String,
         referer: String,
         name: String,
+        audioLabel: String,
         callback: (ExtractorLink) -> Unit
     ): Boolean {
         return try {
@@ -121,9 +139,11 @@ object AniTubeVideoExtractor {
 
             if (urls.isEmpty()) return false
 
+            val quality = inferQualityFromTab(tabName)
             urls.forEachIndexed { idx, videoUrl ->
                 val isHls = videoUrl.contains(".m3u8", ignoreCase = true)
-                val label = if (urls.size > 1) "$name - $tabName (${idx + 1})" else "$name - $tabName"
+                val detail = if (urls.size > 1) "$tabName (${idx + 1})" else tabName
+                val label = formatLinkName(name, audioLabel, detail)
                 callback(
                     newExtractorLink(
                         source = "AniTube",
@@ -131,6 +151,7 @@ object AniTubeVideoExtractor {
                         url = videoUrl,
                         type = if (isHls) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
                     ) {
+                        this.quality = quality
                         this.referer = "https://api.anivideo.net/"
                         this.headers = mapOf(
                             "User-Agent" to desktopUa,
@@ -151,6 +172,7 @@ object AniTubeVideoExtractor {
         tabName: String,
         referer: String,
         name: String,
+        audioLabel: String,
         callback: (ExtractorLink) -> Unit
     ): Boolean {
         return try {
@@ -166,12 +188,7 @@ object AniTubeVideoExtractor {
                 iframeSrc
             }
             
-            val quality = when {
-                tabName.contains("FHD", ignoreCase = true) -> 1080
-                tabName.contains("HD", ignoreCase = true) -> 720
-                tabName.contains("SD", ignoreCase = true) -> 480
-                else -> 720
-            }
+            val quality = inferQualityFromTab(tabName)
             
             val qualityLabel = when(quality) {
                 1080 -> "FHD"
@@ -195,7 +212,7 @@ object AniTubeVideoExtractor {
                 callback(
                     newExtractorLink(
                         source = "AniTube",
-                        name = "$name ($qualityLabel)",
+                        name = formatLinkName(name, audioLabel, qualityLabel),
                         url = m3u8Link.url,
                         type = ExtractorLinkType.M3U8
                     ) {
@@ -222,6 +239,7 @@ object AniTubeVideoExtractor {
         tabName: String,
         referer: String,
         name: String,
+        audioLabel: String,
         callback: (ExtractorLink) -> Unit
     ): Boolean {
         val fullProxyUrl = if (proxyUrl.startsWith("http")) {
@@ -246,7 +264,7 @@ object AniTubeVideoExtractor {
         val bloggerIframe = proxyDoc.selectFirst("iframe[src*='blogger.com/video.g']") ?: return false
         val bloggerUrl = bloggerIframe.attr("src")
         
-        return extractBloggerDirect(bloggerUrl, tabName, referer, name, callback)
+        return extractBloggerDirect(bloggerUrl, tabName, referer, name, audioLabel, callback)
     }
     
     private suspend fun extractBloggerDirect(
@@ -254,6 +272,7 @@ object AniTubeVideoExtractor {
         tabName: String,
         referer: String,
         name: String,
+        audioLabel: String,
         callback: (ExtractorLink) -> Unit
     ): Boolean {
         val token = extractTokenFromUrl(bloggerUrl) ?: return false
@@ -323,7 +342,7 @@ object AniTubeVideoExtractor {
             callback(
                 newExtractorLink(
                     source = "AniTube",
-                    name = "$name ($qualityLabel)",
+                    name = formatLinkName(name, audioLabel, qualityLabel),
                     url = urlFinal,
                     type = ExtractorLinkType.VIDEO
                 ) {
