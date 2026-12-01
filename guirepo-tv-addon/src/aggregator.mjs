@@ -5,7 +5,7 @@ import { getTvaCaboChannels, getTvaCaboEvents, resolveTvaCaboTarget } from "./pr
 import { getRedeCanaisTvChannels, resolveRedeCanaisTvChannel } from "./providers/redecanaistv.mjs";
 import { getReiDosEmbedsChannels, getReiDosEmbedsEvents, resolveReiDosEmbedsUrl } from "./providers/reidosembeds.mjs";
 
-const CHANNELS_TTL_MS = 20 * 60 * 1000;
+const CHANNELS_TTL_MS = 2 * 60 * 1000;
 const EVENTS_TTL_MS = 5 * 60 * 1000;
 
 export const GENRES = [
@@ -27,6 +27,8 @@ const PROVIDER_PRIORITY = {
   tvacabo: 4,
   reidosembeds: 5
 };
+
+const lastGoodCatalogs = [];
 
 let cache = {
   channels: null,
@@ -94,6 +96,14 @@ export async function getUnifiedChannels(force = false) {
     rdeRes.status === "fulfilled" ? rdeRes.value : []
   ];
 
+  rawLists.forEach((list, i) => {
+    if (list.length) lastGoodCatalogs[i] = list;
+    else if (lastGoodCatalogs[i]) {
+      console.warn("[catalog-stale-fallback]", i);
+      rawLists[i] = lastGoodCatalogs[i];
+    }
+  });
+  rawLists.forEach((list, i) => console.info("[catalog]", ["brflixtv", "embedtv", "redecanaistv", "tvacabo", "reidosembeds"][i], list.length));
   const byKey = new Map();
   for (const list of rawLists) {
     for (const item of list) {
@@ -118,9 +128,8 @@ export async function getUnifiedChannels(force = false) {
         // Prefer cleaner shorter display name without FHD/HD noise if from higher-priority source
         group.category = chooseBetterCategory(group.category, item.category);
       }
-      // Keep at most 2 targets per provider for the same channel
-      const sameProvCount = group.sources.filter((s) => s.provider === item.provider).length;
-      if (sameProvCount < 2) {
+      // Preserve distinct upstream options, even when a provider supplies several.
+      if (!group.sources.some(s => s.provider === item.provider && JSON.stringify(s.target) === JSON.stringify(item.target))) {
         group.sources.push({
           provider: item.provider,
           providerLabel: item.providerLabel,
@@ -157,6 +166,7 @@ export async function getUnifiedChannels(force = false) {
 function normalizeTeamName(raw) {
   return stripDiacritics(String(raw || "").toLowerCase())
     .replace(/\bolympiakos\b/g, "olympiacos")
+    .replace(/\brb bragantino\b/g, "bragantino")
     .replace(/\bathletico\b/g, "atletico")
     .replace(/\b(fc|cf|ac|sc|ec|afc|sfc|club|clube|de|do|da)\b/g, " ")
     .replace(/[^a-z0-9]+/g, " ")
@@ -174,6 +184,23 @@ function normalizeEventKey(title) {
     if (a && b) return [a, b].sort().join("-x-");
   }
   return cleaned.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+function eventMatchKey(event, events) {
+  const own = normalizeEventKey(event.title);
+  if (/\s+(?:x|vs\.?|v\.|\u00d7)\s+/i.test(event.title)) return own;
+  const text = ` ${normalizeTeamName(event.title)} `;
+  const day = String(event.sortKey || "99999999").slice(0,8);
+  const matches = new Set();
+  for (const candidate of events) {
+    const teams = String(candidate.title).split(/\s+(?:x|vs\.?|v\.|\u00d7)\s+/i);
+    if (teams.length !== 2) continue;
+    const otherDay = String(candidate.sortKey || "99999999").slice(0,8);
+    if (day !== "99999999" && otherDay !== "99999999" && day !== otherDay) continue;
+    if (event.timeStr && candidate.timeStr && event.timeStr !== candidate.timeStr) continue;
+    if (teams.every(t => text.includes(` ${normalizeTeamName(t)} `))) matches.add(normalizeEventKey(candidate.title));
+  }
+  return matches.size === 1 ? [...matches][0] : own;
 }
 
 export async function getUnifiedEvents(force = false) {
@@ -199,13 +226,17 @@ export async function getUnifiedEvents(force = false) {
   // Deduplicate similar events across providers by normalized team/title key
   const byKey = new Map();
   for (const ev of rawEvents) {
-    const normTitle = normalizeEventKey(ev.title);
+    const normTitle = eventMatchKey(ev, rawEvents);
+    const day = String(ev.sortKey || "99999999").slice(0, 8);
+    const eventKey = `${normTitle}:${day}`;
     if (!normTitle) continue;
 
-    let group = byKey.get(normTitle);
+    let group = byKey.get(eventKey) || [...byKey.values()].find(g => g.titleKey === normTitle && (g.day === "99999999" || day === "99999999"));
     if (!group) {
       group = {
-        id: `grtv:ev:${normTitle.slice(0, 64)}`,
+        id: `grtv:ev:${eventKey}`,
+        titleKey: normTitle,
+        day,
         title: ev.title,
         competition: ev.competition || "",
         isLive: ev.isLive,
@@ -215,7 +246,7 @@ export async function getUnifiedEvents(force = false) {
         poster: ev.poster || null,
         entries: []
       };
-      byKey.set(normTitle, group);
+      byKey.set(eventKey, group);
     } else {
       if (ev.isLive && !group.isLive) {
         group.isLive = true;
@@ -271,7 +302,7 @@ export async function getMetaById(id) {
       background: ev.poster || undefined,
       posterShape: "landscape",
       genres: ["Esportes", ev.statusBadge],
-      description: `${ev.competition ? `${ev.competition} • ` : ""}Fontes ao vivo: ${providers}`
+      description: `${ev.competition ? `${ev.competition} • ` : ""}Agendas: ${providers}. Fontes de reproducao consultadas ao abrir.`
     };
   }
 
@@ -303,7 +334,7 @@ async function resolveSingleChannelSource(src) {
     case "embedtv":
       return resolveEmbedTvPlayer(t.playerUrl, `EmbedTV • ${src.name}`);
     case "redecanaistv":
-      return resolveRedeCanaisTvChannel(t.url);
+      return resolveRedeCanaisTvChannel(t);
     case "tvacabo":
       return resolveTvaCaboTarget(t.url, `TV a Cabo • ${src.name}`);
     case "reidosembeds":
@@ -337,8 +368,8 @@ async function resolveCrossProviderChannelsForEvent(ev) {
   const seenKeys = new Set();
 
   for (const entry of ev.entries || []) {
-    if (entry.provider !== "brflixtv") continue;
-    for (const t of entry.targets || []) {
+    const targets = entry.targets || (entry.embeds || []).map(em => ({ label: em.provider }));
+    for (const t of targets) {
       const raw = t.slug || t.label || "";
       const key = normalizeChannelKey(raw);
       if (!key || key.length < 3 || seenKeys.has(key)) continue;
@@ -347,7 +378,7 @@ async function resolveCrossProviderChannelsForEvent(ev) {
       if (seenKeys.has(altKey)) continue;
       seenKeys.add(key);
       channelCandidates.push({ key, altKey, label: t.label || raw });
-      if (channelCandidates.length >= 2) break;
+
     }
   }
   if (channelCandidates.length === 0) return [];
@@ -450,7 +481,10 @@ export async function resolveStreamsById(id) {
     const ch = cache.channelsMap.get(id);
     if (!ch) return [];
     const hasEmbedTv = ch.sources.some((s) => s.provider === "embedtv");
-    const tasks = ch.sources.map((src) => resolveSingleChannelSource(src));
+    const tasks = ch.sources.map((src) => resolveSingleChannelSource(src).then(list => {
+      console.info("[resolved]", src.provider, ch.key, list.length);
+      return list;
+    }));
     if (!hasEmbedTv) {
       tasks.push(resolveEmbedTvBySlug(ch.key, `EmbedTV • ${ch.name}`));
     }
@@ -463,7 +497,7 @@ export async function resolveStreamsById(id) {
   const deduped = [];
   for (const s of rawStreams) {
     if (!s || !s.url) continue;
-    const dedupKey = s.url.split("?")[0];
+    const dedupKey = JSON.stringify([s.url, s.referer || "", s.headers || {}]);
     const existing = byUrl.get(dedupKey);
     if (existing) {
       if (s.source && !existing.source.includes(s.source)) {
@@ -486,6 +520,8 @@ export async function resolveStreamsById(id) {
   const probed = await Promise.all(
     deduped.map(async (s) => ({ s, ok: await probeStreamLive(s) }))
   );
-  const alive = probed.filter((p) => p.ok).map((p) => p.s);
-  return alive.length > 0 ? alive : deduped;
+  for (const p of probed) {
+    if (!p.ok) console.warn("[probe-unconfirmed]", p.s.source, new URL(p.s.url).hostname);
+  }
+  return probed.sort((a, b) => Number(b.ok) - Number(a.ok)).map(({s, ok}) => ({...s, label: ok ? s.label : `${s.label} - Disponibilidade nao confirmada`}));
 }

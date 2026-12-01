@@ -7,7 +7,7 @@ import {
   resolveUrl
 } from "../http.mjs";
 
-const MAIN_SITE = "https://embedtv.cc";
+const MAIN_SITE = "https://embedtv.my";
 const BASE_URL = "https://w1.ebtv.lat";
 const BLOCKED_IDS = new Set(["sexyhot", "playboy"]);
 
@@ -126,7 +126,7 @@ export async function resolveEmbedTvBySlug(rawSlug, label = "EmbedTV") {
 export async function resolveEmbedTvPlayer(playerUrl, label = "EmbedTV") {
   try {
     let cleanUrl = normalizePlayerUrl(String(playerUrl || "").split("?")[0], "");
-    cleanUrl = cleanUrl.replace(/^https?:\/\/(?:ww\d+\.)?embedtv\.(?:cc|lat|cv)/i, BASE_URL);
+    cleanUrl = cleanUrl.replace(/^https?:\/\/(?:[a-z0-9-]+\.)?embedtv\.(?:cc|lat|cv|my)/i, BASE_URL);
     const res = await fetchText(cleanUrl, {
       headers: {
         Referer: `${MAIN_SITE}/`,

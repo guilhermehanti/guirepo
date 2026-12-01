@@ -17,7 +17,7 @@ const CORS_HEADERS = {
 export function getManifest() {
   return {
     id: "com.guirepo.tv.br",
-    version: "1.0.0",
+    version: "1.1.0",
     name: "GuiRepo TV & Esportes BR",
     description:
       "Canais ao Vivo e Agenda Esportiva unificados (BRFlix TV, EmbedTV, TV a Cabo, RedeCanais TV e Rei dos Embeds).",
@@ -130,7 +130,7 @@ function eventToMetaPreview(ev) {
     poster: ev.poster || undefined,
     posterShape: "landscape",
     genres: ["Esportes", ev.statusBadge],
-    description: `${ev.competition ? `${ev.competition} • ` : ""}${providers.join(", ")}`
+    description: `${ev.competition ? `${ev.competition} - ` : ""}Agendas: ${providers.join(", ")}. Fontes de reproducao consultadas ao abrir.`
   };
 }
 

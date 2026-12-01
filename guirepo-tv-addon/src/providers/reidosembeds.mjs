@@ -67,7 +67,13 @@ async function fetchAgendaStatus(status, maxPages) {
         timeStr,
         sortKey: `${dateKey}${timeStr || "99:99"}`,
         poster,
-        eventUrl
+        eventUrl,
+        targets: [...card.matchAll(/href=["'](https?:[^"']+)["']/gi)].flatMap(match => {
+          try {
+            const slug = new URL(decodeHtmlEntities(match[1])).searchParams.get("op");
+            return slug ? [{slug, label: slug}] : [];
+          } catch { return []; }
+        })
       });
     }
     if (!foundValid) break;
@@ -96,14 +102,18 @@ export async function getReiDosEmbedsEvents() {
 
 export async function getReiDosEmbedsChannels() {
   try {
-    const res = await fetchText(`${BASE_URL}/`, {
+    const channels = [];
+    const seen = new Set();
+    let next = `${BASE_URL}/`;
+    const visited = new Set();
+    while (next && !visited.has(next)) {
+    visited.add(next);
+    const res = await fetchText(next, {
       headers: { Referer: `${BASE_URL}/`, Origin: BASE_URL },
       timeoutMs: 8000
     });
-    if (!res.ok) return [];
+    if (!res.ok) break;
     const html = res.text;
-    const channels = [];
-    const seen = new Set();
     const cardRe = /<article\b[^>]*data-channel-card[^>]*>([\s\S]*?)<\/article>/gi;
     let m;
     while ((m = cardRe.exec(html)) !== null) {
@@ -124,6 +134,9 @@ export async function getReiDosEmbedsChannels() {
         poster: imgM ? resolveUrl(imgM[1], BASE_URL) : null,
         target: { kind: "reidosembeds", url }
       });
+    }
+    const link = /<a\b(?=[^>]*\brel=["']next["'])[^>]*href=["']([^"']+)["']/i.exec(html);
+    next = link ? new URL(decodeHtmlEntities(link[1]), BASE_URL).href : "";
     }
     return channels;
   } catch {
