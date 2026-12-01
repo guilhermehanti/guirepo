@@ -354,14 +354,19 @@ class AnimeFire : MainAPI() {
 
         if (onlineStreams.isEmpty()) return false
 
-        val matching = if (!preferredAudio.isNullOrBlank()) {
-            onlineStreams.filter { it.audio == preferredAudio }.ifEmpty { onlineStreams }
-        } else {
+        val ordered = if (!preferredAudio.isNullOrBlank()) {
             onlineStreams
+                .distinctBy { it.url }
+                .sortedWith(
+                    compareByDescending<StreamItem> { it.audio == preferredAudio }
+                        .thenByDescending { it.maxQuality }
+                )
+        } else {
+            onlineStreams.distinctBy { it.url }.sortedByDescending { it.maxQuality }
         }
 
         var found = false
-        matching.forEach { st ->
+        ordered.forEach { st ->
             val audioLabel = when (st.audio) {
                 "dublado" -> "Dublado"
                 "legendado" -> "Legendado"
