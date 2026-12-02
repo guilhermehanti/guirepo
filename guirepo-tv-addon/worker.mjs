@@ -13,6 +13,15 @@ export default {
           providers:Object.fromEntries(Object.entries(saved?.providers || {}).map(([key, value]) =>
             [key, {count:value.items.length, updatedAt:value.updatedAt || null, failures:value.failures, nextAttempt:value.nextAttempt}]))};
       }
+      const channelKey = new URL(request.url).searchParams.get("channel");
+      if (channelKey) {
+        const saved = await readCatalog("channels");
+        const channel = saved?.items.find(item => item.key === channelKey);
+        status.channel = {key:channelKey, embedtv:channel?.sources.filter(s => s.provider === "embedtv").map(s => {
+          const url = new URL(s.target?.playerUrl || "https://invalid.local");
+          return {kind:s.target?.kind, host:url.hostname, path:url.pathname};
+        }) || []};
+      }
       return Response.json({storage:Boolean(env.CATALOG), ...status});
     }
     return handleRequest(request);

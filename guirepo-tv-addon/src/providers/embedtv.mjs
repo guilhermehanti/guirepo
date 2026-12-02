@@ -140,7 +140,7 @@ export async function resolveEmbedTvPlayer(playerUrl, label = "EmbedTV") {
       },
       timeoutMs: 7000
     });
-    if (!res.ok) return [];
+    if (!res.ok) { console.warn("[embedtv-resolve]", new URL(cleanUrl).hostname, `HTTP ${res.status}`); return []; }
     const html = res.text;
     if (!html || /Content Removed by DMCA/i.test(html)) return [];
     let streamUrl = null;
@@ -162,7 +162,7 @@ export async function resolveEmbedTvPlayer(playerUrl, label = "EmbedTV") {
       if (dsM) streamUrl = dsM[1].replace(/\\\//g, "/");
     }
 
-    if (!streamUrl) return [];
+    if (!streamUrl) { console.warn("[embedtv-resolve]", new URL(cleanUrl).hostname, "no stream in HTML"); return []; }
     streamUrl = streamUrl.replace("xn--d1ma04s8hp12.cloudfront.lat", "d1ma04s8hp12.cloudfront.lat");
 
     const st = makeStream({
@@ -178,7 +178,8 @@ export async function resolveEmbedTvPlayer(playerUrl, label = "EmbedTV") {
       }
     });
     return st ? [st] : [];
-  } catch {
+  } catch (error) {
+    console.warn("[embedtv-resolve]", error.name, error.message);
     return [];
   }
 }
