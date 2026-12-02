@@ -299,10 +299,10 @@
     },
     {
         "iconUrl": "https://pluto.tv/favicon.ico",
-        "fileHash": "sha256-05f78d7b7d0f2b6cda2ef048220c15c97f8eb72e32409544b726bb1b7bcdfb5a",
+        "fileHash": "sha256-e2cd0f5e8b61bb2cec69a587c96fa44a36e46a2cab73b1025fedcefd159b7d70",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 62718,
+        "fileSize": 65728,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -313,7 +313,7 @@
             "TvSeries",
             "Anime"
         ],
-        "version": 1,
+        "version": 2,
         "internalName": "PlutoTV",
         "description": "Pluto TV Brasil (VOD) - Filmes, S\u00e9ries e Animes oficiais sem an\u00fancios (zero Cloudflare)",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/PlutoTV.cs3",
