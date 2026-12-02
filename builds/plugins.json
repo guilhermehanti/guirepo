@@ -173,10 +173,10 @@
     },
     {
         "iconUrl": "https://raw.githubusercontent.com/guilhermehanti/guirepo/main/icons/embedtv.png",
-        "fileHash": "sha256-7e1cfc647c5862b8705fc5e958a42dc45399852ae6521870e51f751f3f82bb2b",
+        "fileHash": "sha256-a2878f09da7f00e85671cae97a27b443b1549ef169bdb48547459c15eba1b240",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 14078,
+        "fileSize": 14277,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -185,7 +185,7 @@
         "tvTypes": [
             "Live"
         ],
-        "version": 5,
+        "version": 6,
         "internalName": "EmbedTV",
         "description": "Embed TV - O melhor site de TV online. ",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/EmbedTV.cs3",
