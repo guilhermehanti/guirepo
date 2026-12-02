@@ -21,8 +21,8 @@ class EmbedTv : MainAPI() {
     override val hasQuickSearch = true
     override val supportedTypes = setOf(TvType.Live)
 
-    private val mainSite = "https://embedtv.cc"
-    private val baseUrl = "https://ww0.embedtv.cc"
+    private val mainSite = "https://embedtv.my"
+    private val baseUrl = "https://w1.ebtv.lat"
 
     private val blockedChannels = listOf("sexyhot", "playboy")
 
@@ -41,12 +41,17 @@ class EmbedTv : MainAPI() {
 
     private fun normalizePlayerUrl(raw: String, channelId: String): String {
         val trimmed = raw.trim()
-        return when {
+        val resolved = when {
             trimmed.startsWith("http://") || trimmed.startsWith("https://") -> trimmed
             trimmed.startsWith("//") -> "https:$trimmed"
+            trimmed.startsWith("/") -> "$baseUrl$trimmed"
             trimmed.isNotBlank() -> "https://$trimmed"
             else -> "$baseUrl/$channelId"
         }
+        return resolved.replace(
+            Regex("""^https?://(?:(?:[a-z0-9-]+\.)?embedtv\.(?:cc|lat|cv|my)|delna76eiyecm\.cloudfront\.net)(?=/|$)""", RegexOption.IGNORE_CASE),
+            baseUrl
+        )
     }
 
     private fun extractArticleTitle(article: Element, isEvento: Boolean): String? {

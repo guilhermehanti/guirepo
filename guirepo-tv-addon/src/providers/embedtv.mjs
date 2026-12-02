@@ -24,8 +24,15 @@ function normalizePlayerUrl(raw, channelId) {
   const trimmed = String(raw || "").trim();
   if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed;
   if (trimmed.startsWith("//")) return `https:${trimmed}`;
+  if (trimmed.startsWith("/")) return `${BASE_URL}${trimmed}`;
   if (trimmed) return `https://${trimmed}`;
   return `${BASE_URL}/${channelId}`;
+}
+
+// Old catalog snapshots and bookmarks contain this retired player distribution.
+// Canonicalize player pages only; media CDN addresses are still discovered live.
+function currentPlayerUrl(url) {
+  return url.replace(/^https?:\/\/(?:(?:[a-z0-9-]+\.)?embedtv\.(?:cc|lat|cv|my)|delna76eiyecm\.cloudfront\.net)(?=\/|$)/i, BASE_URL);
 }
 
 export async function getEmbedTvCatalog({ strict = false } = {}) {
@@ -69,7 +76,7 @@ export async function getEmbedTvCatalog({ strict = false } = {}) {
 
         const inputM = /<input\b[^>]*readonly[^>]*value=["']([^"']+)["']|<input\b[^>]*value=["']([^"']+)["'][^>]*readonly/i.exec(body);
         const inputVal = (inputM && (inputM[1] || inputM[2])) || "";
-        const playerUrl = normalizePlayerUrl(inputVal, channelId);
+        const playerUrl = currentPlayerUrl(normalizePlayerUrl(inputVal, channelId));
         const poster = fixImageUrl(rawImg);
 
         if (isEvento) {
@@ -129,7 +136,7 @@ export async function resolveEmbedTvBySlug(rawSlug, label = "EmbedTV") {
 export async function resolveEmbedTvPlayer(playerUrl, label = "EmbedTV") {
   try {
     let cleanUrl = normalizePlayerUrl(String(playerUrl || "").split("?")[0], "");
-    cleanUrl = cleanUrl.replace(/^https?:\/\/(?:[a-z0-9-]+\.)?embedtv\.(?:cc|lat|cv|my)/i, BASE_URL);
+    cleanUrl = currentPlayerUrl(cleanUrl);
     const res = await fetchText(cleanUrl, {
       headers: {
         Referer: `${MAIN_SITE}/`,
