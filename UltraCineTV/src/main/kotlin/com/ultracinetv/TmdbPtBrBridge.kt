@@ -68,6 +68,63 @@ internal object TmdbPtBrBridge {
         return if (bestScore >= 0.72) bestUrl else null
     }
 
+    data class TmdbIdentity(
+        val tmdbId: Int,
+        val isMovie: Boolean,
+        val imdbId: String?,
+        val title: String,
+        val posterUrl: String?,
+        val plot: String?,
+        val year: Int?
+    )
+
+    suspend fun resolveIdentity(rawUrl: String): TmdbIdentity? {
+        val (tmdbId, isMovie) = parseTmdbTarget(rawUrl) ?: return null
+        val kind = if (isMovie) "movie" else "tv"
+        val urls = listOf(
+            "https://kairou.space/api/tmdb/$kind/$tmdbId?language=pt-BR&append_to_response=external_ids" to "https://kairou.space/",
+            "https://brflix.lat/tmdb-cached/$kind/$tmdbId?language=pt-BR&append_to_response=external_ids" to "https://brflix.lat/"
+        )
+        for ((u, ref) in urls) {
+            val text = try {
+                app.get(
+                    u,
+                    headers = mapOf(
+                        "User-Agent" to USER_AGENT,
+                        "Accept" to "application/json, */*",
+                        "Referer" to ref
+                    ),
+                    timeout = 8L
+                ).text
+            } catch (_: Exception) {
+                continue
+            }
+            val obj = runCatching { JSONObject(text) }.getOrNull() ?: continue
+            val title = if (isMovie) {
+                obj.optString("title").ifBlank { obj.optString("original_title") }.trim()
+            } else {
+                obj.optString("name").ifBlank { obj.optString("original_name") }.trim()
+            }
+            val imdbId = obj.optString("imdb_id").trim().takeIf { it.startsWith("tt") }
+                ?: obj.optJSONObject("external_ids")?.optString("imdb_id")?.trim()?.takeIf { it.startsWith("tt") }
+            val posterPath = obj.optString("poster_path").trim().takeIf { it.startsWith("/") }
+            val poster = posterPath?.let { "https://image.tmdb.org/t/p/w500$it" }
+            val plot = obj.optString("overview").trim().ifBlank { null }
+            val yearStr = if (isMovie) obj.optString("release_date") else obj.optString("first_air_date")
+            val year = yearStr.take(4).toIntOrNull()
+            return TmdbIdentity(
+                tmdbId = tmdbId,
+                isMovie = isMovie,
+                imdbId = imdbId,
+                title = title.ifBlank { "TMDB #$tmdbId" },
+                posterUrl = poster,
+                plot = plot,
+                year = year
+            )
+        }
+        return TmdbIdentity(tmdbId, isMovie, null, "TMDB #$tmdbId", null, null, null)
+    }
+
     private data class TmdbMeta(
         val ptTitle: String,
         val origTitle: String,

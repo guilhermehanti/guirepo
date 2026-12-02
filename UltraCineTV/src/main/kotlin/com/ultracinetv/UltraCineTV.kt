@@ -97,8 +97,9 @@ class UltraCineTV internal constructor(
     override suspend fun load(url: String): LoadResponse {
         if (TmdbPtBrBridge.isTmdbInput(url)) {
             val resolved = TmdbPtBrBridge.resolveUrl(url, ::search)
+            if (resolved != null) return load(resolved)
+            return loadDirectPainelAso(url)
                 ?: throw ErrorLoadingException("Não encontrado no UltraCineTV")
-            return load(resolved)
         }
         val doc = app.get(url).document
         val title = doc.selectFirst("h1.entry-title")?.text() ?: throw ErrorLoadingException("Título não encontrado")
@@ -148,6 +149,50 @@ class UltraCineTV internal constructor(
         return newMovieLoadResponse(title, url, TvType.Movie, panel) { posterUrl = poster; this.plot = plot }
     }
 
+    private suspend fun loadDirectPainelAso(rawTmdbUrl: String): LoadResponse? {
+        val idInfo = TmdbPtBrBridge.resolveIdentity(rawTmdbUrl) ?: return null
+        val panelBase = "https://www.painel-aso.sbs"
+        val ref = "https://www.startflix.biz/"
+        if (idInfo.isMovie) {
+            val imdb = idInfo.imdbId ?: return null
+            val panelUrl = "$panelBase/filme/$imdb"
+            val doc = runCatching { app.get(panelUrl, referer = ref, timeout = 10L).document }.getOrNull() ?: return null
+            if (doc.select("[data-source]").isEmpty()) return null
+            return newMovieLoadResponse(idInfo.title, panelUrl, TvType.Movie, panelUrl) {
+                posterUrl = idInfo.posterUrl
+                plot = idInfo.plot
+                year = idInfo.year
+            }
+        }
+        val panelUrl = "$panelBase/embed/${idInfo.tmdbId}"
+        val doc = runCatching { app.get(panelUrl, referer = ref, timeout = 10L).document }.getOrNull() ?: return null
+        val rawEpisodes = UltraCatalog.episodes(doc, panelBase)
+        if (rawEpisodes.isEmpty()) return null
+        val grouped = linkedMapOf<Pair<Int?, Int?>, MutableList<UltraCatalog.Episode>>()
+        for (ep in rawEpisodes) {
+            grouped.getOrPut(ep.season to ep.number) { mutableListOf() }.add(ep)
+        }
+        val episodes = grouped.entries.map { (key, list) ->
+            val (s, n) = key
+            val combinedData = list.distinctBy { it.url }.joinToString("||") { ep ->
+                val audio = ep.audio.trim()
+                if (audio.isNotBlank()) "${ep.url}#audio=$audio" else ep.url
+            }
+            val audios = list.map { it.audio.trim() }.filter { it.isNotBlank() }.distinct()
+            val epLabel = if (audios.size == 1) "Episódio ${n ?: ""} (${audios.first()})" else "Episódio ${n ?: ""}"
+            newEpisode(combinedData) {
+                season = s
+                episode = n
+                name = epLabel.trim()
+            }
+        }
+        return newTvSeriesLoadResponse(idInfo.title, panelUrl, TvType.TvSeries, episodes) {
+            posterUrl = idInfo.posterUrl
+            plot = idInfo.plot
+            year = idInfo.year
+        }
+    }
+
     override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit,
                                    callback: (ExtractorLink) -> Unit): Boolean {
         val targets = data.split("||").mapNotNull { raw ->
@@ -193,8 +238,34 @@ class UltraCineTV internal constructor(
                 try {
                     val resolved = when {
                         host.contains("byse") -> ByseResolver().resolve(source, targetUrl, label, subtitleCallback, callback)
+                        UpnsResolver.isUpnsUrl(source) -> UpnsResolver().resolve(source, targetUrl, label, callback)
                         (host == "abyssplayer.com" || host.endsWith(".abyssplayer.com")) && !isCasting ->
                             AbyssResolver(proxy).resolve(source, targetUrl, label, callback)
+                        VidSrcDirectResolver.isDirectVidSrcUrl(source) -> {
+                            val directOk = runCatching { VidSrcDirectResolver().resolve(source, label, callback) }.getOrDefault(false)
+                            if (directOk) {
+                                true
+                            } else if (!isCasting) {
+                                val displayLabel = if (label.contains("VidSrc", ignoreCase = true)) label else "VidSrc • Legendado"
+                                val baseRef = runCatching {
+                                    val u = URI(targetUrl)
+                                    "${u.scheme}://${u.authority}/"
+                                }.getOrDefault("$mainUrl/")
+                                deferredBrowserLinks.add(
+                                    newExtractorLink(
+                                        source = name,
+                                        name = displayLabel,
+                                        url = browserStreams.register("VidSrc", source, true, baseRef),
+                                        type = ExtractorLinkType.M3U8
+                                    ) {
+                                        this.quality = Qualities.Unknown.value
+                                    }
+                                )
+                                true
+                            } else {
+                                false
+                            }
+                        }
                         (host.contains("vidsrc.") || host.contains("stellarconductornexus.com") ||
                             host.contains("superflixapi.") || host.contains("warezcdn.")) && !isCasting -> {
                             val subbed = audioTag.contains("leg", ignoreCase = true) ||
