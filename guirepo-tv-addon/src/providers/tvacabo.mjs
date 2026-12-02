@@ -1,3 +1,4 @@
+import { isEmbedTvPlayerUrl, resolveEmbedTvPlayer } from "./embedtv.mjs";
 import {
   decodeBase64ToUtf8,
   fetchJson,
@@ -176,6 +177,7 @@ async function followPlayerChain(startUrl, initialReferer, label) {
 
   for (let hop = 0; hop <= 3; hop++) {
     try {
+      if (isEmbedTvPlayerUrl(currentUrl)) return resolveEmbedTvPlayer(currentUrl, label, "TV a Cabo");
       if (/(?:dailymotion\.com|youtube\.com|youtu\.be|twitch\.tv)/i.test(currentUrl)) return [];
       const res = await fetchText(currentUrl, { headers: { Referer: referer }, timeoutMs: 8000 });
       const rawHtml = res.text || "";

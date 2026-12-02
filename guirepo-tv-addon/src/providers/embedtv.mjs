@@ -29,10 +29,21 @@ function normalizePlayerUrl(raw, channelId) {
   return `${BASE_URL}/${channelId}`;
 }
 
-// Old catalog snapshots and bookmarks contain this retired player distribution.
-// Canonicalize player pages only; media CDN addresses are still discovered live.
+// Player frontends only: media CDN URLs must never be rewritten.
+const LEGACY_PLAYER_HOST = /^(?:(?:[a-z0-9-]+\.)?embedtv\.(?:cc|lat|cv|my)|delna76eiyecm\.cloudfront\.net)$/i;
+export function isEmbedTvPlayerUrl(raw) {
+  try {
+    const u = new URL(raw);
+    return /^https?:$/.test(u.protocol) &&
+      (LEGACY_PLAYER_HOST.test(u.hostname) || /^(?:[a-z0-9-]+\.)*ebtv\.lat$/i.test(u.hostname)) &&
+      !/\.(?:m3u8|mp4|ts|txt|woff|key)$/i.test(u.pathname);
+  } catch { return false; }
+}
 function currentPlayerUrl(url) {
-  return url.replace(/^https?:\/\/(?:(?:[a-z0-9-]+\.)?embedtv\.(?:cc|lat|cv|my)|delna76eiyecm\.cloudfront\.net)(?=\/|$)/i, BASE_URL);
+  try {
+    const u = new URL(url);
+    return isEmbedTvPlayerUrl(url) && LEGACY_PLAYER_HOST.test(u.hostname) ? `${BASE_URL}${u.pathname}${u.search}${u.hash}` : url;
+  } catch { return url; }
 }
 
 export async function getEmbedTvCatalog({ strict = false } = {}) {
@@ -133,7 +144,7 @@ export async function resolveEmbedTvBySlug(rawSlug, label = "EmbedTV") {
   return resolveEmbedTvPlayer(`${BASE_URL}/${mapped}`, label);
 }
 
-export async function resolveEmbedTvPlayer(playerUrl, label = "EmbedTV") {
+export async function resolveEmbedTvPlayer(playerUrl, label = "EmbedTV", source = "EmbedTV") {
   try {
     let cleanUrl = normalizePlayerUrl(String(playerUrl || "").split("?")[0], "");
     cleanUrl = currentPlayerUrl(cleanUrl);
@@ -173,7 +184,7 @@ export async function resolveEmbedTvPlayer(playerUrl, label = "EmbedTV") {
     streamUrl = streamUrl.replace("xn--d1ma04s8hp12.cloudfront.lat", "d1ma04s8hp12.cloudfront.lat");
 
     const st = makeStream({
-      source: "EmbedTV",
+      source,
       label,
       url: streamUrl,
       referer: `${BASE_URL}/`,

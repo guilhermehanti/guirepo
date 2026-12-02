@@ -1,3 +1,4 @@
+import { isEmbedTvPlayerUrl, resolveEmbedTvPlayer } from "./embedtv.mjs";
 import {
   fetchJson,
   fetchText,
@@ -201,6 +202,7 @@ async function resolveFallbackEmbed(embedUrl, label) {
   let referer = `${MAIN_URL}/futebol`;
   for (let hop = 0; hop < 3; hop++) {
     try {
+      if (isEmbedTvPlayerUrl(current)) return resolveEmbedTvPlayer(current, `BRFlix TV • ${label}`, "BRFlix TV");
       const res = await fetchText(current, { headers: { Referer: referer }, timeoutMs: 8000 });
       const html = res.text || "";
       const origin = originOf(current, MAIN_URL);
