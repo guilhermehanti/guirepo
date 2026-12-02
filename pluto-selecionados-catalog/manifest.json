@@ -1,0 +1,29 @@
+{
+  "id": "org.guirepo.pluto.selecionados",
+  "version": "1.0.0",
+  "name": "Pluto TV — Selecionados",
+  "description": "Catálogo estático com 80 filmes e séries selecionados da Pluto TV Brasil — sem Worker, integrado ao plugin PlutoTV.",
+  "logo": "https://images.pluto.tv/assets/images/default/pluto-tv-icon.png",
+  "resources": [
+    "catalog"
+  ],
+  "types": [
+    "movie",
+    "series"
+  ],
+  "catalogs": [
+    {
+      "type": "movie",
+      "id": "pluto_selecionados_movies",
+      "name": "Pluto TV • Selecionados (Filmes)"
+    },
+    {
+      "type": "series",
+      "id": "pluto_selecionados_series",
+      "name": "Pluto TV • Selecionados (Séries)"
+    }
+  ],
+  "idPrefixes": [
+    "tt"
+  ]
+}

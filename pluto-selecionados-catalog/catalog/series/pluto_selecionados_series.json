@@ -1,0 +1,562 @@
+{
+  "metas": [
+    {
+      "id": "tt0096657",
+      "type": "series",
+      "name": "Mr. Bean",
+      "releaseInfo": "1990–1995",
+      "description": "O infantil Mr. Bean usa a sua sagacidade invulgar para realizar tarefas do dia a dia.",
+      "poster": "https://images.metahub.space/poster/small/tt0096657/img",
+      "background": "https://images.metahub.space/background/medium/tt0096657/img"
+    },
+    {
+      "id": "tt1604099",
+      "type": "series",
+      "name": "Brilhante Victória",
+      "releaseInfo": "2010–2013",
+      "description": "Tori Vega e nova na Hollywood Arts, uma escola de jovens talentosos que querem ser artistas. Ela nunca achou que tinha talento, mas logo descobre que estava errada. Será que Tori conseguirá ser a estrela principal de sua nova vida?",
+      "poster": "https://images.metahub.space/poster/small/tt1604099/img",
+      "background": "https://images.metahub.space/background/medium/tt1604099/img"
+    },
+    {
+      "id": "tt2098220",
+      "type": "series",
+      "name": "Hunter x Hunter",
+      "releaseInfo": "2011–2014",
+      "description": "Gon sonha em seguir os passos de seu pai para se tornar um Caçador enquanto supera muitos obstáculos e faz novos amigos em sua jornada!",
+      "poster": "https://images.metahub.space/poster/small/tt2098220/img",
+      "background": "https://images.metahub.space/background/medium/tt2098220/img"
+    },
+    {
+      "id": "tt4129004",
+      "type": "series",
+      "name": "Escola de Rock",
+      "releaseInfo": "2016–2018",
+      "description": "Os talentosos estudantes da escola William B. Travis recebem a lição de suas vidas a pura música. Com a chegada do Professor Finn, toda a classe cai no rock de uma maneira que nem podiam imaginar.",
+      "poster": "https://images.metahub.space/poster/small/tt4129004/img",
+      "background": "https://images.metahub.space/background/medium/tt4129004/img"
+    },
+    {
+      "id": "tt1534184",
+      "type": "series",
+      "name": "Inuyasha The Final Act",
+      "releaseInfo": "2009–2010",
+      "description": "O meio-youkai Inuyasha e a estudante do colegial Agome nunca enfrentaram ameaça maior do que o vilão Narak. Com a Jóia de Quatro Almas quase completa, a busca pelos últimos fragmentos se intensifica, com uma batalha épica despontando no horizonte.",
+      "poster": "https://images.metahub.space/poster/small/tt1534184/img",
+      "background": "https://images.metahub.space/background/medium/tt1534184/img"
+    },
+    {
+      "id": "tt0409591",
+      "type": "series",
+      "name": "Naruto",
+      "releaseInfo": "2002–2007",
+      "description": "Na Vila Oculta da Folha vivem os ninjas mais habilidosos da região. Mas doze anos antes, um temível Lobo de Nove Caudas aterrorizou a vila até que ele foi capturado e seu espírito ficou preso dentro do corpo de um bebê: Naruto Uzumaki!",
+      "poster": "https://images.metahub.space/poster/small/tt0409591/img",
+      "background": "https://images.metahub.space/background/medium/tt0409591/img"
+    },
+    {
+      "id": "tt0363328",
+      "type": "series",
+      "name": "Drake & Josh",
+      "releaseInfo": "2004–2007",
+      "description": "Drake e Josh estudam na mesma classe, mas não têm nada em comum. Josh é certinho e bobão. Drake só pensa em tocar guitarra e paquerar. Imagine a reação da dupla quando descobrem que terão que dividir o mesmo quarto!",
+      "poster": "https://images.metahub.space/poster/small/tt0363328/img",
+      "background": "https://images.metahub.space/background/medium/tt0363328/img"
+    },
+    {
+      "id": "tt0904208",
+      "type": "series",
+      "name": "Californication",
+      "releaseInfo": "2007–2014",
+      "description": "Uma das lindas ex-namoradas de Hank aparece com uma grande surpresa que abala seu mundo, mas seu coração continua com Karen.",
+      "poster": "https://images.metahub.space/poster/small/tt0904208/img",
+      "background": "https://images.metahub.space/background/medium/tt0904208/img"
+    },
+    {
+      "id": "tt0290223",
+      "type": "series",
+      "name": "Inuyasha",
+      "releaseInfo": "2000–2004",
+      "description": "Agome embarca numa mística aventura atrás dos fragmentos da Jóia junto com Inuyasha e seus amigos!",
+      "poster": "https://images.metahub.space/poster/small/tt0290223/img",
+      "background": "https://images.metahub.space/background/medium/tt0290223/img"
+    },
+    {
+      "id": "tt0115200",
+      "type": "series",
+      "name": "Ei Arnold!",
+      "releaseInfo": "1996–2004",
+      "description": "Arnold é um garoto alegre que adora sua camisa e beisebol. A forma de bigorna de sua cabeça não o faz mais ou menos especial, seu verdadeiro encanto está em sua maneira de ver a vida e as experiências pelas quais passará com seus amigos.",
+      "poster": "https://images.metahub.space/poster/small/tt0115200/img",
+      "background": "https://images.metahub.space/background/medium/tt0115200/img"
+    },
+    {
+      "id": "tt0437043",
+      "type": "series",
+      "name": "Pronto-Socorro: Histórias de Emergência",
+      "releaseInfo": "2004–2020",
+      "description": "Estas histórias verídicas demonstram a natureza dramática da medicina praticada sob pressão. Veja como a mistura de experiência, tranquilidade sob pressão e habilidade em tomar decisões de um médico são desafiadas por circunstâncias imprevisíveis.",
+      "poster": "https://images.metahub.space/poster/small/tt0437043/img",
+      "background": "https://images.metahub.space/background/medium/tt0437043/img"
+    },
+    {
+      "id": "tt0247882",
+      "type": "series",
+      "name": "Detetives Médicos",
+      "releaseInfo": "1996–2011",
+      "description": "Arquivos Forenses é a série de crimes reais mais longa da história da televisão. Evidências e entrevistas com especialistas ajudam a resolver crimes reais, surtos de doenças e acidentes em todo o mundo.",
+      "poster": "https://images.metahub.space/poster/small/tt0247882/img",
+      "background": "https://images.metahub.space/background/medium/tt0247882/img"
+    },
+    {
+      "id": "pluto:3890002",
+      "type": "series",
+      "name": "Rota Especial",
+      "releaseInfo": "",
+      "description": "Como é ser um oficial da ROTA? O que eles enfrentam no dia-a-dia? Siga a ação da força de elite mais respeitada e preparada do estado de São Paulo, e uma das melhores do Brasil.",
+      "poster": "https://images.pluto.tv/series/63e3af261fdb9b001376c600/poster.jpg?fill=blur&fit=fill&fm=jpg&h=1000&q=75&w=694"
+    },
+    {
+      "id": "tt1159604",
+      "type": "series",
+      "name": "Crime 360",
+      "releaseInfo": "2008–2009",
+      "description": "Entre nas investigações conforme as teorias e provas ganham vida por meio de incríveis visualizações em CGI e fotografia 3D de última geração.",
+      "poster": "https://images.metahub.space/poster/small/tt1159604/img",
+      "background": "https://images.metahub.space/background/medium/tt1159604/img"
+    },
+    {
+      "id": "tt1730420",
+      "type": "series",
+      "name": "Casos de Polícia - Especial",
+      "releaseInfo": "1994–2000",
+      "description": "Confira neste especial crimes do dia a dia que impactam a vida de todos os brasileiros",
+      "poster": "https://images.pluto.tv/series/648b5e4858bf8200138a1257/poster_1769731201103.jpg?fill=blur&fit=fill&fm=jpg&h=1000&q=75&w=694"
+    },
+    {
+      "id": "tt10361854",
+      "type": "series",
+      "name": "Tunadas",
+      "releaseInfo": "2019–",
+      "description": "Suzane Carvalho é uma das mais famosas, internacionalmente, pilotas de kart. Ela irá pilotar em diferentes categorias também como por exemplo: motovelocidade, Fórmula Vee, kart e motocross. Tunadas é pura adrenalina!",
+      "poster": "https://live.metahub.space/poster/small/tt10361854/img",
+      "background": "https://live.metahub.space/background/medium/tt10361854/img"
+    },
+    {
+      "id": "tt6039912",
+      "type": "series",
+      "name": "Test Drive",
+      "releaseInfo": "2016–",
+      "description": "Test Drive é a mistura perfeita de adrenalina e velocidade, confira diversas categorias do automobilismo brasileiro e também pessoas comuns apaixonadas por velocidade, além dos bastidores dos eventos.",
+      "poster": "https://live.metahub.space/poster/small/tt6039912/img",
+      "background": "https://live.metahub.space/background/medium/tt6039912/img"
+    },
+    {
+      "id": "tt4767778",
+      "type": "series",
+      "name": "Lowrider Brasil",
+      "releaseInfo": "2014–2014",
+      "description": "Um carro rebaixado, com rodas raiadas, suspensão hidráulica e pintura brilhante. E que, além de tudo, pula. É o caríssimo automóvel dos sonhos de muitas pessoas. Mas para ser dono de um lowrider, não basta dinheiro: é preciso fazer por merecer.",
+      "poster": "https://live.metahub.space/poster/small/tt4767778/img",
+      "background": "https://live.metahub.space/background/medium/tt4767778/img"
+    },
+    {
+      "id": "tt10928562",
+      "type": "series",
+      "name": "Work in Progress: Por dentro da OSESP",
+      "releaseInfo": "2018–2018",
+      "description": "Uma viagem musical conduzida pela OSESP, uma das instituições de música clássica mais respeitadas do mundo, dentro da Sala São Paulo, um dos cartões postais mais bonitos da cidade.",
+      "poster": "https://live.metahub.space/poster/small/tt10928562/img",
+      "background": "https://live.metahub.space/background/medium/tt10928562/img"
+    },
+    {
+      "id": "tt3494560",
+      "type": "series",
+      "name": "Família do Zaralho",
+      "releaseInfo": "2013–",
+      "description": "Uma ode à típica família suburbana disfuncional com humor como espinha dorsal para enfrentar todas as situações. A mostra a forma como os personagens lidam de maneira absurda com os aspectos diários da vida.",
+      "poster": "https://images.metahub.space/poster/small/tt3494560/img",
+      "background": "https://images.metahub.space/background/medium/tt3494560/img"
+    },
+    {
+      "id": "tt0088559",
+      "type": "series",
+      "name": "MacGyver",
+      "releaseInfo": "1985–1992",
+      "description": "MacGyver (Richard Dean Anderson) é um herói contemporâneo e ídolo, que aplica seu conhecimento científico a itens simples, a fim de criar para si mesmo e para os outros, maneiras de escapar de perigos.",
+      "poster": "https://images.metahub.space/poster/small/tt0088559/img",
+      "background": "https://images.metahub.space/background/medium/tt0088559/img"
+    },
+    {
+      "id": "pluto:4040046",
+      "type": "series",
+      "name": "A Grande Coleção Chaplin",
+      "releaseInfo": "",
+      "description": "Nesta Grande Coleção acompanhe todas as performances do maior mestre da comédia de todos.",
+      "poster": "https://images.pluto.tv/series/5fa5ba18758097001a04dd48/poster_1747082521145.jpg?fill=blur&fit=fill&fm=jpg&h=1000&q=75&w=694"
+    },
+    {
+      "id": "tt6048072",
+      "type": "series",
+      "name": "Terra Brasil - Guias",
+      "releaseInfo": "2017–",
+      "description": "Acompanhe um engenheiro agrônomo, um botânico, e uma cozinheira aventureira viajando pela diversidade da natureza brasileira. A cada episódio uma nova região é revelada, apresentando a flora, fauna e histórias locais.",
+      "poster": "https://images.metahub.space/poster/small/tt6048072/img",
+      "background": "https://images.metahub.space/background/medium/tt6048072/img"
+    },
+    {
+      "id": "tt6048072",
+      "type": "series",
+      "name": "Terra Brasil - Trilhas",
+      "releaseInfo": "2017–",
+      "description": "O biólogo e botânico Anderson Santos e o engenheiro agrônomo Aruay Goldschmidt viajam por diferentes ecossistemas e biomas brasileiros mostrando paisagens naturais e apresentando toda a sua biodiversidade.",
+      "poster": "https://images.metahub.space/poster/small/tt6048072/img",
+      "background": "https://images.metahub.space/background/medium/tt6048072/img"
+    },
+    {
+      "id": "pluto:3800009",
+      "type": "series",
+      "name": "Sonho e Destino",
+      "releaseInfo": "",
+      "description": "Na série Sonho E Destino, os apresentadores Gisella e Fernando visitam diferentes lugares do mundo de maneira descontraída e informativa, e mostram a cultura dos países e histórias da população local.",
+      "poster": "https://images.pluto.tv/series/615227c5c59fad0013564c8b/poster.jpg?fill=blur&fit=fill&fm=jpg&h=1000&q=75&w=694"
+    },
+    {
+      "id": "tt37598904",
+      "type": "series",
+      "name": "À Moda da Casa",
+      "releaseInfo": "2016",
+      "description": "À Moda da Casa é uma série documental que reúne famílias de origem imigrante à volta do fogão e da mesa, em celebração às suas raízes e à sua identidade.",
+      "poster": "https://images.metahub.space/poster/small/tt37598904/img",
+      "background": "https://images.metahub.space/background/medium/tt37598904/img"
+    },
+    {
+      "id": "tt0313043",
+      "type": "series",
+      "name": "CSI: Miami",
+      "releaseInfo": "2002–2012",
+      "description": "David Caruso interpreta um policial da homicídios da Florida, Horatio Caine. Junto da especialista em balística Calleigh Duquesne e sua equipe do laboratório criminal, Caine usa seus instintos e ferramentas forenses pra rastrear casos chocantes.",
+      "poster": "https://images.metahub.space/poster/small/tt0313043/img",
+      "background": "https://images.metahub.space/background/medium/tt0313043/img"
+    },
+    {
+      "id": "tt0433309",
+      "type": "series",
+      "name": "Numbers",
+      "releaseInfo": "2005–2010",
+      "description": "A dupla inusitada dos irmãos Eppes continua a resolver os casos mais complexos do Bureau. Juntam-se a eles a equipe de Don: uma especialista em comportamento, um agente de rua esperto e um veterano de guerra.",
+      "poster": "https://images.metahub.space/poster/small/tt0433309/img",
+      "background": "https://images.metahub.space/background/medium/tt0433309/img"
+    },
+    {
+      "id": "tt0154061",
+      "type": "series",
+      "name": "CatDog",
+      "releaseInfo": "1998–2005",
+      "description": "Desde que o mundo é mundo, cães e gatos são vistos como inimigos naturais. Mas o que acontece quando duas personalidades tão diferentes se veem obrigadas a compartilhar o mesmo corpo?",
+      "poster": "https://images.metahub.space/poster/small/tt0154061/img",
+      "background": "https://images.metahub.space/background/medium/tt0154061/img"
+    },
+    {
+      "id": "tt0320808",
+      "type": "series",
+      "name": "As Aventuras de Jimmy Neutron, o Menino Gênio",
+      "releaseInfo": "2002–2006",
+      "description": "Jimmy Neutron é um menino como qualquer outro. A única diferença é que ele é um super gênio e usa sua inteligência para criar máquinas agitam sua vida na Retrovila.",
+      "poster": "https://images.metahub.space/poster/small/tt0320808/img",
+      "background": "https://images.metahub.space/background/medium/tt0320808/img"
+    },
+    {
+      "id": "tt0206512",
+      "type": "series",
+      "name": "Bob Esponja Calça Quadrada",
+      "releaseInfo": "1999–",
+      "description": "Bob Esponja é uma esponja do mar que vive na Fenda do Bikini e tem um talento incrível para fritar hambúrgueres de siri e se meter em confusões. Junto de seu amigo Patrick Estrela, Bob vive aventuras pra lá de malucas.",
+      "poster": "https://images.metahub.space/poster/small/tt0206512/img",
+      "background": "https://images.metahub.space/background/medium/tt0206512/img"
+    },
+    {
+      "id": "tt1048049",
+      "type": "series",
+      "name": "Devil May Cry",
+      "releaseInfo": "2007",
+      "description": "Esta animação aterrorizante narra as aventuras de Dante, um caçador de demônios meio-humano conhecido por capturar os demônios mais ameaçadores.",
+      "poster": "https://images.metahub.space/poster/small/tt1048049/img",
+      "background": "https://images.metahub.space/background/medium/tt1048049/img"
+    },
+    {
+      "id": "tt7784442",
+      "type": "series",
+      "name": "Super Campeões: Captain Tsubasa",
+      "releaseInfo": "2018–2019",
+      "description": "Tsubasa Ozora ama futebol e está prestes a enfrentar o torneio mais difícil do Japão. Baseado no mangá mundialmente famoso!",
+      "poster": "https://images.metahub.space/poster/small/tt7784442/img",
+      "background": "https://images.metahub.space/background/medium/tt7784442/img"
+    },
+    {
+      "id": "tt0388629",
+      "type": "series",
+      "name": "One Piece",
+      "releaseInfo": "1999–",
+      "description": "Monkey D. Luffy se recusa a deixar alguém ficar em seu caminho em sua busca para se tornar o rei de todos os piratas. É sobre um capitão que nunca desistirá até conseguir o maior tesouro da Terra: o lendário One Piece.",
+      "poster": "https://images.metahub.space/poster/small/tt0388629/img",
+      "background": "https://images.metahub.space/background/medium/tt0388629/img"
+    },
+    {
+      "id": "tt0144069",
+      "type": "series",
+      "name": "Street Fighter II V",
+      "releaseInfo": "1995",
+      "description": "Ryu e Ken são fãs de artes marciais e viajam pelo mundo em busca de novas técnicas para aprimorar suas habilidades.",
+      "poster": "https://images.metahub.space/poster/small/tt0144069/img",
+      "background": "https://images.metahub.space/background/medium/tt0144069/img"
+    },
+    {
+      "id": "pluto:4560120",
+      "type": "series",
+      "name": "Rotas do Vinho",
+      "releaseInfo": "",
+      "description": "\"Wine Route\" é uma revista em formato de \"road movie\", em que cada episódio é dedicado a uma região, uma rota do vinho.",
+      "poster": "https://images.pluto.tv/series/648b5e4b58bf8200138a135d/poster.jpg?fill=blur&fit=fill&fm=jpg&h=1000&q=75&w=694"
+    },
+    {
+      "id": "pluto:3840005",
+      "type": "series",
+      "name": "Cidades Fascinantes do Mundo",
+      "releaseInfo": "",
+      "description": "Esta série explora as cidades mais fabulosas do mundo. Após o hedonismo de Las Vegas e de um tango em Buenos Aires,  vamos fazer um romântico passeio por Paris e nos apaixonarmos por Florença, uma joia da renascença italiana.",
+      "poster": "https://images.pluto.tv/series/61b7a828303dc200146ac4fc/poster_1770663961407.jpg?fill=blur&fit=fill&fm=jpg&h=1000&q=75&w=694"
+    },
+    {
+      "id": "pluto:3800004",
+      "type": "series",
+      "name": "Hotéis que Valem a Viagem",
+      "releaseInfo": "",
+      "description": "O progrma visita os  hoteis mais incriveis do Brasil e do Mundo, dando destaque a arquitetura,os quartos,as experiencias, piscinas ,spa ou seja,tudo que torna o local especial e que garante uma viagem maravilhosa.",
+      "poster": "https://images.pluto.tv/series/6197c97550fedf0014aedfd5/poster.jpg?fill=blur&fit=fill&fm=jpg&h=1000&q=75&w=694"
+    },
+    {
+      "id": "pluto:4490029",
+      "type": "series",
+      "name": "Vai ter Churras",
+      "releaseInfo": "",
+      "description": "Churrasco simples e divertido apresentado por Bruno Salomão",
+      "poster": "https://images.pluto.tv/series/62b3197e3434e300134d5cc2/poster.jpg?fill=blur&fit=fill&fm=jpg&h=1000&q=75&w=694"
+    },
+    {
+      "id": "tt0423642",
+      "type": "series",
+      "name": "O Encantador de Cães",
+      "releaseInfo": "2004–2016",
+      "description": "O encantador de cães Cesar Millan aborda os problemas da vida real enfrentados por donos de cães em todos os lugares. Não é treinamento de cães, é treinamento de pessoas para cães.",
+      "poster": "https://images.metahub.space/poster/small/tt0423642/img",
+      "background": "https://images.metahub.space/background/medium/tt0423642/img"
+    },
+    {
+      "id": "tt5973814",
+      "type": "series",
+      "name": "Divisão de Homicídios",
+      "releaseInfo": "2015–",
+      "description": "Conheça o dia a dia de uma das áreas mais importantes da polícia do Brasil: a Divisão de Homicídios. Investigação, depoimentos dramáticos e imagens marcantes e reais a cada episódio.",
+      "poster": "https://live.metahub.space/poster/small/tt5973814/img",
+      "background": "https://live.metahub.space/background/medium/tt5973814/img"
+    },
+    {
+      "id": "tt32380489",
+      "type": "series",
+      "name": "Investigação Criminal - Especial",
+      "releaseInfo": "2021",
+      "description": "Veja de perto a análise de casos que chocaram a sociedade brasileira por sua brutalidade, crueldade ou só sua magnitude.",
+      "poster": "https://images.metahub.space/poster/small/tt32380489/img",
+      "background": "https://images.metahub.space/background/medium/tt32380489/img"
+    },
+    {
+      "id": "tt5754620",
+      "type": "series",
+      "name": "Anatomia do Crime",
+      "releaseInfo": "2017–",
+      "description": "O que leva uma pessoa a cometer um crime? Confira nesta série documental toda a análise forense para recontar a dinâmica de crimes famosos e entender como funciona a mente dos criminosos.",
+      "poster": "https://images.metahub.space/poster/small/tt5754620/img",
+      "background": "https://images.metahub.space/background/medium/tt5754620/img"
+    },
+    {
+      "id": "tt5973572",
+      "type": "series",
+      "name": "Investigação Criminal",
+      "releaseInfo": "2012–",
+      "description": "Um crime, duas perguntas: como aconteceu? Quem matou? Confira como delegados, peritos e legistas conseguiram encontrar essas respostas em crimes que abalaram o país e mexeram com a opinião pública.",
+      "poster": "https://images.metahub.space/poster/small/tt5973572/img",
+      "background": "https://images.metahub.space/background/medium/tt5973572/img"
+    },
+    {
+      "id": "pluto:3800020",
+      "type": "series",
+      "name": "Direção Sobre Rodas - Temporada 1",
+      "releaseInfo": "",
+      "description": "O Programa Direção Sobre Rodas, apresentado por Thiago Reis, leva o melhor conteúdo para os apaixonados por autos.",
+      "poster": "https://images.pluto.tv/series/620f9eb9de15be0013448967/poster.jpg?fill=blur&fit=fill&fm=jpg&h=1000&q=75&w=694"
+    },
+    {
+      "id": "tt3099236",
+      "type": "series",
+      "name": "Beija Sapo",
+      "releaseInfo": "2005–2007",
+      "description": "O programa que marcou uma geração e a televisão brasileira nos anos 2000 está de volta! Apresentado pelo Tinder, a nova versão do Beija Sapo tem a maravilhosa Valentina Bandeira como apresentadora, que faz sucesso na internet e por onde passa.",
+      "poster": "https://live.metahub.space/poster/small/tt3099236/img",
+      "background": "https://live.metahub.space/background/medium/tt3099236/img"
+    },
+    {
+      "id": "tt0395891",
+      "type": "series",
+      "name": "Pimp My Ride",
+      "releaseInfo": "2004–2009",
+      "description": "A vida das latas velhas nunca mais será a mesma depois de “Pimp My Ride”. Neste programa da MTV, Xzibit e sua equipe de profissionais transformam verdadeiras latas velhas em carros espetaculares.",
+      "poster": "https://images.metahub.space/poster/small/tt0395891/img",
+      "background": "https://images.metahub.space/background/medium/tt0395891/img"
+    },
+    {
+      "id": "tt0061263",
+      "type": "series",
+      "name": "Chaparral",
+      "releaseInfo": "1967–1971",
+      "description": "Em Chaparral, vemos os Cannon tentando sobreviver em seu ranho, em meio a muita dificuldade.",
+      "poster": "https://images.metahub.space/poster/small/tt0061263/img",
+      "background": "https://images.metahub.space/background/medium/tt0061263/img"
+    },
+    {
+      "id": "tt0071007",
+      "type": "series",
+      "name": "Os Pioneiros",
+      "releaseInfo": "1974–1983",
+      "description": "A vida e aventuras da família Ingalls no centro oeste americano no século 19.",
+      "poster": "https://images.metahub.space/poster/small/tt0071007/img",
+      "background": "https://images.metahub.space/background/medium/tt0071007/img"
+    },
+    {
+      "id": "tt0972534",
+      "type": "series",
+      "name": "iCarly",
+      "releaseInfo": "2007–2012",
+      "description": "O seriado acompanha as aventuras de Carly e seus amigos Sam e Freddie, que experimentam o sucesso ao se tornarem celebridades no mundo virtual depois de criarem um programa na internet, o iCarly.",
+      "poster": "https://images.metahub.space/poster/small/tt0972534/img",
+      "background": "https://images.metahub.space/background/medium/tt0972534/img"
+    },
+    {
+      "id": "tt1865740",
+      "type": "series",
+      "name": "Ink Master",
+      "releaseInfo": "2012–",
+      "description": "Alguns dos melhores tatuadores do país se enfrentam nos desafios de tatuagem, testando as habilidades e a criatividade dos artistas por um prêmio em dinheiro e o título de Ink Master.",
+      "poster": "https://images.metahub.space/poster/small/tt1865740/img",
+      "background": "https://images.metahub.space/background/medium/tt1865740/img"
+    },
+    {
+      "id": "tt0121955",
+      "type": "series",
+      "name": "South Park",
+      "releaseInfo": "1997–",
+      "description": "A série satiriza com humor ácido a sociedade, a atualidade e cultura dos Estados Unidos através das histórias e situações surreais que acontecem com os protagonistas, quatro rapazes que vivem em uma cidade fictícia chamada South Park.",
+      "poster": "https://images.metahub.space/poster/small/tt0121955/img",
+      "background": "https://images.metahub.space/background/medium/tt0121955/img"
+    },
+    {
+      "id": "tt0988824",
+      "type": "series",
+      "name": "Naruto Shippuden",
+      "releaseInfo": "2007–2017",
+      "description": "Na Aldeia Oculta da Folha moram os ninjas mais astutos do pedaço. Doze anos atrás, uma Raposa de Nove Caudas aterrorizou a vila e teve seu espírito aprisionado no corpo de um bebê, Naruto, que cresceu e está determinado a ser o maior de todos os ninjas!",
+      "poster": "https://images.metahub.space/poster/small/tt0988824/img",
+      "background": "https://images.metahub.space/background/medium/tt0988824/img"
+    },
+    {
+      "id": "tt0046576",
+      "type": "series",
+      "name": "Rin-tin-tin",
+      "releaseInfo": "1954–1959",
+      "description": "Acompanhe as aventuras de Rin-Tin-Tin um cão que acompanha uma unidade de cavalaria dos EUA.",
+      "poster": "https://images.metahub.space/poster/small/tt0046576/img",
+      "background": "https://images.metahub.space/background/medium/tt0046576/img"
+    },
+    {
+      "id": "tt0244926",
+      "type": "series",
+      "name": "Rocket Power",
+      "releaseInfo": "1999–2004",
+      "description": "A animação traz o dia-a-dia de um grupo de amigos vivendo suas aventuras em diversos esportes, como surf, skate, patins, ciclismo, entre outros.",
+      "poster": "https://images.metahub.space/poster/small/tt0244926/img",
+      "background": "https://images.metahub.space/background/medium/tt0244926/img"
+    },
+    {
+      "id": "tt0249327",
+      "type": "series",
+      "name": "Yu-Gi-Oh! Classic",
+      "releaseInfo": "2000–2006",
+      "description": "Quando Kaiba, o duelista no 1º lugar e magnata cruel, rapta o avô de Yugi, atrás da carta Dragão Branco de Olhos Azuis, o duelo dos dois é sem igual!",
+      "poster": "https://images.metahub.space/poster/small/tt0249327/img",
+      "background": "https://images.metahub.space/background/medium/tt0249327/img"
+    },
+    {
+      "id": "tt0328733",
+      "type": "series",
+      "name": "Beyblade",
+      "releaseInfo": "2001–2005",
+      "description": "Um garoto chamado Kyoujyu se torna amigo de Takao, e eles percebem que precisam de um Beyblade mais rápido para derrotar o mais pesado de Hiruta.",
+      "poster": "https://images.metahub.space/poster/small/tt0328733/img",
+      "background": "https://images.metahub.space/background/medium/tt0328733/img"
+    },
+    {
+      "id": "tt0131664",
+      "type": "series",
+      "name": "Os Castores Pirados",
+      "releaseInfo": "1997–2001",
+      "description": "Daggett e Norbert Castor, dois castores irmãos que saíram da casa da mãe para viverem como dois \"solteirões\" no meio da floresta.",
+      "poster": "https://images.metahub.space/poster/small/tt0131664/img",
+      "background": "https://images.metahub.space/background/medium/tt0131664/img"
+    },
+    {
+      "id": "tt0405576",
+      "type": "series",
+      "name": "Manual de Sobrevivência Escolar do Ned",
+      "releaseInfo": "2004–2007",
+      "description": "Ned Bigby criou um manual que traz dicas de como sobreviver à escola em um das fases mais difíceis: a adolescência! Enquanto dá conselhos, ele também aprende com seus erros e com as escorregadas dos colegas.",
+      "poster": "https://images.metahub.space/poster/small/tt0405576/img",
+      "background": "https://images.metahub.space/background/medium/tt0405576/img"
+    },
+    {
+      "id": "tt0115231",
+      "type": "series",
+      "name": "Kenan e Kel",
+      "releaseInfo": "1996–2001",
+      "description": "Kenan acha que pode conseguir tudo que quer com apenas duas coisas: a ajuda de Kel e seus planos mirabolantes. Claro que essa combinação sempre acaba fazendo os meninos entrarem em enrascadas!",
+      "poster": "https://images.metahub.space/poster/small/tt0115231/img",
+      "background": "https://images.metahub.space/background/medium/tt0115231/img"
+    },
+    {
+      "id": "tt0415463",
+      "type": "series",
+      "name": "Zoey 101",
+      "releaseInfo": "2005–2008",
+      "description": "Quando a Academia Costa do Pacífico, um internato só para homens, abre suas portas a estudantes do sexo feminino, Zoey Brooks não duvida em se inscrever. Com seu estilo único, ela ganha grandes amizades, com quem vive muitas aventuras.",
+      "poster": "https://images.metahub.space/poster/small/tt0415463/img",
+      "background": "https://images.metahub.space/background/medium/tt0415463/img"
+    },
+    {
+      "id": "tt0103352",
+      "type": "series",
+      "name": "Clube do Terror",
+      "releaseInfo": "1990–2000",
+      "description": "Nada como uma história de fantasmas para deixar você acordado à noite!",
+      "poster": "https://images.metahub.space/poster/small/tt0103352/img",
+      "background": "https://images.metahub.space/background/medium/tt0103352/img"
+    },
+    {
+      "id": "tt0167743",
+      "type": "series",
+      "name": "Os Thornberrys",
+      "releaseInfo": "1998–2004",
+      "description": "Os Thornberrys são uma família que ama a natureza e viaja pelo mundo documentando a vida selvagem. E tudo fica mais divertido porque a filha caçula, Eliza, tem a habilidade de falar com os animais.",
+      "poster": "https://images.metahub.space/poster/small/tt0167743/img",
+      "background": "https://images.metahub.space/background/medium/tt0167743/img"
+    }
+  ]
+}

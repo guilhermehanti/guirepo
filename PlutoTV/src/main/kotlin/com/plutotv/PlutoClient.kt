@@ -293,18 +293,23 @@ internal class PlutoClient {
     fun fetchItemsByIds(ids: List<String>): Map<String, VodItem> {
         val valid = ids.filter { ID_RE.matches(it) }.distinct()
         if (valid.isEmpty()) return emptyMap()
-        return withSession { s ->
-            val url = "${s.vod}/v4/vod/items?ids=${valid.joinToString(",")}"
-            val (status, body) = getText(url, s.token, "application/json")
-            if (status !in 200..299) return@withSession status to emptyMap()
-            val arr = runCatching { JSONArray(body) }.getOrNull() ?: return@withSession status to emptyMap()
-            val map = LinkedHashMap<String, VodItem>()
-            for (i in 0 until arr.length()) {
-                val item = parseVodItem(arr.optJSONObject(i) ?: continue) ?: continue
-                map[item.id] = item
+        val out = LinkedHashMap<String, VodItem>()
+        for (chunk in valid.chunked(40)) {
+            val part = withSession { s ->
+                val url = "${s.vod}/v4/vod/items?ids=${chunk.joinToString(",")}"
+                val (status, body) = getText(url, s.token, "application/json")
+                if (status !in 200..299) return@withSession status to emptyMap()
+                val arr = runCatching { JSONArray(body) }.getOrNull() ?: return@withSession status to emptyMap()
+                val map = LinkedHashMap<String, VodItem>()
+                for (i in 0 until arr.length()) {
+                    val item = parseVodItem(arr.optJSONObject(i) ?: continue) ?: continue
+                    map[item.id] = item
+                }
+                status to map
             }
-            status to map
+            out.putAll(part)
         }
+        return out
     }
 
     fun fetchShow(seriesId: String): PlutoShow = withSession { s ->
