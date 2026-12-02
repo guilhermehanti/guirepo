@@ -18,7 +18,7 @@ const CORS_HEADERS = {
 export function getManifest() {
   return {
     id: "com.guirepo.tv.br",
-    version: "1.2.4",
+    version: "1.2.5",
     name: "GuiRepo TV & Esportes BR",
     description:
       "Canais ao Vivo e Agenda Esportiva unificados (BRFlix TV, EmbedTV, TV a Cabo, RedeCanais TV e Rei dos Embeds).",
@@ -140,11 +140,20 @@ function needsHlsProxy(s) {
   return /\.txt(\?|$)|error\.txt|__index|bombrilhoso\.lat|cloudfront-net\.lat/i.test(u);
 }
 
+function isRenewableBrFlixUrl(raw) {
+  try {
+    const url = new URL(raw);
+    return !/[\r\n]/.test(raw) && url.protocol === "https:" && !url.username && !url.password &&
+      ["rfc-infinite.top", "apontaaimeupatrao.lat"].includes(url.hostname);
+  } catch { return false; }
+}
+
 function toStremioStream(s, baseOrigin) {
+  const bootstrap = baseOrigin && /\bBRFlix\b/i.test(s.source || "") && isRenewableBrFlixUrl(s.url);
   // Disguised .txt manifests and .woff segment CDNs (EmbedTV, Rei dos Embeds, RedeCanais)
   // are proxied through /hls.m3u8 + /seg.ts so ExoPlayer/NuvioTV always receives clean
   // application/vnd.apple.mpegurl + video/mp2t with required Referer/Origin headers.
-  if (needsHlsProxy(s) && baseOrigin) {
+  if (needsHlsProxy(s) && baseOrigin && !bootstrap) {
     const proxyUrl = `${baseOrigin}/hls.m3u8?u=${encodeURIComponent(s.url)}&r=${encodeURIComponent(s.referer || "")}`;
     return {
       name: s.source,
@@ -158,11 +167,14 @@ function toStremioStream(s, baseOrigin) {
   return {
     name: s.source,
     title: `${s.label}\nAo Vivo • HLS`,
-    url: s.url,
+    url: bootstrap ? `${baseOrigin}/brflix.m3u8?u=${encodeURIComponent(s.url)}` : s.url,
+    ...(bootstrap ? {type:"hls"} : {}),
     behaviorHints: {
       notWebReady: true,
+      ...(bootstrap ? {filename:"live.m3u8"} : {}),
       proxyHeaders: {
-        request: s.headers
+        request: s.headers,
+        ...(bootstrap ? {response:{"Content-Type":"application/vnd.apple.mpegurl"}} : {})
       }
     }
   };
@@ -310,6 +322,19 @@ export async function handleRequest(request) {
 
   if (path === "/manifest.json") {
     return jsonResponse(getManifest(), 200, 300);
+  }
+
+  // Stateless bootstrap: Media3 reloads the renewable origin, not a short-lived redirect.
+  // No playlists or video are fetched by the Worker on this route.
+  if (path === "/brflix.m3u8") {
+    const original = reqUrl.searchParams.get("u") || "";
+    if (!isRenewableBrFlixUrl(original)) return new Response("Invalid BRFlix origin", {status:400, headers:CORS_HEADERS});
+    const master = `#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=4000000\n${new URL(original).href}\n`;
+    return new Response(request.method === "HEAD" ? null : master, {headers:{
+      "Content-Type":"application/vnd.apple.mpegurl",
+      "Cache-Control":"no-store",
+      ...CORS_HEADERS
+    }});
   }
 
   if (path === "/hls.m3u8" || path === "/hls") {
