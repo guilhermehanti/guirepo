@@ -86,6 +86,28 @@
         "name": "AniTubeDesenhos"
     },
     {
+        "iconUrl": "https://bludvplay2.com/wp-content/uploads/2025/09/logo-oficial.png",
+        "fileHash": "sha256-39a8c008af17f7732f32901308b1b0f81e374d9531768fc4cfe2e48b940861c4",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
+        "fileSize": 235519,
+        "status": 1,
+        "language": "pt-br",
+        "authors": [
+            "guilhermehanti"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "BluDVPlay2",
+        "description": "Filmes e S\u00e9ries em HD no BluDVPlay2 (Mgeb HLS, BrStream, Abyss, UPNS, EmbedPlay VIP, VidFast, WarezCDN)",
+        "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/BluDVPlay2.cs3",
+        "name": "BluDVPlay2"
+    },
+    {
         "iconUrl": "https://brflix.lat/favicon.png?v=2.3.2",
         "fileHash": "sha256-15d503074f66424da999dcf9d2f15c00f2c67cd0c3a0173e7d27abc956fcfb8e",
         "apiVersion": 1,
@@ -148,6 +170,27 @@
         "description": "Assista filmes e s\u00e9ries online gr\u00e1tis em HD no CineAgora",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/CineAgora.cs3",
         "name": "CineAgora"
+    },
+    {
+        "iconUrl": "https://comandoplay.tv/favicon.ico",
+        "fileHash": "sha256-1627c8042d889f98cbdd4e337071f52a0507e0b7936552482e58251cabab82d2",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
+        "fileSize": 62528,
+        "status": 1,
+        "language": "pt-br",
+        "authors": [
+            "guilhermehanti"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 1,
+        "internalName": "ComandoPlay",
+        "description": "Cat\u00e1logo de +6.300 filmes no ComandoPlay (BrStream HLS direto + EmbedPlay)",
+        "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/ComandoPlay.cs3",
+        "name": "ComandoPlay"
     },
     {
         "iconUrl": "https://www.dattebayo-br.com/favicon.png",
@@ -447,10 +490,10 @@
     },
     {
         "iconUrl": "https://www.ultracinetv.lat/wp-content/uploads/2024/07/cropped-favicon-300x300.png",
-        "fileHash": "sha256-3bc3174de677144c146c473abb1219fd0484272fa4694611bd5dc1cf6125c50d",
+        "fileHash": "sha256-f76f5cd2f56ee14a23f53789cd73934bbd89840a5a4eb1c04750b21afcc52331",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 216601,
+        "fileSize": 224674,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -460,7 +503,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 14,
+        "version": 15,
         "internalName": "UltraCineTV",
         "description": "Filmes e S\u00e9ries Dublados e Legendados em HD no UltraCineTV",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/UltraCineTV.cs3",
