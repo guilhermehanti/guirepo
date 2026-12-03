@@ -1,59 +1,153 @@
-# GuiRepo TV & Esportes BR — Addon Stremio / NuvioTV
+# GuiRepo TV & Esportes BR — Addon para NuvioTV
 
-Addon unificado de **TV ao Vivo e Agenda Esportiva** no padrão Stremio, compatível com **NuvioTV**, **Nuvio Mobile/Smart TV** e **Stremio**.
+[← Voltar ao README principal do GuiRepo](../README.md)
 
-Agrega em tempo real as 5 fontes de TV ao Vivo do `guirepo`:
-- **BRFlix TV** (canais + agenda esportiva)
-- **EmbedTV** (canais + jogos/eventos)
-- **RedeCanais TV** (canais ao vivo)
-- **TV a Cabo** (canais + jogos do dia)
-- **Rei dos Embeds** (canais + agenda esportiva)
+Addon de **TV ao Vivo e Agenda Esportiva** para o **NuvioTV**, usando o protocolo de addons do Stremio. Estas instruções descrevem o addon unificado; no **CloudStream**, os provedores de TV são instalados como plugins individuais.
 
-Cada canal é deduplicado automaticamente: ao abrir um canal (ex.: `SporTV`, `ESPN`, `Globo`, `Premiere`), o addon consulta todas as fontes em paralelo e entrega múltiplos servidores de backup na mesma tela.
+## Instalação
 
-## Rodar localmente (Node.js 18+)
+No NuvioTV, abra **Definições → Addons → Instalar addon** e informe:
+
+```text
+https://guirepo-tv-addon.guirepo.workers.dev/manifest.json
+```
+
+Não é necessário hospedar um Worker próprio nem manter um computador ligado para usar esse endereço. As atualizações publicadas no serviço são disponibilizadas pelo mesmo manifesto.
+
+## Provedores e fontes
+
+| Provedor | Conteúdo integrado |
+| --- | --- |
+| BRFlix TV | Canais e agenda esportiva |
+| EmbedTV | Canais e jogos/eventos |
+| RedeCanais TV | Canais ao vivo |
+| TV a Cabo | Canais e jogos do dia |
+| Rei dos Embeds | Canais e agenda esportiva |
+
+O **BRFlix TV aparece primeiro** quando oferece uma fonte para o canal ou evento. Fontes diferentes são mantidas como alternativas.
+
+Quando dois provedores entregam o mesmo endereço de vídeo com o mesmo Referer e os mesmos cabeçalhos de acesso, a opção aparece uma única vez, com os nomes agrupados. Exemplo: **EmbedTV + TV a Cabo**. O nome indica onde encontramos a fonte; não significa troca automática entre provedores durante a reprodução.
+
+A agenda agrupa eventos correspondentes das diferentes fontes e procura alternativas nos canais associados quando há correspondência disponível. A presença de uma opção não garante que o servidor externo esteja reproduzindo naquele momento.
+
+As categorias **Filmes e Séries ao Vivo** e **Infantil & Desenhos** são canais de programação ao vivo, não catálogos de vídeos sob demanda.
+
+## Atualização dos canais e da agenda
+
+No serviço publicado, a atualização acontece no servidor e é compartilhada entre os usuários:
+
+- **Agenda esportiva:** execução programada a cada cinco minutos.
+- **Canais:** um provedor por execução, nos minutos 2, 12, 22, 32 e 42 de cada hora. Cada provedor tem uma atualização programada por hora.
+- Consultas dos usuários leem o catálogo salvo; não reconstruem os catálogos dos provedores.
+- Os endereços de reprodução são consultados ao abrir as fontes do canal ou evento.
+- Uma falha preserva os últimos dados válidos daquele provedor e aumenta o intervalo até a próxima tentativa.
+- Uma resposta válida de agenda vazia remove os eventos anteriores daquele provedor. Em falhas prolongadas, eventos de agendas sem atualização há mais de 30 minutos deixam de ser apresentados.
+
+**O NuvioTV precisa solicitar novamente o catálogo para mostrar mudanças.** O catálogo da agenda permite cache HTTP por dois minutos, e uma tela já aberta pode continuar exibindo dados anteriores. Se necessário, saia e entre novamente no catálogo ou feche e reabra o aplicativo.
+
+O catálogo de canais incluído no código é uma reserva inicial, sem tokens de vídeo. Ele não depende de arquivos na máquina do mantenedor para ser entregue aos usuários. As atualizações posteriores são salvas no armazenamento do serviço.
+
+### Imagens dos eventos
+
+Quando o BRFlix fornece os escudos das duas equipes, o addon monta um card com ambos. Os escudos compatíveis em SVG são convertidos para PNG.
+
+Para eventos sem escudos, como automobilismo e golfe, utiliza a imagem disponível. Se uma imagem não puder ser carregada, gera um card com os nomes das equipes ou com o título do evento.
+
+Os endereços de imagem do catálogo passam pelo endpoint do addon. Imagens completas ficam em cache por um dia; cards com imagens indisponíveis ficam em cache por cinco minutos para permitir novas tentativas. O cache do aplicativo também pode atrasar a exibição de uma mudança.
+
+## Reprodução e endereços temporários
+
+- **BRFlix:** preserva e prioriza o proxy de reprodução fornecido pelo próprio site, quando disponível. Nesse caminho, os vídeos não passam pelo Worker do GuiRepo.
+- **Players compatíveis com renovação:** mantém um endereço estável de playlist e tenta obter um novo link quando a origem responde com HTTP 401, 403 ou 410, inclusive em playlists filhas.
+- **Mídia direta:** segmentos de vídeo e chaves continuam sendo solicitados à origem quando a fonte permite esse acesso.
+- **Fontes que exigem adaptação:** determinados formatos de playlists e segmentos continuam utilizando as rotas de proxy do Worker.
+
+Os dados de descoberta e renovação possuem cache compartilhado e tentativas limitadas para reduzir consultas repetidas. A renovação não recupera necessariamente um servidor fora do ar, um bloqueio ou um token que tenha expirado sem uma resposta reconhecível da origem.
+
+Se uma fonte falhar, escolha outra opção. O addon não oferece troca automática entre provedores durante a reprodução.
+
+## Execução local
+
+Com o Node.js instalado, execute a partir da raiz do repositório:
 
 ```bash
-node server.mjs
+cd guirepo-tv-addon
+npm ci
+npm start
 ```
 
 Manifesto disponível em:
-- No PC: `http://127.0.0.1:7000/manifest.json`
-- Na rede local (Android TV / celular no mesmo Wi-Fi): `http://<IP-DO-PC>:7000/manifest.json`
-- No emulador MuMu (com `adb reverse tcp:7000 tcp:7000`): `http://127.0.0.1:7000/manifest.json`
 
-## Teste rápido
+- **No PC:** `http://127.0.0.1:7000/manifest.json`.
+- **Na rede local:** `http://<IP-DO-PC>:7000/manifest.json`, com acesso à porta 7000 permitido pelo sistema.
+- **No MuMu via ADB:** execute `adb reverse tcp:7000 tcp:7000` e utilize `http://127.0.0.1:7000/manifest.json` no emulador.
+
+O servidor local não executa os agendamentos do Cloudflare nem configura o armazenamento KV. Sem esse armazenamento, o carregamento dos catálogos segue o caminho local de consulta aos provedores.
+
+## Testes
+
+### Testes automáticos sem consultar os provedores reais
+
+Dentro da pasta `guirepo-tv-addon`, execute:
+
+```bash
+node test/provider-playback.mjs
+node test/playback-renewal.mjs
+node test/brflix-hls.mjs
+node test/embedtv.mjs
+node test/brflix-presentation.mjs
+node test/catalog-refresh.mjs
+node test/regression.mjs
+node test/redecanais.mjs
+```
+
+Esses testes usam respostas simuladas para verificar os comportamentos cobertos pelo código, incluindo organização das fontes, renovação, cards e atualização dos catálogos. São executados também pelo workflow de publicação.
+
+### Consultas aos sites reais
 
 ```bash
 npm test
 ```
 
-## Deploy gratuito no Cloudflare Workers (para usar 24h sem o PC ligado)
+Esse comando executa o teste de integração com os provedores reais e depende da disponibilidade da rede e dos sites. Ele não substitui a validação da reprodução no NuvioTV, incluindo início do vídeo, continuidade e troca de fontes.
 
-O workflow do GitHub cria/reutiliza o namespace KV `guirepo-tv-catalog` e vincula
-`CATALOG` antes de publicar. O token precisa de permissões de edição de Workers
-e de Workers KV. Para deploy manual, execute `node prepare-cloudflare.mjs` com
-`CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` definidos antes do comando abaixo.
+## Hospedagem própria no Cloudflare Workers
+
+Esta seção é destinada a quem deseja manter uma instância própria. Para apenas instalar o addon, utilize o manifesto informado no início deste documento.
+
+O workflow [Deploy GuiRepo TV Addon](../.github/workflows/deploy-tv-addon.yml) instala as dependências, executa os testes automáticos, configura o armazenamento persistente e publica o Worker quando os secrets estão disponíveis.
+
+Configure os secrets do seu repositório:
+
+- `CLOUDFLARE_API_TOKEN`: token com permissões para editar Workers e Workers KV.
+- `CLOUDFLARE_ACCOUNT_ID`: identificador da conta Cloudflare.
+
+Para publicação manual, configure essas variáveis no ambiente e, dentro da pasta do addon, execute:
 
 ```bash
+npm ci
+node prepare-cloudflare.mjs
 npx wrangler deploy
 ```
 
-Depois, adicione `https://<seu-worker>.workers.dev/manifest.json` na aba **Addons** do NuvioTV.
+O script de preparação cria ou reutiliza o namespace KV `guirepo-tv-catalog`, adiciona o vínculo `CATALOG` ao `wrangler.toml` e inclui o catálogo inicial apenas quando ainda não existe um catálogo salvo. A configuração do Worker fica em [wrangler.toml](wrangler.toml).
 
-## Atualização compartilhada dos catálogos
+O script acrescenta o vínculo KV ao arquivo de configuração. Antes de executá-lo novamente no mesmo diretório, confira se o vínculo já existe para evitar entradas duplicadas.
 
-- Agenda: a cada cinco minutos, com uma única gravação KV para todas as agendas.
-- Canais: um provedor por execução, nos minutos 2, 12, 22, 32 e 42 de cada hora.
-- Consultas dos usuários leem o catálogo salvo; não fazem descoberta de canais.
-- As páginas de cada canal continuam sendo resolvidas apenas ao abrir suas fontes.
-- Uma falha preserva os dados válidos daquele provedor e aumenta o intervalo entre
-  tentativas. Uma agenda vazia válida remove eventos encerrados. Em falhas prolongadas,
-  eventos sem atualização há mais de 30 minutos deixam de ser apresentados.
-- O catálogo incluído no código é a reserva inicial de canais, sem tokens de vídeo.
-- São 408 gravações KV programadas por dia (288 da agenda e 120 dos canais), além
-  da inicialização. Leituras e tráfego de reprodução dependem do uso do addon.
-- `/catalog-status` mostra contagens, última atualização e falhas por provedor.
+Depois, instale `https://<seu-worker>.workers.dev/manifest.json` no NuvioTV. A utilização está sujeita aos limites do plano da sua conta Cloudflare.
 
-O cache local de leituras dura um minuto. O catálogo da agenda permite cache HTTP
-por dois minutos; o Nuvio precisa solicitar novamente a lista para mostrar mudanças.
+### Armazenamento, cache e diagnóstico
+
+- Os agendamentos preveem 408 gravações KV por dia: 288 da agenda e 120 dos canais, além da inicialização. Esse total se refere às execuções programadas normais, não a todas as operações do serviço.
+- O cache local de leitura do catálogo dura um minuto.
+- Cards e dados de reprodução utilizam caches próprios. O volume de leituras, consultas externas e tráfego de reprodução depende do uso e das fontes escolhidas.
+- `/catalog-status` informa se o armazenamento está configurado, as contagens e os dados de atualização e falha de cada provedor.
+- `/health` verifica a resposta básica do serviço; ele não confirma a reprodução dos provedores.
+
+## Conteúdo, créditos e licença
+
+O addon integra fontes de terceiros e não mantém um acervo próprio dos vídeos. Conforme a fonte, pode encaminhar playlists e segmentos para permitir a reprodução. Catálogos e imagens podem ser armazenados em cache.
+
+O código faz parte do **GuiRepo**, repositório para **CloudStream e NuvioTV**, e é distribuído sob a **GNU AGPL-3.0**. Preserve os créditos e cumpra as obrigações de disponibilização do código aplicáveis a modificações e redistribuições, inclusive versões modificadas oferecidas pela rede.
+
+Consulte a [licença](../LICENSE) e as informações completas de [conteúdo, funcionamento e créditos no README principal](../README.md).

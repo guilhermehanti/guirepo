@@ -1,20 +1,16 @@
 <div align="center">
 
 # GuiRepo
+
 ## 🇧🇷 Repositório BR para CloudStream e NuvioTV
 
-**Deixe uma ⭐ se esse repo te ajudou**
+**Filmes, Séries, Animes, Desenhos, TV ao Vivo, Agenda Esportiva e Replays Esportivos.**
 
-[![Deixe uma Star](https://img.shields.io/badge/⭐_Deixe_uma_Star-FFD700?style=for-the-badge&logo=github&logoColor=black)](https://github.com/guilhermehanti/guirepo/stargazers)
+**Este repositório atende às duas plataformas: CloudStream e NuvioTV.**
 
-<br>
+Escolha abaixo as instruções do aplicativo que você utiliza.
 
-### Estatísticas
-[![Último Commit](https://img.shields.io/github/last-commit/guilhermehanti/guirepo?style=for-the-badge&logo=github&color=9C27B0&label=Último%20commit)](https://github.com/guilhermehanti/guirepo/activity)
-[![Tamanho do Repo](https://img.shields.io/github/repo-size/guilhermehanti/guirepo?style=for-the-badge&logo=github&color=FF9800&label=Tamanho)](https://github.com/guilhermehanti/guirepo)
-[![Stars](https://img.shields.io/github/stars/guilhermehanti/guirepo?style=for-the-badge&color=FFD700&logo=github&label=Stars)](https://github.com/guilhermehanti/guirepo/stargazers)
-[![Forks](https://img.shields.io/github/forks/guilhermehanti/guirepo?style=for-the-badge&color=orange&logo=github&label=Forks)](https://github.com/guilhermehanti/guirepo/network/members)
-[![License AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-8A2BE2?style=for-the-badge&logo=gnu)](LICENSE)
+**Deixe uma ⭐ se esse repo te ajudou!**
 
 </div>
 
@@ -22,90 +18,200 @@
 
 ## 📺 Instalação no CloudStream
 
-No **CloudStream**, basta instalar o repositório uma única vez — ele já traz **Filmes, Séries, Animes, Desenhos, TV ao Vivo/Esportes e Replays Esportivos (MMA/UFC, F1/MotoGP e Futebol Histórico)** tudo junto:
+Adicione o repositório uma única vez e escolha os plugins que deseja instalar.
 
-1. Abra o **CloudStream → Configurações → Extensões → Adicionar repositório**.
-2. Digite o shortcode: **`guirepo`**
-3. Ou cole diretamente a URL:
+1. Abra **Configurações → Extensões → Adicionar repositório**.
+
+2. Informe o shortcode **`guirepo`** ou cole a URL:
+
    ```text
-   https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/repo.json
+   https://raw.githubusercontent.com/guilhermehanti/guirepo/main/builds/repo.json
    ```
-4. *(Opcional)* Para o plugin **Footballia** (jogos completos gravados): exige uma conta gratuita em [footballia.net](https://footballia.net/users/sign_up).
-   - Vá em **Configurações → Extensões → GuiRepo → Footballia → ⚙️**.
-   - Informe seu **e-mail e senha** do Footballia e toque em **Salvar** *(os dados ficam gravados apenas no seu aparelho)*.
 
-[![Copiar URL do Repositório](https://img.shields.io/badge/📋_COPIAR_URL-000000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/repo.json)
+3. Instale os plugins desejados.
+
+O repositório inclui plugins de **Filmes, Séries, Animes, Desenhos, TV ao Vivo/Esportes e Replays Esportivos**.
+
+### Footballia: configuração opcional
+
+Para assistir aos jogos históricos do **Footballia**, é necessária uma [conta gratuita](https://footballia.net/users/sign_up).
+
+1. Abra **Configurações → Extensões → GuiRepo → Footballia → ⚙️**.
+2. Informe seu e-mail e senha do Footballia.
+3. Toque em **Salvar**.
+
+A configuração do plugin fica armazenada no aparelho e é utilizada para autenticar sua conta no Footballia.
 
 ---
 
 ## 🚀 Instalação no NuvioTV
 
-No **NuvioTV**, Plugins (`.cs3`) e Addons (protocolo Stremio) funcionam em sistemas separados. Para ter o catálogo completo (**Filmes/Séries/Animes + TV ao Vivo/Esportes + Replays Esportivos**), faça as instalações abaixo:
+O NuvioTV utiliza dois sistemas separados: **Plugins `.cs3`** e **Addons do protocolo Stremio**.
 
-### Passo 1 — Filmes, Séries, Desenhos e Animes (aba `Plugins`)
+### Passo 1 — Filmes, Séries, Desenhos e Animes
+
 1. Abra **Definições → Plugins → Adicionar repositório**.
+
 2. Informe o shortcode **`guirepo`** ou cole a URL:
+
    ```text
-   https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/repo.json
+   https://raw.githubusercontent.com/guilhermehanti/guirepo/main/builds/repo.json
    ```
 
-### Passo 2 — TV ao Vivo e Agenda Esportiva (aba `Addons`)
+3. Instale os plugins desejados.
+
+### Passo 2 — TV ao Vivo e Agenda Esportiva
+
 1. Abra **Definições → Addons → Instalar addon**.
-2. Cole a URL do manifesto do addon **GuiRepo TV & Esportes BR**:
+
+2. Cole o manifesto do **GuiRepo TV & Esportes BR**:
+
    ```text
    https://guirepo-tv-addon.guirepo.workers.dev/manifest.json
    ```
-3. Clique em **Instalar**. O addon unifica automaticamente **BRFlix TV, EmbedTV, TV a Cabo, RedeCanais TV e Rei dos Embeds** em catálogos nativos de TV ao Vivo e Agenda Esportiva (com múltiplos sinais por canal).
 
-### Passo 3 — Replays Esportivos: MMA/UFC, F1/MotoGP e Footballia (aba `Addons`)
-O addon **GuiRepo Sports Replays** traz **WatchMMAFull** (Eventos = Séries, `Season 1 = Main Card`, `Season 2 = Prelims`), **WatchF1Full** (GPs separados por categoria `F1/F2/F3/MotoGP/Moto2/Moto3`, sessões como episódios) e **Footballia** (jogos históricos com busca por time):
+3. Selecione **Instalar**.
 
-- **Instalação rápida (sem conta do Footballia — WatchMMAFull e WatchF1Full já funcionam na hora):**
-  ```text
-  https://guirepo-sports-addon.guirepo.workers.dev/manifest.json
-  ```
-- **Instalação completa COM Footballia (requer conta gratuita em [footballia.net](https://footballia.net/users/sign_up)):**
-  1. Pelo navegador do **celular** (ou PC), abra a página de configuração:
-     ```text
-     https://guirepo-sports-addon.guirepo.workers.dev/configure
-     ```
-  2. Digite o **e-mail e senha** da sua conta gratuita do Footballia e clique em **Testar Login e Gerar URL** *(suas credenciais não são salvas no servidor — ficam apenas na sua URL pessoal)*.
-  3. Copie a URL gerada e instale na sua **Android TV / NuvioTV** de um dos 3 jeitos:
-     - **Mais fácil na TV (QR Code):** no NuvioTV vá em **Addons → Gerir a partir do telemóvel**, leia o QR Code com o celular e cole a URL gerada.
-     - **Via conta Nuvio:** cole a URL no painel web da sua conta Nuvio pelo celular em **Addons → Add Addon** para sincronizar automaticamente na TV.
-     - **Direto na TV:** vá em **Definições → Addons → Instalar addon** e cole a URL gerada.
+### Passo 3 (opcional) — Replays Esportivos
 
-### Passo 4 — Organização da Tela Inicial (recomendado para Fire TV / Android TV)
-1. Em **Addons → Reordenar catálogos iniciais**, mova os catálogos do **GuiRepo TV & Esportes BR** e do **GuiRepo Sports Replays** para a posição que preferir na tela inicial.
-2. **Sincronização:** se estiver logado na sua conta Nuvio, o repositório de Plugins e os Addons sincronizam automaticamente para outros aparelhos novos.
+O addon **GuiRepo Sports Replays** reúne:
+
+- **WatchMMAFull:** eventos de MMA/UFC organizados como séries, com `Season 1 = Main Card` e `Season 2 = Prelims`.
+- **WatchF1Full:** categorias F1, F2, F3, MotoGP, Moto2 e Moto3, com sessões organizadas como episódios.
+- **Footballia:** jogos históricos e busca por times, mediante configuração de uma conta gratuita.
+
+#### Instalação sem Footballia
+
+Para utilizar WatchMMAFull e WatchF1Full, instale:
+
+```text
+https://guirepo-sports-addon.guirepo.workers.dev/manifest.json
+```
+
+#### Instalação com Footballia
+
+1. Crie uma [conta gratuita no Footballia](https://footballia.net/users/sign_up).
+
+2. No navegador do celular ou PC, abra:
+
+   ```text
+   https://guirepo-sports-addon.guirepo.workers.dev/configure
+   ```
+
+3. Informe seu e-mail e senha e selecione **Testar Login e Gerar URL**.
+
+4. Instale a URL pessoal gerada no NuvioTV.
+
+Você pode transferir a URL para a TV por uma destas opções:
+
+- **QR Code:** no NuvioTV, abra **Addons → Gerir a partir do telemóvel**, leia o código com o celular e cole a URL.
+- **Conta Nuvio:** utilize o painel web da sua conta para adicionar o addon e sincronizá-lo com os aparelhos vinculados, conforme os recursos disponíveis na sua versão.
+- **Diretamente na TV:** abra **Definições → Addons → Instalar addon** e cole a URL.
+
+**Mantenha essa URL privada.** Ela contém o e-mail e a senha do Footballia codificados em Base64 URL, que é reversível e não constitui criptografia. O serviço utiliza essas informações para autenticar sua conta no Footballia.
+
+### Passo 4 (opcional) — Organização da tela inicial
+
+Em **Addons → Reordenar catálogos iniciais**, posicione os catálogos do **GuiRepo TV & Esportes BR** e do **GuiRepo Sports Replays** como preferir.
 
 ---
 
-# ⚠️ Disclaimer Legal
+## 📡 TV ao Vivo e Agenda Esportiva no NuvioTV
 
-Este projeto **não promove, hospeda, transmite, armazena ou distribui** qualquer mídia protegida por direitos autorais (filmes, séries, animes etc.).
+O addon **GuiRepo TV & Esportes BR** reúne **BRFlix TV, EmbedTV, TV a Cabo, RedeCanais TV e Rei dos Embeds**, agrupando canais e eventos com múltiplas fontes de reprodução.
 
-Os plugins **somente indexam** links públicos de terceiros. Todo conteúdo vem de sites externos, que são os únicos responsáveis legais. Qualquer solicitação DMCA deve ser enviada diretamente ao provedor do conteúdo, e não a este repositório ou desenvolvedor.
+Os catálogos são atualizados automaticamente no servidor. Para visualizar mudanças, pode ser necessário recarregar o catálogo ou reabrir o NuvioTV. A disponibilidade da reprodução depende dos provedores externos.
 
----
+Consulte o [README do addon de TV](guirepo-tv-addon/README.md) para entender a organização das fontes, a atualização da agenda e as imagens dos eventos.
 
-# 📜 Licença
-
-[![AGPL-3.0 License](https://img.shields.io/badge/License-AGPL--3.0-8A2BE2?style=for-the-badge&logo=gnu)](LICENSE)
-
-Licença **GNU AGPL-3.0** — você pode usar, estudar, modificar e distribuir o código livremente, **desde que mantenha os créditos a este repositório e publique gratuitamente o código-fonte de quaisquer modificações sob a mesma licença** (inclusive caso hospede versões modificadas do addon de TV em servidores ou Cloudflare Workers).
+**Estas informações se referem ao addon do NuvioTV. No CloudStream, os provedores de TV são instalados como plugins individuais.**
 
 ---
 
-# Créditos e Relacionados
+## 🔄 Atualizações e disponibilidade
 
-Este projeto nasceu originalmente como um fork do **lietrepo**, porém foi amplamente reformulado: diversos plugins novos foram implementados do zero e os plugins remanescentes foram atualizados e corrigidos. Além disso, foi implementada compatibilidade completa com o **NuvioTV**, tanto nos plugins de Filmes, Séries, Desenhos e Animes (`.cs3`) quanto por meio de um addon dedicado de TV ao Vivo e Agenda Esportiva hospedado em Cloudflare Workers.
+As atualizações publicadas no addon de TV são disponibilizadas no mesmo endereço de instalação. Normalmente, não é necessário remover e instalar novamente o addon.
 
-Repositórios e links de referência:
-- [![lietrepo](https://img.shields.io/badge/lietrepo-Fork_Original-9C27B0?style=for-the-badge&logo=github)](https://github.com/lawlietbr/lietrepo)
-- [![saimuelrepo](https://img.shields.io/badge/saimuelrepo-Repositório-FF6B6B?style=for-the-badge&logo=github)](https://github.com/saimuelbr/saimuelrepo)
-- [![CloudStream Official](https://img.shields.io/badge/CloudStream_Official-GitHub-7289DA?style=for-the-badge&logo=github)](https://github.com/recloudstream/cloudstream)
-- [![CloudStream App](https://img.shields.io/badge/🌐_Baixar_CloudStream-2196F3?style=for-the-badge&logo=android)](https://cloudstream-apk.com/)
-- [![Documentação CloudStream](https://img.shields.io/badge/📚_Documentação_CloudStream-4CAF50?style=for-the-badge&logo=readthedocs)](https://recloudstream.github.io/csdocs/)
-- [![NuvioTV GitHub](https://img.shields.io/badge/NuvioTV-GitHub-111111?style=for-the-badge&logo=github)](https://github.com/NuvioMedia/NuvioTV)
-- [![Baixar NuvioTV](https://img.shields.io/badge/📺_Baixar_NuvioTV-00BCD4?style=for-the-badge&logo=android)](https://github.com/NuvioMedia/NuvioTV/releases)
+Os plugins `.cs3` são atualizados pelo sistema de extensões do aplicativo. Confira as atualizações disponíveis no CloudStream ou NuvioTV.
+
+A disponibilidade dos vídeos depende dos sites e servidores externos. Um canal pode aparecer no catálogo e estar temporariamente indisponível em uma ou mais fontes.
+
+O addon possui renovação de endereços temporários nos players compatíveis. Isso não garante recuperação de falhas ou bloqueios do servidor de origem.
+
+---
+
+## 🛠️ Desenvolvimento e hospedagem do addon de TV
+
+Para executar localmente, com o Node.js instalado:
+
+```bash
+cd guirepo-tv-addon
+npm ci
+npm start
+```
+
+O manifesto ficará disponível em:
+
+```text
+http://127.0.0.1:7000/manifest.json
+```
+
+A publicação no Cloudflare Workers utiliza o workflow do repositório e armazenamento persistente dos catálogos.
+
+Os testes automáticos verificam os comportamentos cobertos pelo código. Testes que consultam os sites dependem da disponibilidade dos provedores e não substituem a validação da reprodução no aplicativo.
+
+Consulte o [README técnico do addon de TV](guirepo-tv-addon/README.md) para instruções de execução, testes, hospedagem e atualização dos catálogos.
+
+---
+
+## ℹ️ Sobre o conteúdo e o funcionamento
+
+**O GuiRepo é um agregador de fontes de terceiros para CloudStream e NuvioTV. Não é um serviço produtor ou detentor dos vídeos apresentados e não hospeda um acervo próprio de filmes, séries, episódios ou transmissões esportivas.**
+
+O repositório distribui código de integração. Os endereços dos vídeos são obtidos de serviços externos, que controlam a publicação e a disponibilidade dessas fontes. A existência de um link no catálogo não representa declaração de titularidade, autorização de uso ou vínculo com o respectivo provedor.
+
+Conforme a fonte, a reprodução pode ocorrer diretamente no servidor externo, pelo proxy oferecido pelo próprio site ou por rotas do addon que encaminham playlists e segmentos necessários à reprodução. Esse encaminhamento não constitui manutenção de um acervo próprio dos vídeos.
+
+Catálogos, metadados e imagens dos eventos podem ser armazenados em cache para permitir o funcionamento das integrações e reduzir consultas repetidas. Os direitos sobre marcas, imagens e demais materiais pertencem aos respectivos titulares.
+
+O projeto não concede licenças sobre conteúdos de terceiros.
+
+Solicitações relacionadas ao vídeo disponibilizado na origem devem ser dirigidas ao respectivo provedor. Caso uma solicitação envolva código, metadados ou imagens presentes neste repositório ou projeto, identifique o material e sua localização para permitir a análise e as correções cabíveis.
+
+O GuiRepo é independente e não possui vínculo oficial com CloudStream, NuvioTV ou com os provedores integrados.
+
+---
+
+## 📜 Licença
+
+O **GuiRepo é disponibilizado gratuitamente**, com código aberto sob a **GNU AGPL-3.0**.
+
+Ao redistribuir o projeto ou versões modificadas, é necessário cumprir os termos da licença, incluindo:
+
+- **Preservar os avisos de autoria, licença e créditos existentes**, mantendo a identificação da origem no [GuiRepo](https://github.com/guilhermehanti/guirepo).
+- **Identificar as modificações realizadas**, com os avisos exigidos pela licença.
+- **Disponibilizar o código-fonte correspondente** aos destinatários, nas condições previstas pela AGPL.
+- **Manter as versões derivadas cobertas pela AGPL-3.0**, sem retirar dos usuários os direitos concedidos pela licença.
+- Ao disponibilizar uma versão modificada para interação pela rede, **oferecer aos usuários acesso gratuito ao código-fonte correspondente**, conforme a seção 13 da AGPL.
+
+Consulte o arquivo [LICENSE](LICENSE) para os termos completos.
+
+---
+
+## 🤝 Créditos e relacionados
+
+**O GuiRepo é um repositório voltado às duas plataformas: CloudStream e NuvioTV.**
+
+O projeto nasceu como um fork do **lietrepo** e foi reformulado e ampliado com novos plugins, correções e integrações.
+
+Para o **CloudStream**, oferece plugins `.cs3` para VOD e TV ao Vivo, Agenda Esportiva e Replays Esportivos. Para o **NuvioTV**, oferece o exato mesmo conteúdo por integrações dos plugins `.cs3` e addons dedicados para a parte de TV ao Vivo, Agenda Esportiva e Replays Esportivos.
+
+Ao reutilizar ou redistribuir o código, preserve os créditos do **GuiRepo** e dos projetos e autores originais, conforme os avisos existentes e as respectivas licenças.
+
+- [GuiRepo — repositório para CloudStream e NuvioTV](https://github.com/guilhermehanti/guirepo)
+- [lietrepo — repositório que deu origem a esse projeto](https://github.com/lawlietbr/lietrepo)
+- [saimuelrepo](https://github.com/saimuelbr/saimuelrepo)
+- [CloudStream — GitHub](https://github.com/recloudstream/cloudstream)
+- [Documentação do CloudStream](https://recloudstream.github.io/csdocs/)
+- [NuvioTV — GitHub](https://github.com/NuvioMedia/NuvioTV)
+- [NuvioTV — downloads](https://github.com/NuvioMedia/NuvioTV/releases)
