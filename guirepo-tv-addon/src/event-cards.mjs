@@ -6,9 +6,9 @@ export function configureCardSvgRenderer(module) { wasmModule = module; }
 const WIDTH = 480, HEIGHT = 270;
 const cardOf = event => event?.entries?.find(e => e.provider === "brflixtv" && e.card)?.card;
 export function eventPoster(event, origin = "") {
-  return event && (cardOf(event) || !event.poster) && origin
-    ? `${origin}/event-card/${encodeURIComponent(event.id)}.png?v=3&live=${event.isLive ? 1 : 0}`
-    : event.poster;
+  return event && origin
+    ? `${origin}/event-card/${encodeURIComponent(event.id)}.png?v=4&live=${event.isLive ? 1 : 0}`
+    : event?.poster;
 }
 
 // Small bitmap font keeps PNG generation portable in Workers, without browser/fonts.
@@ -61,6 +61,17 @@ export function renderEventCard(homeBytes, awayBytes, card, isLive) {
       for(let c=0;c<3;c++) data[dest+c]=Math.round((png.channels<3?v(0):v(c))*alpha+data[dest+c]*(1-alpha));
     }
   }
+  if (card.eventTitle) {
+    text(card.competition || 'ESPORTE AO VIVO',240,48,2,34);
+    const words=String(card.eventTitle).split(/\s+/), lines=[''];
+    for (const word of words) {
+      const last=lines.length-1;
+      if ((lines[last]+' '+word).trim().length>24 && lines[last]) lines.push(word);
+      else lines[last]=(lines[last]+' '+word).trim();
+    }
+    lines.slice(0,3).forEach((line,i)=>text(line,240,96+i*30,3,24));
+    return encode({width:WIDTH,height:HEIGHT,channels:4,data},{zlib:{level:1}});
+  }
   for (const [bytes,cx,name] of [[homeBytes,112,card.homeName],[awayBytes,368,card.awayName]]) {
     try { if (!bytes) throw new Error('Missing logo'); logo(bytes,cx); }
     catch { text(name || 'EVENTO',cx,112,3,11); }
@@ -100,14 +111,37 @@ async function loadLogo(raw) {
   return bytes;
 }
 
+async function loadPoster(raw) {
+  const url=new URL(raw);
+  if(url.protocol!=='https:' || !['superflixapi.boats','boraflix.rest','reidosembeds.lat','imagecache.365scores.com','a.espncdn.com'].includes(url.hostname)) throw new Error('Unsupported poster host');
+  const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(8000)});
+  if(!res.ok) throw new Error(`Poster HTTP ${res.status}`);
+  const bytes=new Uint8Array(await res.arrayBuffer());
+  if(bytes.length>2000000) throw new Error('Poster too large');
+  // Bound PNG dimensions before decoding; reject HTML error pages even if marked image/png.
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  if(bytes.length<24 || view.getUint32(0)!==0x89504e47 || view.getUint32(4)!==0x0d0a1a0a || view.getUint32(16)>2048 || view.getUint32(20)>2048) throw new Error('Unsupported poster image');
+  decode(bytes);
+  return bytes;
+}
+
 export async function eventCardResponse(request,event) {
   if(!event) return new Response('Event card unavailable',{status:404});
   const names=String(event.title || 'Evento esportivo').split(/\s+x\s+/i);
-  const card=cardOf(event) || {homeName:names[0],awayName:names[1] || event.competition || 'AO VIVO'};
+  const teamCard=cardOf(event);
+  const card=teamCard || {homeName:names[0],awayName:names[1] || event.competition || 'AO VIVO',eventTitle:names.length===1 ? event.title : null,competition:event.competition};
   const edge=globalThis.caches?.default;
   const key=new Request(request.url);
   const cached=await edge?.match(key);
   if(cached) return cached;
+  if (!teamCard && event.poster) {
+    try {
+      const bytes=await loadPoster(event.poster);
+      const response=new Response(bytes,{headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=86400','Access-Control-Allow-Origin':'*'}});
+      await edge?.put(key,response.clone());
+      return response;
+    } catch { /* A failed external poster gets the generated card below. */ }
+  }
   const logos=await Promise.allSettled([card.homeLogo,card.awayLogo].map(loadLogo));
   const [home,away]=logos.map(r=>r.status==='fulfilled' ? r.value : null);
   const png=renderEventCard(home,away,card,event.isLive);

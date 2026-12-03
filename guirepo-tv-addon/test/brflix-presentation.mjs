@@ -8,7 +8,7 @@ assert.ok(compareStreamPriority(br,other)<0);
 assert.ok(compareStreamPriority({...br,source:'EmbedTV + BRFlix TV'},other)<0);
 const ev={id:'grtv:ev:a-x-b:20261201',poster:'old.png',entries:[{provider:'brflixtv',card:{homeLogo:'https://imagecache.365scores.com/a.png',awayLogo:'https://imagecache.365scores.com/b.png',homeName:'A',awayName:'B'}}]};
 assert.match(eventPoster(ev,'https://addon.example'),/^https:\/\/addon.example\/event-card\//);
-assert.equal(eventPoster({...ev,entries:[]},'https://addon.example'),'old.png');
+assert.match(eventPoster({...ev,entries:[]},'https://addon.example'),/event-card\/.*v=4/);
 const solid=(rgb)=>encode({width:2,height:2,channels:4,data:new Uint8Array([...rgb,255,...rgb,255,...rgb,255,...rgb,255])});
 const image=decode(renderEventCard(solid([255,0,0]),solid([0,0,255]),ev.entries[0].card,true));
 const pixel=(x,y)=>Array.from(image.data.slice((y*image.width+x)*4,(y*image.width+x)*4+3));
@@ -62,3 +62,27 @@ assert.equal(failed.headers.get('cache-control'),'public, max-age=300');
 const failedImage=decode(new Uint8Array(await failed.arrayBuffer()));
 assert.ok(failedImage.data.some((v,i)=>i%4!==3 && v>16),'Fallback must contain visible text');
 console.log('Current logo hosts, SVG rasterization, missing posters and upstream outage fallback passed.');
+
+// Events without team crests must not bypass the addon image endpoint.
+const golf={id:'grtv:ev:world-champions-cup:20261204',title:'World Champions Cup: dia 2',competition:'Golfe',poster:'https://superflixapi.boats/img/bg/bg-post-event-golf.png',entries:[]};
+assert.match(eventPoster(golf,'https://addon.example'),/event-card\/.*v=4/);
+let posterFetches=0;
+globalThis.fetch=async(url,options)=>{
+  assert.equal(String(url),golf.poster);
+  assert.equal(options.redirect,'manual');
+  posterFetches++;return new Response(solid([21,72,143]),{headers:{'Content-Type':'image/png'}});
+};
+const golfRequest=new Request(eventPoster(golf,'https://addon.example'));
+const golfResponse=await eventCardResponse(golfRequest,golf);
+assert.equal(golfResponse.status,200);
+assert.equal(golfResponse.headers.get('cache-control'),'public, max-age=86400');
+const golfImage=decode(new Uint8Array(await golfResponse.arrayBuffer()));
+assert.deepEqual(Array.from(golfImage.data.slice(0,3)),[21,72,143]);
+await eventCardResponse(golfRequest,golf);
+assert.equal(posterFetches,1,'External poster must be shared from cache');
+globalThis.fetch=async()=>new Response('Forbidden',{status:403});
+const golfFallback=await eventCardResponse(new Request('https://addon.example/event-card/golf-failed.png'),golf);
+assert.equal(golfFallback.status,200);
+assert.equal(golfFallback.headers.get('cache-control'),'public, max-age=300');
+assert.equal(golfFallback.headers.get('content-type'),'image/png');
+console.log('Non-team event posters use cached addon images and recover with a generated card.');

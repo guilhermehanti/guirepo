@@ -20,7 +20,7 @@ const CORS_HEADERS = {
 export function getManifest() {
   return {
     id: "com.guirepo.tv.br",
-    version: "1.2.8",
+    version: "1.2.9",
     name: "GuiRepo TV & Esportes BR",
     description:
       "Canais ao Vivo e Agenda Esportiva unificados (BRFlix TV, EmbedTV, TV a Cabo, RedeCanais TV e Rei dos Embeds).",
