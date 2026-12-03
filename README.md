@@ -140,29 +140,6 @@ O addon possui renovação de endereços temporários nos players compatíveis. 
 
 ---
 
-## 🛠️ Desenvolvimento e hospedagem do addon de TV
-
-Para executar localmente, com o Node.js instalado:
-
-```bash
-cd guirepo-tv-addon
-npm ci
-npm start
-```
-
-O manifesto ficará disponível em:
-
-```text
-http://127.0.0.1:7000/manifest.json
-```
-
-A publicação no Cloudflare Workers utiliza o workflow do repositório e armazenamento persistente dos catálogos.
-
-Os testes automáticos verificam os comportamentos cobertos pelo código. Testes que consultam os sites dependem da disponibilidade dos provedores e não substituem a validação da reprodução no aplicativo.
-
-Consulte o [README técnico do addon de TV](guirepo-tv-addon/README.md) para instruções de execução, testes, hospedagem e atualização dos catálogos.
-
----
 
 ## ℹ️ Sobre o conteúdo e o funcionamento
 
