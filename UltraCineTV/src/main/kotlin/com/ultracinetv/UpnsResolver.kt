@@ -28,7 +28,10 @@ internal class UpnsResolver {
         fun isUpnsUrl(rawUrl: String): Boolean {
             val uri = runCatching { URI(rawUrl) }.getOrNull() ?: return false
             val host = uri.host?.lowercase() ?: return false
-            return (host == "upns.xyz" || host.endsWith(".upns.xyz")) && extractKey(uri) != null
+            val isUpnsHost = host == "upns.xyz" || host.endsWith(".upns.xyz") ||
+                host.endsWith(".upns.online") || host.endsWith(".upns.live") ||
+                host.endsWith(".upns.one") || host.endsWith(".upns.ink")
+            return isUpnsHost && extractKey(uri) != null
         }
 
         private fun extractKey(uri: URI): String? {

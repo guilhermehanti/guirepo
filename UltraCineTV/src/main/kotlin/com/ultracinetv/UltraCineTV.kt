@@ -238,6 +238,8 @@ class UltraCineTV internal constructor(
                 try {
                     val resolved = when {
                         host.contains("byse") -> ByseResolver().resolve(source, targetUrl, label, subtitleCallback, callback)
+                        BrStreamResolver.isBrStreamUrl(source) ->
+                            BrStreamResolver().resolve(source, targetUrl, label, name, subtitleCallback, callback)
                         UpnsResolver.isUpnsUrl(source) -> UpnsResolver().resolve(source, targetUrl, label, callback)
                         (host == "abyssplayer.com" || host.endsWith(".abyssplayer.com")) && !isCasting ->
                             AbyssResolver(proxy).resolve(source, targetUrl, label, callback)
