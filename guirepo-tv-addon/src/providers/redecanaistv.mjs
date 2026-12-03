@@ -2,6 +2,7 @@ import { fetchJson } from "../http.mjs";
 import { isEmbedTvPlayerUrl, resolveEmbedTvPlayer } from "./embedtv.mjs";
 import {
   decodeHtmlEntities,
+  extractDataCStreams,
   fetchText,
   isBlocked,
   makeStream,
@@ -84,6 +85,11 @@ async function resolveInEmbed(startUrl) {
     const res = await fetchText(url, {headers:{Referer:referer}, timeoutMs:9000});
     if (!res.ok) return [];
     const html = decodeRdcHtml(res.text);
+    const configured = extractDataCStreams(html);
+    if (configured.length) return configured.map((media,index) => makeStream({
+      source:"RedeCanais TV",label:configured.length>1 ? `RedeCanais TV - Sinal ${index+1}` : "RedeCanais TV",
+      url:media,referer:url,origin:new URL(url).origin,refresh:{kind:"data-c",url,referer,index}
+    })).filter(Boolean);
     const media = /https?:\/\/[^\s"'<>]+\.m3u8[^\s"'<>]*/i.exec(html);
     if (media) {
       const direct = media[0].replace(/\\u0026/g,"&").replace(/\\\//g,"/");

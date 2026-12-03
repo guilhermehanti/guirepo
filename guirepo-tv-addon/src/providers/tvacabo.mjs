@@ -1,6 +1,7 @@
 import { isEmbedTvPlayerUrl, resolveEmbedTvPlayer } from "./embedtv.mjs";
 import {
   decodeBase64ToUtf8,
+  extractDataCStreams,
   fetchJson,
   fetchText,
   isBlocked,
@@ -13,7 +14,6 @@ import {
 const MAIN_URL = "https://tvacabo.top";
 const DIRECT_SRC_RE = /(?:const|var|let)\s+(?:src|SRC)\s*=\s*["'](https?:\/\/[^"']+)["']/;
 const M3U8_RE = /https?:\/\/[^\s"'<>\\]+\.m3u8(?:\?[^\s"'<>\\]*)?/i;
-const DATA_C_RE = /data-c=["']([^"']+)["']/i;
 const OBF_ARRAY_RE = /var\s+\w+\s*=\s*\[([\s\S]*?)\]\s*;/;
 const OBF_ITEM_RE = /"([A-Za-z0-9+/=]{8,})"/g;
 const OBF_OFFSET_RE = /fromCharCode\s*\([\s\S]*?-\s*(\d+)\s*\)/;
@@ -39,7 +39,7 @@ function unwrapWrapperUrl(rawUrl) {
 function redeCanaisLiveFallback(url) {
   if (!/redecanaistv\./i.test(url) || !/canal=/i.test(url)) return null;
   const slug = url.split(/canal=/i)[1].split("&")[0].trim();
-  return slug ? `https://redecanais.sk/canais-de-tv/player3/live.php?etv=${slug}` : null;
+  return slug ? `https://redecanais.ga/canais-de-tv/player3/live.php?etv=${slug}` : null;
 }
 
 function decodeObfuscatedCharArray(html) {
@@ -64,21 +64,6 @@ function decodeObfuscatedCharArray(html) {
     out += String.fromCharCode(code);
   }
   return out;
-}
-
-function extractDataCStreams(html) {
-  const m = DATA_C_RE.exec(html);
-  if (!m) return [];
-  const reversed = m[1].trim().split("").reverse().join("");
-  const jsonText = decodeBase64ToUtf8(reversed);
-  if (!jsonText) return [];
-  try {
-    const root = JSON.parse(jsonText);
-    const arr = Array.isArray(root?.u) ? root.u : [];
-    return [...new Set(arr.map((u) => String(u || "").replace(/\\\//g, "/").trim()).filter((u) => /^https?:\/\//.test(u)))];
-  } catch {
-    return [];
-  }
 }
 
 export async function getTvaCaboChannels() {
@@ -193,8 +178,9 @@ async function followPlayerChain(startUrl, initialReferer, label) {
               source: "TV a Cabo",
               label: dataC.length > 1 ? `${label} • Sinal ${idx + 1}` : label,
               url: u,
-              referer: `${origin}/`,
-              origin
+              referer: currentUrl,
+              origin,
+              refresh: {kind:"data-c",url:currentUrl,referer,index:idx}
             })
           )
           .filter(Boolean);
@@ -224,7 +210,8 @@ async function followPlayerChain(startUrl, initialReferer, label) {
                 label: `${label} - ${s?.label || "HD"}`,
                 url: src,
                 referer: currentUrl,
-                origin
+                origin,
+                refresh: s?.ref ? {kind:"json",url:new URL(s.ref,currentUrl).href,referer:currentUrl} : null
               });
               if (st) found.push(st);
             }
@@ -272,7 +259,7 @@ export async function resolveTvaCaboTarget(rawUrl, label = "TV a Cabo") {
   if (primary.length > 0) return primary;
   const rcFallback = redeCanaisLiveFallback(unwrapped);
   if (rcFallback) {
-    return followPlayerChain(rcFallback, "https://redecanais.sk/canais-de-tv/", label);
+    return followPlayerChain(rcFallback, "https://redecanais.ga/canais-de-tv/", label);
   }
   return [];
 }

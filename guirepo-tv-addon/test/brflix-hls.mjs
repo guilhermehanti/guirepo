@@ -9,7 +9,7 @@ for(const original of originals){
  const req=new Request(base+'/brflix.m3u8?u='+encodeURIComponent(original));const before=network;
  const res=await handleRequest(req);assert.equal(res.status,200);
  assert.match(res.headers.get('content-type'),/application\/vnd.apple.mpegurl/);
- assert.equal((await res.text()).trim().split('\n').at(-1),original,'Keep renewable origin rather than a redirected signed URL');
+ const proxy=new URL((await res.text()).trim().split('\n').at(-1));assert.equal(proxy.origin,'https://brflix.online');assert.equal(proxy.pathname,'/api/stream-proxy');assert.equal(proxy.searchParams.get('url'),original);
  assert.equal(network,before,'Bootstrap must not fetch upstream playlists or video');
 }
 const head=await handleRequest(new Request(base+'/brflix.m3u8?u='+encodeURIComponent(originals[0]),{method:'HEAD'}));assert.equal(head.status,200);assert.equal(await head.text(),'');
@@ -20,8 +20,8 @@ configureCatalogStorage({get:async()=>({items:[{id:'grtv:ch:sample',key:'sample'
 const result=await(await handleRequest(new Request(base+'/stream/channel/grtv%3Ach%3Asample.json'))).json();
 assert.equal(result.streams.length,originals.length+1);
 for(let i=0;i<originals.length;i++){
- const s=result.streams[i];const url=new URL(s.url);assert.equal(url.pathname,'/brflix.m3u8');assert.equal(url.searchParams.get('u'),originals[i]);
+ const s=result.streams[i];const url=new URL(s.url);assert.equal(url.origin,'https://brflix.online');assert.equal(url.pathname,'/api/stream-proxy');assert.equal(url.searchParams.get('url'),originals[i]);
  assert.equal(s.behaviorHints.filename,'live.m3u8');assert.equal(s.behaviorHints.proxyHeaders.request.Referer,'https://brflix.online/');
 }
 assert.equal(result.streams.at(-1).url,'https://other.example/live.m3u8','Unrelated BRFlix backends keep their existing route');
-console.log('BRFlix stable HLS passed: renewable URL retained, both backends, headers, host restrictions and no upstream traffic.');
+console.log('BRFlix site playback passed: direct site proxy, legacy bootstrap, both backends, headers and no Worker upstream traffic.');
