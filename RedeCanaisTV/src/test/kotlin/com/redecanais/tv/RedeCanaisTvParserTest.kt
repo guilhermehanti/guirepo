@@ -64,4 +64,19 @@ class RedeCanaisTvParserTest {
             stream
         )
     }
+
+    @org.junit.Test fun groupedChannelsBecomeIndividualOptions() {
+        val doc=org.jsoup.Jsoup.parse("""<article><h3><a href="/ao-vivo/hbo/">HBO</a></h3></article>""")
+        val pages=RedeCanaisTvParser.parseGroupedChannels(doc,"https://www10.redecanaistv.in")
+        val options=org.jsoup.Jsoup.parse("""<li data-post="1" data-nume="2"><span class="title">HBO 2</span></li>""")
+        val channels=RedeCanaisTvParser.splitOptions(options,pages.single())
+        org.junit.Assert.assertEquals("HBO 2",channels.single().name)
+        org.junit.Assert.assertTrue(channels.single().url.endsWith("#option=2"))
+    }
+
+    @org.junit.Test fun configuredPlayerStream() {
+        val json = """{"u":["https://cdn.example/live/index.m3u8"]}"""
+        val encoded = java.util.Base64.getEncoder().encodeToString(json.toByteArray()).reversed()
+        org.junit.Assert.assertEquals("https://cdn.example/live/index.m3u8", RedeCanaisTvParser.extractLiveStream("<div data-c='$encoded'></div>"))
+    }
 }

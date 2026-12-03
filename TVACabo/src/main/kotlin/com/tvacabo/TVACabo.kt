@@ -1,5 +1,6 @@
 package com.tvacabo
 
+import com.guirepo.tv.LiveTvSupport
 import android.content.Context
 import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.plugins.CloudstreamPlugin
@@ -29,7 +30,7 @@ class TVACabo : MainAPI() {
         private const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         private const val CHANNELS_CACHE_MS = 60 * 60 * 1000L
-        private const val AGENDA_CACHE_MS = 15 * 60 * 1000L
+        private const val AGENDA_CACHE_MS = 5 * 60 * 1000L
         private const val EMBED_SEP = "||"
         private const val LABEL_SEP = "::"
 
@@ -79,7 +80,7 @@ class TVACabo : MainAPI() {
         val parsed = try {
             val esporteHtml = app.get("$mainUrl/esporte.html", headers = defaultHeaders()).text
             val apiUrl = TVACaboParser.extractSportsApiUrl(esporteHtml)
-            val jsonText = app.get(apiUrl, headers = defaultHeaders(referer = "$mainUrl/esporte.html")).text
+            val jsonText = app.get(apiUrl, headers = defaultHeaders(referer = "$mainUrl/esporte.html"), cacheTime = 0).text
             TVACaboParser.parseSportsEventsJson(jsonText)
         } catch (_: Exception) {
             emptyList()
@@ -278,7 +279,7 @@ class TVACabo : MainAPI() {
 
         val rcFallback = TVACaboParser.redeCanaisLiveFallback(unwrapped)
         if (!rcFallback.isNullOrBlank()) {
-            return followPlayerChain(rcFallback, "https://redecanais.ro/canais-de-tv/", label, subtitleCallback, callback)
+            return followPlayerChain(rcFallback, "https://redecanais.ga/canais-de-tv/", label, subtitleCallback, callback)
         }
         return false
     }
@@ -295,6 +296,7 @@ class TVACabo : MainAPI() {
 
         for (hop in 0..3) {
             try {
+                if (LiveTvSupport.isEmbed(currentUrl)) return LiveTvSupport.embed(currentUrl, name, label, callback)
                 if (currentUrl.contains("dailymotion.com") || currentUrl.contains("youtube.com") ||
                     currentUrl.contains("youtu.be") || currentUrl.contains("twitch.tv")
                 ) {
@@ -367,6 +369,7 @@ class TVACabo : MainAPI() {
                             }
                         }
                         if (src.isNotBlank()) {
+                            src = LiveTvSupport.reiPlaylist(src, s.optString("ref").replace("\\/", "/"), currentUrl)
                             emitHls("$label - ${s.optString("label", "HD")}", src, currentUrl, callback)
                             emitted = true
                         }

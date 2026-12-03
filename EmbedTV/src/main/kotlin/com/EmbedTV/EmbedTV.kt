@@ -1,5 +1,6 @@
 package com.EmbedTV
 
+import com.guirepo.tv.LiveTvSupport
 import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.utils.*
 import com.lagradost.cloudstream3.plugins.BasePlugin
@@ -48,10 +49,7 @@ class EmbedTv : MainAPI() {
             trimmed.isNotBlank() -> "https://$trimmed"
             else -> "$baseUrl/$channelId"
         }
-        return resolved.replace(
-            Regex("""^https?://(?:(?:[a-z0-9-]+\.)?embedtv\.(?:cc|lat|cv|my)|delna76eiyecm\.cloudfront\.net)(?=/|$)""", RegexOption.IGNORE_CASE),
-            baseUrl
-        )
+        return LiveTvSupport.normalizeEmbed(resolved)
     }
 
     private fun extractArticleTitle(article: Element, isEvento: Boolean): String? {
@@ -213,92 +211,9 @@ class EmbedTv : MainAPI() {
     }
 
     override suspend fun loadLinks(
-        data: String,
-        isCasting: Boolean,
-        subtitleCallback: (SubtitleFile) -> Unit,
+        data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit,
         callback: (ExtractorLink) -> Unit
-    ): Boolean {
-        val cleanUrl = normalizePlayerUrl(data.substringBefore("?"), data.substringAfterLast("/"))
-
-        return try {
-            val headers = mapOf(
-                "Referer" to "$mainSite/",
-                "Origin" to mainSite,
-                "Sec-Fetch-Dest" to "iframe",
-                "Sec-Fetch-Mode" to "navigate",
-                "Sec-Fetch-Site" to "same-site",
-                "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-            )
-
-            val response = app.get(cleanUrl, headers = headers)
-            val scriptContent = response.text
-            val html = response.document
-            var streamUrl: String? = null
-
-            // Novo padrão da ww0.embedtv.cc: const src = "https://..."
-            val constSrcPattern = Regex("""const\s+src\s*=\s*["'](https?://[^"']+)["']""")
-            constSrcPattern.find(scriptContent)?.let {
-                streamUrl = it.groupValues[1].replace("\\/", "/")
-            }
-
-            // Fallback: startPlayer("URL")
-            if (streamUrl == null) {
-                val startPlayerPattern = Regex("""startPlayer\(\s*["'](https?://[^"']+)["']\s*\)""")
-                for (match in startPlayerPattern.findAll(scriptContent)) {
-                    val foundUrl = match.groupValues[1].replace("\\/", "/")
-                    if (!foundUrl.contains("live-chunks.mediacdn.net")) {
-                        streamUrl = foundUrl
-                    }
-                }
-            }
-
-            // Fallback: atributo data-stream
-            if (streamUrl == null) {
-                streamUrl = html.selectFirst("[data-stream]")?.attr("data-stream")
-            }
-
-            if (!streamUrl.isNullOrBlank()) {
-                streamUrl = streamUrl!!.replace("xn--d1ma04s8hp12.cloudfront.lat", "d1ma04s8hp12.cloudfront.lat")
-
-                val streamHeaders = mapOf(
-                    "Accept" to "*/*",
-                    "Accept-Language" to "pt-BR,pt;q=0.9",
-                    "Connection" to "keep-alive",
-                    "Sec-Fetch-Dest" to "empty",
-                    "Sec-Fetch-Mode" to "cors",
-                    "Sec-Fetch-Site" to "cross-site",
-                    "Referer" to "$baseUrl/",
-                    "Origin" to baseUrl,
-                    "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-                )
-
-                if (streamUrl!!.endsWith(".txt")) {
-                    M3u8Helper.generateM3u8(
-                        name,
-                        streamUrl!!,
-                        "$baseUrl/",
-                        headers = streamHeaders
-                    ).forEach(callback)
-                } else {
-                    callback.invoke(
-                        newExtractorLink(
-                            source = name,
-                            name = name,
-                            url = streamUrl!!,
-                            type = ExtractorLinkType.M3U8
-                        ) {
-                            this.referer = "$baseUrl/"
-                            this.headers = streamHeaders
-                        }
-                    )
-                }
-                return true
-            }
-
-            false
-        } catch (e: Exception) {
-            e.printStackTrace()
-            false
-        }
-    }
+    ): Boolean = try {
+        LiveTvSupport.embed(normalizePlayerUrl(data, data.substringAfterLast("/")), name, name, callback)
+    } catch (_: Exception) { false }
 }

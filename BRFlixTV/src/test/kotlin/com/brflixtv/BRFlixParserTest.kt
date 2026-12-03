@@ -57,7 +57,7 @@ class BRFlixParserTest {
     }
 
     @Test
-    fun parseResolveJson_unwrapsStreamProxyAndFallbacks() {
+    fun parseResolveJson_preservesSiteProxyAndFallbacks() {
         val json = """
             {
               "ok": true,
@@ -71,7 +71,7 @@ class BRFlixParserTest {
         val resolved = BRFlixParser.parseResolveJson(json, "https://brflix.online")
         assertEquals(1, resolved.directStreams.size)
         assertEquals(
-            "https://e8d009afe4d01e7c84830c60fbfe5ec6.sv-nl-02-cloudfront-net.lat/stream/abc/error.txt",
+            "https://brflix.online/api/stream-proxy?url=https%3A%2F%2Fe8d009afe4d01e7c84830c60fbfe5ec6.sv-nl-02-cloudfront-net.lat%2Fstream%2Fabc%2Ferror%2Etxt",
             resolved.directStreams[0].url
         )
         assertEquals(1, resolved.fallbackEmbeds.size)
@@ -162,9 +162,14 @@ class BRFlixParserTest {
         """.trimIndent()
 
         val resolved = BRFlixParser.parseResolveJson(json, "https://brflix.online")
-        assertEquals(2, resolved.directStreams.size)
+        assertEquals(3, resolved.directStreams.size)
         assertEquals("Sinal 1 (1080p FHD)", resolved.directStreams[0].label)
-        assertEquals("http://rfc-infinite.top/live/1/2/318.m3u8", resolved.directStreams[0].url)
+        assertEquals("https://brflix.online/api/stream-proxy?url=http%3A%2F%2Frfc-infinite.top%2Flive%2F1%2F2%2F318.m3u8", resolved.directStreams[0].url)
         assertEquals("Sinal 3 (HD Reserva)", resolved.directStreams[1].label)
+    }
+
+    @org.junit.Test fun preferExactProxiedUrl() {
+        val result=BRFlixParser.parseResolveJson("""{"directStreams":[{"src":"http://rfc-infinite.top/live/a.m3u8","proxiedUrl":"/api/stream-proxy?url=http%3A%2F%2Frfc-infinite.top%2Flive%2Fa.m3u8&mode=live"}]}""","https://brflix.online")
+        org.junit.Assert.assertEquals("https://brflix.online/api/stream-proxy?url=http%3A%2F%2Frfc-infinite.top%2Flive%2Fa.m3u8&mode=live",result.directStreams.single().url)
     }
 }

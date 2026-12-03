@@ -55,7 +55,7 @@ class TVACaboParserTest {
             TVACaboParser.unwrapWrapperUrl("https://tvacabo.top/iframe.html?url=https://w1.ebtv.lat/globonews")
         )
         assertEquals(
-            "https://redecanais.ro/canais-de-tv/player3/live.php?etv=cnnbrasil",
+            "https://redecanais.ga/canais-de-tv/player3/live.php?etv=cnnbrasil",
             TVACaboParser.redeCanaisLiveFallback("https://redecanaistv.by/player3/ch.php?canal=cnnbrasil")
         )
     }

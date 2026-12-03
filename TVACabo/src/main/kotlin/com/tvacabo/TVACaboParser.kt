@@ -200,7 +200,7 @@ internal object TVACaboParser {
         }
         val slug = url.substringAfter("canal=").substringBefore("&").trim()
         if (slug.isBlank()) return null
-        return "https://redecanais.ro/canais-de-tv/player3/live.php?etv=$slug"
+        return "https://redecanais.ga/canais-de-tv/player3/live.php?etv=$slug"
     }
 
     fun extractDirectStreamFromHtml(html: String): String? {

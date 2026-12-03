@@ -1,5 +1,6 @@
 package com.reidosembeds
 
+import com.guirepo.tv.LiveTvSupport
 import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.utils.*
 import com.lagradost.cloudstream3.plugins.BasePlugin
@@ -37,7 +38,7 @@ class ReiDosEmbeds : MainAPI() {
     private val baseUrl = "https://reidosembeds.lat"
 
     private val defaultHeaders = mapOf(
-        "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
         "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
         "Origin" to baseUrl,
         "Referer" to "$baseUrl/"
@@ -50,7 +51,7 @@ class ReiDosEmbeds : MainAPI() {
 
         private var cachedAgenda: HomePageList? = null
         private var lastAgendaFetch: Long = 0L
-        private const val AGENDA_CACHE_MS = 15 * 60 * 1000L // 15 minutos
+        private const val AGENDA_CACHE_MS = 5 * 60 * 1000L // 5 minutos
     }
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
@@ -68,7 +69,7 @@ class ReiDosEmbeds : MainAPI() {
                 
                 while (keepFetching && currentPage <= 10) {
                     val pageUrl = "$baseUrl/agenda?status=all&page=$currentPage"
-                    val agendaDoc = app.get(pageUrl, headers = defaultHeaders, cacheTime = 15).document
+                    val agendaDoc = app.get(pageUrl, headers = defaultHeaders, cacheTime = 0).document
                     val eventCards = agendaDoc.select("article[data-event-card]")
                     
                     if (eventCards.isEmpty()) break
@@ -142,7 +143,7 @@ class ReiDosEmbeds : MainAPI() {
                 val allChannelsMap = linkedMapOf<String, SearchResponse>() 
                 
                 val indexUrl = "$baseUrl/"
-                val doc = app.get(indexUrl, headers = defaultHeaders, cacheTime = 15).document
+                val doc = app.get(indexUrl, headers = defaultHeaders, cacheTime = 0).document
                 
                 // Mapeia todas as opções do menu dropdown (ignorando categoria Adulto)
                 val genreOptions = doc.select("select[name=genre] option").mapNotNull {
@@ -168,7 +169,7 @@ class ReiDosEmbeds : MainAPI() {
                         
                         while(keepFetchingCat && p <= 15) { 
                             try {
-                                val pageDoc = app.get(currentCatUrl, headers = defaultHeaders, cacheTime = 15).document
+                                val pageDoc = app.get(currentCatUrl, headers = defaultHeaders, cacheTime = 0).document
                                 val cards = pageDoc.select("article[data-channel-card]")
                                 
                                 if (cards.isEmpty()) {
@@ -356,7 +357,7 @@ class ReiDosEmbeds : MainAPI() {
                 }
 
                 val reqHeaders = mapOf(
-                    "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                    "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
                     "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
                     "Referer" to referer
                 )
@@ -374,6 +375,7 @@ class ReiDosEmbeds : MainAPI() {
                     for (j in 0 until sourcesArray.length()) {
                         val source = sourcesArray.getJSONObject(j)
                         var streamUrl = source.optString("src", "").replace("\\/", "/")
+                        val refreshPath = source.optString("ref", "").replace("\\/", "/")
                         if (streamUrl.isBlank()) {
                             val refPath = source.optString("ref", "").replace("\\/", "/")
                             if (refPath.isNotBlank()) {
@@ -382,7 +384,7 @@ class ReiDosEmbeds : MainAPI() {
                                     val refResp = app.post(
                                         refUrl,
                                         headers = mapOf(
-                                            "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                                            "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
                                             "Accept" to "application/json, text/plain, */*",
                                             "Referer" to currentUrl,
                                             "Origin" to origin
@@ -397,16 +399,13 @@ class ReiDosEmbeds : MainAPI() {
                         val label = source.optString("label", "Source ${j + 1}")
                         val finalName = if (sourceName.isNotEmpty()) "$sourceName - $label" else label
                         
-                        M3u8Helper.generateM3u8(
-                            finalName,
-                            streamUrl,
-                            currentUrl,
-                            headers = mapOf(
-                                "Referer" to currentUrl,
-                                "Origin" to origin,
-                                "User-Agent" to "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36"
-                            )
-                        ).forEach(callback)
+                        val streamHeaders = mapOf("Referer" to currentUrl, "Origin" to origin, "User-Agent" to LiveTvSupport.UA)
+                        val refreshReferer = currentUrl
+                        val playable = LiveTvSupport.reiPlaylist(streamUrl, refreshPath, refreshReferer)
+                        callback(newExtractorLink(name, finalName, playable, type = ExtractorLinkType.M3U8) {
+                            this.referer = refreshReferer
+                            this.headers = streamHeaders
+                        })
                     }
                     return 
                 }

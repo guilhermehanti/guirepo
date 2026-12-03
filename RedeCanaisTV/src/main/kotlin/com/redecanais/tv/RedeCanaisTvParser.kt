@@ -1,6 +1,10 @@
 package com.redecanais.tv
 
 import org.jsoup.nodes.Document
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 
 internal data class LiveChannel(
     val name: String,
@@ -9,6 +13,7 @@ internal data class LiveChannel(
     val category: String
 )
 
+@OptIn(ExperimentalEncodingApi::class)
 internal object RedeCanaisTvParser {
 
     private val BLOCKED_KEYWORDS = listOf(
@@ -75,7 +80,7 @@ internal object RedeCanaisTvParser {
     }
 
     fun parseChannels(doc: Document, baseUrl: String): List<LiveChannel> {
-        return doc.select("section.list-channels .channel a[href], .list-channels .channel a[href]")
+        return doc.select(".channel a[href]")
             .mapNotNull { a ->
                 val href = resolveUrl(a.attr("href"), baseUrl)
                 if (href.isBlank() || href.contains("#")) return@mapNotNull null
@@ -108,10 +113,40 @@ internal object RedeCanaisTvParser {
     }
 
     fun extractLiveStream(playerHtml: String): String? {
+        val encoded = Regex("""data-c=["']([^"']+)["']""").find(playerHtml)?.groupValues?.get(1)
+        if (encoded != null) {
+            return runCatching {
+                JSONObject(Base64.decode(encoded.reversed()).toString(Charsets.UTF_8))
+                    .optJSONArray("u")?.optString(0)?.takeIf { it.startsWith("http") }
+            }.getOrNull()
+        }
+
         val src = SRC_VAR_REGEX.find(playerHtml)?.groupValues?.get(1)
             ?.replace("\\/", "/")
             ?.trim()
         if (!src.isNullOrBlank()) return src
         return M3U8_FALLBACK_REGEX.find(playerHtml)?.value?.replace("\\/", "/")?.trim()
     }
+    fun parseGroupedChannels(doc: Document, baseUrl: String): List<LiveChannel> =
+        doc.select("article h3 a[href*=/ao-vivo/]").mapNotNull { a ->
+            val name = a.text().trim(); val url = resolveUrl(a.attr("href"),baseUrl)
+            if(name.isBlank() || isBlocked(name,url)) null else LiveChannel(name,url,a.closest("article")?.selectFirst("img")?.attr("src")?.let { resolveUrl(it,baseUrl) },categorize(name))
+        }.distinctBy { it.url }
+
+    fun splitOptions(doc: Document, page: LiveChannel): List<LiveChannel> =
+        doc.select("li[data-post][data-nume]").mapNotNull { li ->
+            val name=li.selectFirst(".title")?.text()?.trim().orEmpty();val option=li.attr("data-nume")
+            if(name.isBlank() || isBlocked(name,page.url)) null else page.copy(name=name,url="${page.url}#option=$option",category=categorize(name))
+        }.distinctBy { it.url }
+
+    fun decodePlayer(html: String): String {
+        val m=Regex("""var\s+\w+=(\[.*?\]),\w+=(\[[\d,]+\]),\w+='([^']+)'""").find(html)?:return html
+        return runCatching {
+            val chunks=JSONArray(m.groupValues[1].replace("'","\""));val order=JSONArray(m.groupValues[2])
+            val payload=Base64.decode((0 until order.length()).joinToString(""){chunks.getString(order.getInt(it))})
+            val key=Base64.decode(m.groupValues[3].reversed())
+            payload.mapIndexed { index, b -> (b.toInt() xor key[index%key.size].toInt()).toChar() }.joinToString("")
+        }.getOrDefault(html)
+    }
+
 }

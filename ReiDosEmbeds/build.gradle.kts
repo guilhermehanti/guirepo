@@ -1,4 +1,4 @@
-version = 3
+version = 4
 
 cloudstream {
     description = "Rei dos Embeds - O melhor diretório de canais ao vivo. Mais de 150 canais disponíveis."
@@ -8,3 +8,5 @@ cloudstream {
     tvTypes = listOf("Live")
     iconUrl = "https://www.image2url.com/r2/default/images/1776423716151-20e5aa74-a764-4d60-8575-0851d8ab37df.png"
 }
+
+android { sourceSets.getByName("main").java.srcDir(rootProject.file("tv-common/src/main/kotlin")) }

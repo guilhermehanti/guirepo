@@ -31,7 +31,11 @@ internal data class BrFlixEvent(
     val posterUrl: String?,
     val directEmbedUrl: String?,
     val embedTargets: List<BrFlixEventTarget> = emptyList(),
-    val playUrl: String? = null
+    val playUrl: String? = null,
+    val homeLogo: String? = null,
+    val awayLogo: String? = null,
+    val homeName: String = "",
+    val awayName: String = ""
 )
 
 internal data class ResolvedStream(
@@ -242,7 +246,11 @@ internal object BRFlixParser {
                     posterUrl = poster,
                     directEmbedUrl = directEmbed,
                     embedTargets = targets,
-                    playUrl = playUrl
+                    playUrl = playUrl,
+                    homeLogo = obj.optString("home_logo").ifBlank { obj.optString("time1") }.takeIf { it.startsWith("https://") },
+                    awayLogo = obj.optString("away_logo").ifBlank { obj.optString("time2") }.takeIf { it.startsWith("https://") },
+                    homeName = obj.optString("home_team").ifBlank { obj.optString("time1_name") },
+                    awayName = obj.optString("away_team").ifBlank { obj.optString("time2_name") }
                 )
             )
         }
@@ -295,14 +303,17 @@ internal object BRFlixParser {
             } else {
                 "${baseUrl.trimEnd('/')}/"
             }
-            streams.add(ResolvedStream(label = label, url = unwrapped, referer = ref))
+            val playable = if (raw.contains("/api/stream-proxy?")) {
+                if (raw.startsWith("/")) "${baseUrl.trimEnd('/')}$raw" else raw
+            } else unwrapped
+            streams.add(ResolvedStream(label = label, url = playable, referer = if (playable.contains("/api/stream-proxy?")) "${baseUrl.trimEnd('/')}/" else ref))
         }
 
         val directArr: JSONArray? = root.optJSONArray("directStreams")
         if (directArr != null) {
             for (i in 0 until directArr.length()) {
                 val obj = directArr.optJSONObject(i) ?: continue
-                val src = obj.optString("src").ifBlank { obj.optString("proxiedUrl") }
+                val src = obj.optString("proxiedUrl").ifBlank { obj.optString("src") }
                 val label = obj.optString("label").ifBlank {
                     obj.optString("provider").ifBlank { "Sinal ${i + 1}" }
                 }
@@ -315,9 +326,8 @@ internal object BRFlixParser {
             addStream(hlsUrl, root.optString("hlsProvider").ifBlank { "BRFlix HD" })
         }
 
-        // Prefer real .m3u8 streams (FHD / HD) over disguised error.txt/cloudfront-net.lat streams that fail in ExoPlayer
-        val standardStreams = streams.filterNot { isDisguisedTxtStream(it.url) }
-        val finalStreams = if (standardStreams.isNotEmpty()) standardStreams else streams
+        // Keep every alternative, preferring standard HLS before disguised playlists.
+        val finalStreams = streams.sortedBy { isDisguisedTxtStream(it.url) }
 
         val fallbacks = mutableListOf<Pair<String, String>>()
         val fbArr = root.optJSONArray("fallbackEmbeds")

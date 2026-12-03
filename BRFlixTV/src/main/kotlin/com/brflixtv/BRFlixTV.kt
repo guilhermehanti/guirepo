@@ -1,5 +1,6 @@
 package com.brflixtv
 
+import com.guirepo.tv.LiveTvSupport
 import android.content.Context
 import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.plugins.CloudstreamPlugin
@@ -30,7 +31,7 @@ class BRFlixTV : MainAPI() {
         private const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         private const val CHANNELS_CACHE_MS = 60 * 60 * 1000L
-        private const val AGENDA_CACHE_MS = 15 * 60 * 1000L
+        private const val AGENDA_CACHE_MS = 5 * 60 * 1000L
 
         private val HTML_CATEGORY_PAGES = listOf(
             "/esportes" to "Esportes",
@@ -119,7 +120,7 @@ class BRFlixTV : MainAPI() {
         val parsed = try {
             val jsonText = app.get(
                 "$mainUrl/api/live/eventos",
-                headers = defaultHeaders(referer = "$mainUrl/futebol") + ("Accept" to "application/json")
+                headers = defaultHeaders(referer = "$mainUrl/futebol") + ("Accept" to "application/json"), cacheTime = 0
             ).text
             BRFlixParser.parseAgendaEvents(jsonText)
         } catch (_: Exception) {
@@ -140,9 +141,12 @@ class BRFlixTV : MainAPI() {
     private fun BrFlixEvent.toSearchResponse(): SearchResponse {
         val itemUrl = "$mainUrl/evento/${slug}"
         return newLiveSearchResponse(toDisplayTitle(), itemUrl, TvType.Live) {
-            this.posterUrl = this@toSearchResponse.posterUrl
+            this.posterUrl = eventPoster()
         }
     }
+
+    private fun BrFlixEvent.eventPoster(): String? = if (!homeLogo.isNullOrBlank() && !awayLogo.isNullOrBlank())
+        LiveTvSupport.matchCard(homeLogo, awayLogo, homeName, awayName, isLive) else posterUrl
 
     private fun BrFlixChannel.toSearchResponse(): SearchResponse {
         return newLiveSearchResponse(title, url, TvType.Live) {
@@ -247,7 +251,7 @@ class BRFlixTV : MainAPI() {
             }
 
             return newMovieLoadResponse(title, url, TvType.Live, encodedTargets.joinToString("||")) {
-                this.posterUrl = event?.posterUrl
+                this.posterUrl = event?.eventPoster()
                 this.plot = event?.competition?.takeIf { it.isNotBlank() }
                     ?.let { "$title — $it ao vivo no BRFlix TV" }
                     ?: "Assista $title ao vivo no BRFlix TV"
@@ -320,7 +324,7 @@ class BRFlixTV : MainAPI() {
                     val resolveUrl = "$mainUrl/api/resolve/${URLEncoder.encode(chSlug, "UTF-8")}?directUrl=${URLEncoder.encode(chSlug, "UTF-8")}"
                     val json = app.get(
                         resolveUrl,
-                        headers = defaultHeaders(referer = "$mainUrl/futebol") + ("Accept" to "application/json")
+                        headers = defaultHeaders(referer = "$mainUrl/futebol") + ("Accept" to "application/json"), cacheTime = 0
                     ).text
                     lbl to BRFlixParser.parseResolveJson(json, mainUrl)
                 } catch (_: Exception) {
@@ -349,7 +353,7 @@ class BRFlixTV : MainAPI() {
             val resolveJson = try {
                 app.get(
                     resolveUrl,
-                    headers = defaultHeaders(referer = refererPage) + ("Accept" to "application/json")
+                    headers = defaultHeaders(referer = refererPage) + ("Accept" to "application/json"), cacheTime = 0
                 ).text
             } catch (_: Exception) {
                 ""
@@ -417,7 +421,7 @@ class BRFlixTV : MainAPI() {
             newExtractorLink(
                 source = name,
                 name = label,
-                url = streamUrl,
+                url = if (LiveTvSupport.renewableBrFlix(streamUrl)) LiveTvSupport.brFlixPlaylist(streamUrl) else streamUrl,
                 type = ExtractorLinkType.M3U8
             ) {
                 this.referer = referer
@@ -444,6 +448,7 @@ class BRFlixTV : MainAPI() {
                     return true
                 }
 
+                if (LiveTvSupport.isEmbed(currentUrl)) return LiveTvSupport.embed(currentUrl, name, providerName, callback)
                 val html = app.get(currentUrl, headers = defaultHeaders(referer = referer)).text
                 val origin = try {
                     val u = URI(currentUrl)
@@ -477,6 +482,7 @@ class BRFlixTV : MainAPI() {
                             }
                         }
                         if (src.isNotBlank()) {
+                            src = LiveTvSupport.reiPlaylist(src, s.optString("ref").replace("\\/", "/"), currentUrl)
                             emitHls("$providerName - ${s.optString("label", "HD")}", src, currentUrl, callback)
                             found = true
                         }

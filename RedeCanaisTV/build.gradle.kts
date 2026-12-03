@@ -1,4 +1,4 @@
-version = 3
+version = 4
 
 cloudstream {
     setRepo("https://github.com/guilhermehanti/guirepo")
@@ -13,3 +13,5 @@ cloudstream {
 dependencies {
     testImplementation("junit:junit:4.13.2")
 }
+
+android { sourceSets.getByName("main").java.srcDir(rootProject.file("tv-common/src/main/kotlin")) }
