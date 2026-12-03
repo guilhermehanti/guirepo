@@ -131,10 +131,10 @@
     },
     {
         "iconUrl": "https://raw.githubusercontent.com/guilhermehanti/guirepo/main/icons/brflix-tv.png",
-        "fileHash": "sha256-4c71d4f9453cda11b295adeb9f5d15bc16bf50d991c0b4a32847a1e6aeefc02e",
+        "fileHash": "sha256-ec006be8143b55779c96d1c5c22a5cc2641db36e39598bef85d3286f0a1bff2c",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 41730,
+        "fileSize": 59741,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -143,7 +143,7 @@
         "tvTypes": [
             "Live"
         ],
-        "version": 5,
+        "version": 6,
         "internalName": "BRFlixTV",
         "description": "Agenda Esportiva (Ao Vivo e Em Breve) e Canais de TV Ao Vivo em HD no BRFlix TV",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/BRFlixTV.cs3",
@@ -216,10 +216,10 @@
     },
     {
         "iconUrl": "https://raw.githubusercontent.com/guilhermehanti/guirepo/main/icons/embedtv.png",
-        "fileHash": "sha256-a2878f09da7f00e85671cae97a27b443b1549ef169bdb48547459c15eba1b240",
+        "fileHash": "sha256-31f8b1c9b3c10b2c972a851bcacd1a47a03b1a4e271554d0c11afa261fc950cc",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 14277,
+        "fileSize": 29650,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -228,7 +228,7 @@
         "tvTypes": [
             "Live"
         ],
-        "version": 6,
+        "version": 7,
         "internalName": "EmbedTV",
         "description": "Embed TV - O melhor site de TV online. ",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/EmbedTV.cs3",
@@ -409,10 +409,10 @@
     },
     {
         "iconUrl": "https://raw.githubusercontent.com/guilhermehanti/guirepo/main/icons/redecanais-tv.png?v=2",
-        "fileHash": "sha256-a9cf7adedab67e0265586ec725e532327610a8335260e212c3d72fe960cdddf7",
+        "fileHash": "sha256-7ff0f00fb0f0e549cd81469b0c6fb7902ae9f4ab2db8445b872e7a71d8d54aef",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 17919,
+        "fileSize": 44088,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -421,7 +421,7 @@
         "tvTypes": [
             "Live"
         ],
-        "version": 3,
+        "version": 4,
         "internalName": "RedeCanaisTV",
         "description": "Canais de TV Ao Vivo em HD (Esportes, Filmes, S\u00e9ries, Infantis, Not\u00edcias e TV Aberta) no RedeCanais",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/RedeCanaisTV.cs3",
@@ -429,10 +429,10 @@
     },
     {
         "iconUrl": "https://www.image2url.com/r2/default/images/1776423716151-20e5aa74-a764-4d60-8575-0851d8ab37df.png",
-        "fileHash": "sha256-6d8a34cfa4d190ddccb97b4cd95b5f161dbbcfb8d638118270af7aa2b31315a9",
+        "fileHash": "sha256-2252d7150b45e119c5e27523ce435a82483938e39e7a1a4eccf50d55e67ab972",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 24950,
+        "fileSize": 42662,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -441,7 +441,7 @@
         "tvTypes": [
             "Live"
         ],
-        "version": 3,
+        "version": 4,
         "internalName": "ReiDosEmbeds",
         "description": "Rei dos Embeds - O melhor diret\u00f3rio de canais ao vivo. Mais de 150 canais dispon\u00edveis.",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/ReiDosEmbeds.cs3",
@@ -470,10 +470,10 @@
     },
     {
         "iconUrl": "https://tvacabo.top/favicon.png",
-        "fileHash": "sha256-229dab4b1458f68b251050c8941c54569c219f2f02157dbcc6c67be42d8c4ecd",
+        "fileHash": "sha256-5bf69e85576d2bb72ba77eb4a4fcb511ee361b7e8db6326d27f03d7030c6c745",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 35014,
+        "fileSize": 51739,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -482,7 +482,7 @@
         "tvTypes": [
             "Live"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "TVACabo",
         "description": "Agenda Esportiva (Jogos do Dia) e +200 Canais de TV Ao Vivo em HD no TV a Cabo",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/TVACabo.cs3",
