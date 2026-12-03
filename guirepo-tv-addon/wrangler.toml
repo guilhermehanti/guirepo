@@ -1,5 +1,5 @@
 name = "guirepo-tv-addon"
-main = "worker.mjs"
+main = "worker-cloudflare.mjs"
 compatibility_date = "2025-01-01"
 
 [triggers]

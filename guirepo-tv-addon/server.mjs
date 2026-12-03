@@ -1,5 +1,9 @@
+import {readFile} from "node:fs/promises";
+import {configureCardSvgRenderer} from "./src/event-cards.mjs";
 import http from "node:http";
 import { handleRequest } from "./src/addon.mjs";
+
+configureCardSvgRenderer(await readFile(new URL("./node_modules/@resvg/resvg-wasm/index_bg.wasm",import.meta.url)));
 
 const PORT = Number(process.env.PORT || 7000);
 const HOST = process.env.HOST || "0.0.0.0";
