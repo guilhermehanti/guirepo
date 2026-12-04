@@ -216,10 +216,10 @@
     },
     {
         "iconUrl": "https://donghuanosekai.com/favicon.ico",
-        "fileHash": "sha256-2854e0c81cb5b2f610da371a7d7d7a9f077e0beb1b101a164e569344724ce23d",
+        "fileHash": "sha256-ded908d6d41217055f5c88b4402b3c4ee782b25b41b165b205f1335f18bf482e",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 33060,
+        "fileSize": 33551,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -229,7 +229,7 @@
             "Anime",
             "AnimeMovie"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "DonghuaNoSekai",
         "description": "Donghua No Sekai \u2014 cat\u00e1logo pr\u00f3prio e reprodu\u00e7\u00e3o no player do aplicativo",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/DonghuaNoSekai.cs3",
@@ -539,10 +539,10 @@
     },
     {
         "iconUrl": "https://play-lh.googleusercontent.com/RbXGWRBkdp7B2XLkggg5pm4Sbl8ns4qFIo165r8DDkQPZkZKGcfpiAFGynau-NfgFmtYUuuqcy4XPnT1DfUU=s0-br30",
-        "fileHash": "sha256-4aa6a7ba067836e66c995d2b5a29a635d45ccc0b06945db104b2d2a77c4b5a5c",
+        "fileHash": "sha256-f22b907cd46616ea4477419bba260542a473d3bf8e4a8bf8e010fa17ffb6ab65",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 35771,
+        "fileSize": 35815,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -554,7 +554,7 @@
             "Anime",
             "AnimeMovie"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "SuperAnimes",
         "description": "Cat\u00e1logo pr\u00f3prio de animes e filmes do SuperAnimes / AnimesTVS",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/SuperAnimes.cs3",
