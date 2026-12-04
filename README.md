@@ -205,7 +205,6 @@ Ao reutilizar ou redistribuir o código, preserve os créditos do **GuiRepo** e 
 
 - [GuiRepo — repositório para CloudStream e NuvioTV](https://github.com/guilhermehanti/guirepo)
 - [lietrepo — repositório que deu origem a esse projeto](https://github.com/lawlietbr/lietrepo)
-- [saimuelrepo](https://github.com/saimuelbr/saimuelrepo)
 - [CloudStream — GitHub](https://github.com/recloudstream/cloudstream)
 - [Documentação do CloudStream](https://recloudstream.github.io/csdocs/)
 - [NuvioTV — GitHub](https://github.com/NuvioMedia/NuvioTV)
