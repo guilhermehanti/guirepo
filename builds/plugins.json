@@ -216,10 +216,10 @@
     },
     {
         "iconUrl": "https://donghuanosekai.com/favicon.ico",
-        "fileHash": "sha256-31873f108e256524d58a6821f0e0b60868a9b3abcbb036a8daa9771c5226d89f",
+        "fileHash": "sha256-2854e0c81cb5b2f610da371a7d7d7a9f077e0beb1b101a164e569344724ce23d",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 32913,
+        "fileSize": 33060,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -229,7 +229,7 @@
             "Anime",
             "AnimeMovie"
         ],
-        "version": 1,
+        "version": 2,
         "internalName": "DonghuaNoSekai",
         "description": "Donghua No Sekai \u2014 cat\u00e1logo pr\u00f3prio e reprodu\u00e7\u00e3o no player do aplicativo",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/DonghuaNoSekai.cs3",
@@ -237,10 +237,10 @@
     },
     {
         "iconUrl": "https://doramasonline.net/favicon.ico",
-        "fileHash": "sha256-a174bc3cf9e98c6b3037ee9522e1c2360c0f0a02ee741c2a1572750d98e01c1d",
+        "fileHash": "sha256-2832f90af37bbfe4789e0e754119e0ab343e0993de418140eb6384a99efb9d10",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 38536,
+        "fileSize": 42264,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -252,7 +252,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 1,
+        "version": 2,
         "internalName": "DoramasOnline",
         "description": "Doramas e filmes asi\u00e1ticos, dublados e legendados; cat\u00e1logo nativo e TMDB/Nuvio",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/DoramasOnline.cs3",
@@ -385,11 +385,11 @@
         "name": "NoveFlix"
     },
     {
-        "iconUrl": "https://www.overflix.cafe/favicon.ico",
-        "fileHash": "sha256-ae5e87c2ff64da75d470fd913748832e3ab48092f0940d46e5ee646815b7fe57",
+        "iconUrl": "https://www.google.com/s2/favicons?domain=www.overflix.cafe&sz=128",
+        "fileHash": "sha256-f75aa82a79cc9993170fa6092edc7d8b08628f55ebe6af63f4a5c7373aaea21c",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 39809,
+        "fileSize": 52095,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -401,7 +401,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 1,
+        "version": 2,
         "internalName": "Overflix",
         "description": "Filmes e s\u00e9ries do Overflix, dublados e legendados",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/Overflix.cs3",
@@ -516,10 +516,10 @@
     },
     {
         "iconUrl": "https://es.cuevana4br.com/favicon.ico",
-        "fileHash": "sha256-7ad281b1d122b6711ca438e0083067d0c6115aa164b5b04268bd1c048b06e577",
+        "fileHash": "sha256-8805e88ab003da45aece50eae31a5a69a36a04e9fdc65788716de72d07a768ef",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 39583,
+        "fileSize": 43063,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -531,18 +531,18 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 1,
+        "version": 2,
         "internalName": "Seekee",
         "description": "Busca de filmes e s\u00e9ries no Seekee com reprodu\u00e7\u00e3o no player do aplicativo",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/Seekee.cs3",
         "name": "Seekee"
     },
     {
-        "iconUrl": "https://animestvs.org/favicon.ico",
-        "fileHash": "sha256-a3e5cdfc89cae50b755500d0a98969fc889afba34e936cb85d9b33a575017ce5",
+        "iconUrl": "https://play-lh.googleusercontent.com/RbXGWRBkdp7B2XLkggg5pm4Sbl8ns4qFIo165r8DDkQPZkZKGcfpiAFGynau-NfgFmtYUuuqcy4XPnT1DfUU=s0-br30",
+        "fileHash": "sha256-4aa6a7ba067836e66c995d2b5a29a635d45ccc0b06945db104b2d2a77c4b5a5c",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 34544,
+        "fileSize": 35771,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -554,7 +554,7 @@
             "Anime",
             "AnimeMovie"
         ],
-        "version": 1,
+        "version": 2,
         "internalName": "SuperAnimes",
         "description": "Cat\u00e1logo pr\u00f3prio de animes e filmes do SuperAnimes / AnimesTVS",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/SuperAnimes.cs3",
