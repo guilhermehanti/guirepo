@@ -8,4 +8,4 @@ cloudstream {
     tvTypes = listOf("Anime", "AnimeMovie")
     iconUrl = "https://animestvs.org/favicon.ico"
 }
-dependencies { testImplementation("junit:junit:4.13.2") }
+dependencies { testImplementation("junit:junit:4.13.2"); testImplementation("org.json:json:20240303") }

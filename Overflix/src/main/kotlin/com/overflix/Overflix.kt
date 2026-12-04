@@ -1,7 +1,7 @@
 package com.overflix
 
 import android.content.Context
-import com.google.gson.JsonParser
+import org.json.JSONObject
 import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.metaproviders.TmdbProvider
 import com.lagradost.cloudstream3.plugins.CloudstreamPlugin
@@ -43,8 +43,8 @@ class Overflix : TmdbProvider() {
                 var target = origin(response.url)
                 val payload = Regex("""domainAlertPayload\s*=\s*["']([^"']+)""").find(response.text)?.groupValues?.get(1)
                 if (payload != null) {
-                    val json = JsonParser.parseString((payload.decodeBase64()?.utf8() ?: error("Payload inválido"))).asJsonObject
-                    val raw = json.get("baseUrl").asString
+                    val json = JSONObject(payload.decodeBase64()?.utf8() ?: error("Payload inválido"))
+                    val raw = json.getString("baseUrl")
                     val decoded = if (raw.startsWith("https://")) raw else (raw.decodeBase64()?.utf8() ?: error("Domínio inválido"))
                     if (decoded.startsWith("https://")) target = origin(decoded)
                 }
@@ -61,8 +61,8 @@ class Overflix : TmdbProvider() {
         repeat(2) { attempt ->
             val response = app.get(url, headers = headers(referer) + mapOf("X-Requested-With" to "XMLHttpRequest", "Accept" to "application/json"), timeout = 12L)
             if (response.code !in 200..299) throw ErrorLoadingException("Overflix indisponível (${response.code})")
-            val json = JsonParser.parseString(response.text).asJsonObject
-            val redirect = json.get("redirect")?.asString
+            val json = JSONObject(response.text)
+            val redirect = json.optString("redirect").takeIf { it.isNotBlank() && it != "null" }
             if (redirect == null) { mainUrl = origin(response.url); return response.text }
             if (attempt == 1 || !redirect.startsWith("https://")) throw ErrorLoadingException("Redirecionamento inválido no Overflix")
             url = redirect
@@ -76,8 +76,8 @@ class Overflix : TmdbProvider() {
     }
 
     private suspend fun catalog(query: String, type: String, page: Int): List<SearchResponse> {
-        val json = JsonParser.parseString(ajax("index", "buscarContent", mapOf("q" to query, "type" to type, "genre" to "", "year" to "", "page" to "$page"))).asJsonObject
-        return responses(json.get("html")?.asString.orEmpty())
+        val json = JSONObject(ajax("index", "buscarContent", mapOf("q" to query, "type" to type, "genre" to "", "year" to "", "page" to "$page")))
+        return responses(json.optString("html"))
     }
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {

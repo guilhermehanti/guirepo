@@ -1,6 +1,7 @@
 package com.overflix
 
-import com.google.gson.JsonParser
+import org.json.JSONObject
+import org.json.JSONArray
 import org.jsoup.Jsoup
 import java.net.URI
 
@@ -26,11 +27,13 @@ internal object OverflixParser {
         Card(title, url, poster, Regex("""\b(19\d{2}|20\d{2})\b""").find(a.select("p").text())?.value?.toIntOrNull(), url.contains("/series/"))
     }.distinctBy { it.url }
 
+    private fun objects(array: JSONArray?): List<JSONObject> = if (array == null) emptyList() else
+        (0 until array.length()).mapNotNull { array.optJSONObject(it) }
+
     fun episodes(json: String, base: String, season: Int): List<Episode> {
-        val arr = JsonParser.parseString(json).asJsonObject.getAsJsonArray("episodes") ?: return emptyList()
-        return arr.mapNotNull { value ->
-            val obj = value.asJsonObject
-            fun str(key: String) = obj.get(key)?.takeUnless { it.isJsonNull }?.asString.orEmpty()
+        val arr = JSONObject(json).optJSONArray("episodes") ?: return emptyList()
+        return objects(arr).mapNotNull { obj ->
+            fun str(key: String) = if (obj.isNull(key)) "" else obj.optString(key)
             val number = str("number").toIntOrNull()?.takeIf { it > 0 } ?: return@mapNotNull null
             val url = absolute(str("url").removePrefix("serie3="), base) ?: return@mapNotNull null
             if (!url.contains("/episodios/")) return@mapNotNull null
@@ -39,16 +42,15 @@ internal object OverflixParser {
     }
 
     fun options(json: String): List<Option> {
-        val root = JsonParser.parseString(json).asJsonObject
+        val root = JSONObject(json)
         val players = linkedMapOf("mixdrop" to ("MixDrop" to "https://mixdrop.top/e/"), "streamtape" to ("Streamtape" to "https://streamtape.com/e/"), "doodstream" to ("DoodStream" to "https://playmogo.com/e/"), "byse" to ("Byse" to "https://bysebuho.com/e/"))
-        root.getAsJsonArray("players")?.forEach {
-            val obj = it.asJsonObject
-            val label = obj.get("label")?.asString ?: obj.get("name")?.asString ?: return@forEach
-            val url = obj.get("url")?.asString ?: return@forEach
+        objects(root.optJSONArray("players")).forEach { obj ->
+            val label = obj.optString("label").ifBlank { obj.optString("name") }.takeIf { it.isNotBlank() } ?: return@forEach
+            val url = obj.optString("url").takeIf { it.isNotBlank() } ?: return@forEach
             if (absolute(url, url) != null) players[label.lowercase().replace(Regex("[^a-z0-9]"), "")] = label to url
         }
         return listOf("servers_dub" to "Dublado", "servers_leg" to "Legendado").flatMap { (field, language) ->
-            root.get(field)?.takeUnless { it.isJsonNull }?.asString.orEmpty().replace("&amp;", "&").split('&').mapNotNull { pair ->
+            (if (root.isNull(field)) "" else root.optString(field)).replace("&amp;", "&").split('&').mapNotNull { pair ->
                 val key = pair.substringBefore('=').lowercase().replace(Regex("[^a-z0-9]"), "")
                 val id = pair.substringAfter('=', "").trim()
                 val player = players[key] ?: return@mapNotNull null

@@ -2,8 +2,8 @@
 // AnimesTVS API port based on nathanael540/brunosoares9 (nuvio-fontes).
 package com.superanimes
 
-import com.google.gson.JsonObject
-import com.google.gson.JsonParser
+import org.json.JSONObject
+import org.json.JSONTokener
 import java.net.URI
 import java.text.Normalizer
 
@@ -12,15 +12,21 @@ internal object SuperCatalog {
                     val poster: String?, val plot: String?, val genres: List<String>, val count: Int?)
     data class Video(val title: String, val label: String, val number: Int?, val movie: Boolean, val url: String, val titleKey: String)
 
-    private fun JsonObject.text(key: String): String = get(key)?.takeUnless { it.isJsonNull }?.asString?.trim().orEmpty()
-    private fun objects(json: String): Sequence<JsonObject> = sequence {
-        com.google.gson.stream.JsonReader(java.io.StringReader(json)).use { reader ->
-            reader.beginArray()
-            while (reader.hasNext()) {
-                val entry = JsonParser.parseReader(reader)
-                if (entry.isJsonObject) yield(entry.asJsonObject)
+    private fun JSONObject.text(key: String): String = opt(key)?.takeUnless { it === JSONObject.NULL }?.toString()?.trim().orEmpty()
+    private fun objects(json: String): Sequence<JSONObject> = sequence {
+        val reader = JSONTokener(json)
+        require(reader.nextClean() == '[') { "Resposta AnimesTVS inválida" }
+        if (reader.nextClean() != ']') {
+            reader.back()
+            while (true) {
+                val entry = reader.nextValue()
+                if (entry is JSONObject) yield(entry)
+                when (reader.nextClean()) {
+                    ']' -> break
+                    ',' -> Unit
+                    else -> error("Lista AnimesTVS incompleta")
+                }
             }
-            reader.endArray()
         }
     }
 
