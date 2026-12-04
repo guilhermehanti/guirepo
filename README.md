@@ -128,6 +128,24 @@ Consulte o [README do addon de TV](guirepo-tv-addon/README.md) para entender a o
 
 ---
 
+## 🎬 Novos provedores de VOD
+
+Os plugins abaixo são instalados pelo mesmo repositório `.cs3` no **CloudStream e no NuvioTV**:
+
+| Plugin | Conteúdo e acesso |
+| --- | --- |
+| **Overflix** | Filmes e séries, com opções dubladas e legendadas conforme o título. |
+| **Seekee** | Filmes e séries pela **busca**, com as versões de áudio e legendas disponíveis na fonte. Não possui catálogo inicial próprio. |
+| **SuperAnimes / AnimesTVS** | Catálogo de animes e filmes, dublados e legendados. Arcos e temporadas separados na origem mantêm seus nomes e números de episódios. |
+| **DoramasOnline** | Doramas e filmes, com opções de áudio e legendas conforme a fonte. |
+| **Donghua No Sekai** | Donghuas e filmes legendados, com catálogo e episódios da origem. |
+
+A qualidade e os idiomas variam por título e servidor. Os vídeos são abertos no player do aplicativo.
+
+Partes das integrações foram adaptadas do [nuvio-fontes-ptbr-plugin](https://github.com/brunosoares9/nuvio-fontes-ptbr-plugin), de nathanael540 e brunosoares9, com os avisos e licenças preservados nos respectivos módulos.
+
+---
+
 ## 🔄 Atualizações e disponibilidade
 
 As atualizações publicadas no addon de TV são disponibilizadas no mesmo endereço de instalação. Normalmente, não é necessário remover e instalar novamente o addon.

@@ -1,0 +1,5 @@
+DoramasOnline includes Kotlin adaptations of the Doramas Online provider from nuvio-fontes-ptbr-plugin, licensed GPL-3.0-only. Original provider authors: nathanael540 and brunosoares9.
+Source: https://github.com/brunosoares9/nuvio-fontes-ptbr-plugin/tree/main/src/doramasonline
+Adapted components: DooPlay episode/option parsing, Booonceivu JSON player and IncVideo HTTP resolution. Native CloudStream catalog and TMDB bridge follow GuiRepo providers.
+GuiRepo is distributed under AGPL-3.0; the adapted GPL-3.0 code retains its original notice and is combined under AGPL-3.0 in accordance with GPL-3.0 section 13. See the repository LICENSE and GPL-3.0.txt in this module.
+SD/LD/FD are opaque codes. HLS RESOLUTION metadata determines measured quality. MP4 nominal Playerjs labels and opaque JSON codes are not treated as measured resolutions; otherwise quality is unknown.
