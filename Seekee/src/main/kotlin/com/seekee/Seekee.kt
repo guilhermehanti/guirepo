@@ -12,14 +12,33 @@ class Seekee : TmdbProvider() {
     override var name = "Seekee"
     override var mainUrl = "https://es.cuevana4br.com"
     override var lang = "pt-br"
-    override val hasMainPage = false
+    override val hasMainPage = true
     override val hasDownloadSupport = true
     override val useMetaLoadResponse = false
     override val providerType = ProviderType.DirectProvider
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries)
+    override val mainPage = mainPageOf("movie" to "Descobrir Filmes", "tv" to "Descobrir Séries")
     private val ua = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
     private val mirrors = listOf("es.cuevana4br.com", "play.cuevana19.com", "flixlat.com", "latino.solo-latino.com", "video.playspelis.com", "www3.dramasfree.com", "ww20.321moviesfree.com")
     private fun headers() = mapOf("User-Agent" to ua, "Referer" to "$mainUrl/", "Accept-Language" to "pt-BR,pt;q=0.9")
+
+    override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
+        // Discovery metadata is shared with the existing TMDB bridge. Availability is resolved on opening a title.
+        val kind = if (request.data == "movie") "movie" else "tv"
+        for (base in listOf("https://kairou.space/api/tmdb", "https://brflix.lat/tmdb-cached")) {
+            try {
+                val response = app.get("$base/$kind/popular?language=pt-BR&page=$page", headers = headers(), timeout = 12L)
+                if (response.code !in 200..299) continue
+                val json = response.text
+                val items = SeekeeParser.discovery(json, kind == "movie").map { item ->
+                    if (kind == "movie") newMovieSearchResponse(item.title, item.url, TvType.Movie) { posterUrl = item.poster; year = item.year }
+                    else newTvSeriesSearchResponse(item.title, item.url, TvType.TvSeries) { posterUrl = item.poster; year = item.year }
+                }
+                if (items.isNotEmpty()) return newHomePageResponse(request.name, items, page < JSONObject(json).optInt("total_pages", page))
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { }
+        }
+        throw ErrorLoadingException("Não foi possível carregar a descoberta do Seekee; tente a busca")
+    }
     private fun detailPath(url: String): String? = runCatching { URI(url).rawPath }.getOrNull()?.takeIf { Regex("^/pt/detail/(movie|drama)/[^/]+(?:/\\d+)?/?$").matches(it) }
     private fun path(type: String, slug: String, episode: Int? = null): String {
         require(slug.isNotBlank() && !slug.contains('/') && !slug.contains(".."))
@@ -143,7 +162,7 @@ class Seekee : TmdbProvider() {
                 val language = SeekeeParser.language(variantPage, episode)
                 for (source in SeekeeParser.sources(variantPage)) {
                     if (!emitted.add(source.url)) continue
-                    callback(newExtractorLink(name, "$name • $language", source.url, ExtractorLinkType.M3U8) {
+                    callback(newExtractorLink(name, "$name • $language${source.quality.takeIf { it > 0 }?.let { " • ${it}p" }.orEmpty()}", source.url, ExtractorLinkType.M3U8) {
                         referer = "$mainUrl/"
                         headers = this@Seekee.headers()
                         quality = source.quality

@@ -46,15 +46,38 @@ internal object DoramasParser {
         }
         return result
     }
-    fun playerFile(html: String): String? = Regex("""\bfile\s*:\s*(["'])(.*?)\1""", RegexOption.DOT_MATCHES_ALL).find(html)?.groupValues?.get(2)?.replace("\\/", "/")
+    fun playerFile(html: String): String? = Regex("""["']?\bfile["']?\s*:\s*(["'])(.*?)\1""", RegexOption.DOT_MATCHES_ALL).find(html)?.groupValues?.get(2)?.replace("\\/", "/")
+    fun jwSources(html: String): List<Pair<String, Int?>> = Regex("""\{[^{}]*\}""", RegexOption.DOT_MATCHES_ALL).findAll(html).mapNotNull { match ->
+        val source = match.value
+        val url = playerFile(source)?.takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return@mapNotNull null
+        if (Regex("""["']?\bkind["']?\s*:\s*["'](?:captions|subtitles)["']""", RegexOption.IGNORE_CASE).containsMatchIn(source)) return@mapNotNull null
+        val path = runCatching { URI(url).path.lowercase() }.getOrDefault("")
+        if (listOf(".vtt", ".srt", ".ass", ".ttml", ".jpg", ".jpeg", ".png", ".webp").any { path.endsWith(it) }) return@mapNotNull null
+        val label = Regex("""["']?\blabel["']?\s*:\s*(["'])(.*?)\1""").find(source)?.groupValues?.get(2)
+        url to quality(label)
+    }.toList().distinctBy { it.first }
+    fun isVideoResponse(url: String, contentType: String): Boolean {
+        val mime = contentType.substringBefore(';').trim().lowercase()
+        if (mime.startsWith("text/") || mime.startsWith("image/") || mime.contains("xml") || mime.contains("json")) return false
+        return mime.startsWith("video/") || runCatching { URI(url).path.endsWith(".mp4", true) }.getOrDefault(false)
+    }
     fun fileSources(file: String): List<Pair<String, Int?>> = Regex("""(?:\[([^\]]+)\])?\s*(https?://[^,\s"']+)""").findAll(file).mapNotNull {
         val url = it.groupValues[2]
         if (url.contains("/get_file/")) url to quality(it.groupValues[1]) else null
     }.toList().distinctBy { it.first }
-    private fun normalize(text: String) = Normalizer.normalize(text, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
+    fun searchQueries(titles: List<String>): List<String> = titles.flatMap { title ->
+        listOf(title, title.replace(Regex("[^\\p{L}\\p{N}\\s]+"), " ").replace(Regex("\\s+"), " ").trim())
+    }.filter { it.length >= 2 }.distinct()
+    fun pageTitles(doc: Document): List<String> = buildList {
+        doc.selectFirst(".sheader .data h1")?.text()?.let { add(it) }
+        doc.select(".custom_fields").filter { it.selectFirst(".variante")?.text()?.equals("Título original", true) == true }
+            .forEach { it.selectFirst(".valor")?.text()?.let { title -> add(title) } }
+    }
+    fun sourceName(label: String, height: Int?, declaredHeight: Int? = null): String = "DoramasOnline • $label • ${height?.takeIf { it > 0 }?.let { "${it}p" } ?: declaredHeight?.takeIf { it > 0 }?.let { "${it}p (informado)" } ?: "Qualidade desconhecida"}"
+    private fun normalize(text: String) = Normalizer.normalize(text, Normalizer.Form.NFD).replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "").lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
     fun matches(title: String, sourceYear: Int?, titles: List<String>, targetYear: Int?): Boolean {
         if (targetYear != null && sourceYear != targetYear) return false
         val variants = listOf(title, title.replace(Regex("\\([^)]*\\)"), " ")) + Regex("\\(([^)]+)\\)").findAll(title).map { it.groupValues[1] }.toList()
-        return variants.any { v -> titles.any { normalize(v) == normalize(it) } }
+        return variants.any { v -> normalize(v).takeIf { it.isNotBlank() }?.let { candidate -> titles.any { candidate == normalize(it) } } == true }
     }
 }

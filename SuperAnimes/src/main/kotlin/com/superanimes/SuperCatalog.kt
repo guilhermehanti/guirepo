@@ -62,7 +62,7 @@ internal object SuperCatalog {
         val url = obj.text("link_video").takeIf(::httpUrl) ?: return@mapNotNull null
         val label = obj.text("episodio")
         val movie = normalize(label) == "filme"
-        val number = Regex("""(?i)^(?:Epis[oó]dio\s*)?0*(\d+)$""").find(label)?.groupValues?.get(1)?.toIntOrNull()
+        val number = episodeNumber(label)
         Video(title, label, number, movie, url, titleKeys.getOrPut(title) { normalize(title) })
         }.distinctBy { Triple(it.titleKey, it.label, it.url) }.toList()
     }
@@ -72,7 +72,22 @@ internal object SuperCatalog {
         return rows.filter { it.titleKey == key }.sortedWith(compareBy<Video> { it.number ?: Int.MAX_VALUE }.thenBy { it.label })
     }
 
-    fun counterparts(item: Item, catalog: List<Item>): List<Item> = catalog.filter {
+    private fun episodeNumber(label: String): Int? = Regex("""(?i)^(?:(?:Epis[oó]dio|Episode)\s*)?0*(\d+)$""")
+        .find(label)?.groupValues?.get(1)?.toIntOrNull()
+
+    fun playbackData(url: String, keys: List<String>, label: String? = null): String =
+        "$url#variants=${keys.joinToString(",")}" + (label?.let { "&episode=${java.net.URLEncoder.encode(it, "UTF-8")}" } ?: "")
+
+    fun fragmentParameter(data: String, key: String): String? = data.substringAfter('#', "").split('&')
+        .firstOrNull { it.substringBefore('=') == key }?.substringAfter('=', "")?.takeIf { it.isNotBlank() }
+        ?.let { java.net.URLDecoder.decode(it, "UTF-8") }
+
+    fun forEpisode(rows: List<Video>, label: String?): List<Video> {
+        val number = label?.let(::episodeNumber)
+        return rows.filter { if (label == null) it.movie else it.label == label || (number != null && it.number == number) }
+    }
+
+    fun counterparts(item: Item, catalog: List<Item>): List<Item> = (listOf(item) + catalog).filter {
         it.key == item.key || (item.year != null && it.year == item.year &&
             normalize(cleanTitle(it.title)) == normalize(cleanTitle(item.title)))
     }.distinctBy { it.dubbed }

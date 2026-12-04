@@ -43,4 +43,46 @@ class DoramasParserTest {
         assertFalse(DoramasParser.matches("Round 6", 2020, listOf("Round 6"), 2021))
         assertFalse(DoramasParser.matches("Round 6: O Desafio", 2021, listOf("Round 6"), 2021))
     }
+    @Test fun nativeTitlesDoNotCollapseToTheSameEmptyIdentity() {
+        assertTrue(DoramasParser.matches("ピクチャログ", 2026, listOf("ピクチャログ"), 2026))
+        assertFalse(DoramasParser.matches("ピクチャログ", 2026, listOf("別の番組"), 2026))
+        assertFalse(DoramasParser.matches("!!!", 2026, listOf("???"), 2026))
+    }
+    @Test fun picturelogueSearchIncludesPunctuationFreeTmdbAlias() {
+        val queries = DoramasParser.searchQueries(listOf("ピクチャログ ー ESCAPE from 大喜利 LABYRINTH ー", "Picturelogue ~Escape From Oogiri Labyrinth~"))
+        assertTrue(queries.contains("Picturelogue Escape From Oogiri Labyrinth"))
+        assertTrue(queries.contains("ピクチャログ ー ESCAPE from 大喜利 LABYRINTH ー"))
+    }
+    @Test fun sourceNamesShowMeasuredResolutionOrHonestUnknown() {
+        assertEquals("DoramasOnline • LEGENDADO • 800p", DoramasParser.sourceName("LEGENDADO", 800))
+        assertEquals("DoramasOnline • LEGENDADO • Qualidade desconhecida", DoramasParser.sourceName("LEGENDADO", null))
+        assertEquals("DoramasOnline • IncVideo • Qualidade desconhecida", DoramasParser.sourceName("IncVideo", 0))
+    }
+    @Test fun nativeTitleFromFichaVerifiesLocalizedTitleWithSameYear() {
+        val doc = Jsoup.parse("""<div class="sheader"><div class="data"><h1>Picturelogue: Escape From Oogiri Labyrinth</h1></div></div><div class="custom_fields"><b class="variante">Título original</b><span class="valor">ピクチャログ ー ESCAPE from 大喜利 LABYRINTH ー</span></div>""")
+        assertTrue(DoramasParser.pageTitles(doc).any { DoramasParser.matches(it, 2026, listOf("ピクチャログ ー ESCAPE from 大喜利 LABYRINTH ー"), 2026) })
+        assertFalse(DoramasParser.pageTitles(doc).any { DoramasParser.matches(it, 2026, listOf("別の番組"), 2026) })
+    }
+    @Test fun jwPlayerHtmlFindsQuotedFileKeyWithoutUsingNominalQuality() {
+        val html = """jwplayer("player").setup({sources: [{"file": "https://cdn.example/episode.m3u8?token=abc&expires=123", "type":"hls", "label":"1080p"}]});"""
+        assertEquals("https://cdn.example/episode.m3u8?token=abc&expires=123", DoramasParser.playerFile(html))
+        assertNull(DoramasParser.playerFile("""{"status":"success","midias":[{"url":"https://cdn.example/episode.mp4","qualidade":"SD"}]}"""))
+        assertNull(DoramasParser.playerFile("<html>Verify you are human</html>"))
+    }
+    @Test fun declaredQualityIsVisibleButMeasuredHeightTakesPrecedence() {
+        assertEquals("DoramasOnline • LEGENDADO • 1080p (informado)", DoramasParser.sourceName("LEGENDADO", null, 1080))
+        assertEquals("DoramasOnline • LEGENDADO • 800p", DoramasParser.sourceName("LEGENDADO", 800, 1080))
+        assertEquals("DoramasOnline • LEGENDADO • Qualidade desconhecida", DoramasParser.sourceName("LEGENDADO", null, DoramasParser.quality("SD")))
+    }
+    @Test fun jwPlayerQualityBelongsToItsOwnSourceObject() {
+        val html = """var unrelated={label:"2160p"}; jwplayer("player").setup({sources:[{"file":"https://cdn.example/a.m3u8","label":"1080p"},{"label":"540p","file":"https://cdn.example/b.mp4"},{"file":"https://cdn.example/c.mp4","label":"SD"}]});"""
+        assertEquals(listOf("https://cdn.example/a.m3u8" to 1080, "https://cdn.example/b.mp4" to 540, "https://cdn.example/c.mp4" to null), DoramasParser.jwSources(html))
+    }
+    @Test fun jwPlayerCaptionsAndUnrelatedFilesAreNotVideoSources() {
+        val html = """var poster={file:"https://cdn.example/poster.jpg"}; jwplayer("player").setup({sources:[{"file":"https://cdn.example/a.m3u8","label":"1080p"}],tracks:[{file:"https://cdn.example/caption.pt.vtt",kind:"captions",label:"Português"}]});"""
+        assertEquals(listOf("https://cdn.example/a.m3u8" to 1080), DoramasParser.jwSources(html))
+        assertFalse(DoramasParser.isVideoResponse("https://cdn.example/pt.vtt", "text/vtt"))
+        assertFalse(DoramasParser.isVideoResponse("https://cdn.example/poster.jpg", "image/jpeg"))
+        assertTrue(DoramasParser.isVideoResponse("https://cdn.example/signed-file?token=x", "video/mp4"))
+    }
 }

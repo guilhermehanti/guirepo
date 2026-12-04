@@ -12,6 +12,15 @@ internal object OverflixParser {
     data class Episode(val url: String, val season: Int, val number: Int, val title: String, val poster: String?)
     data class Option(val host: String, val url: String, val language: String)
 
+    fun doodPass(html: String, embed: String): String? =
+        Regex("""/pass_md5/[^'"\s<>]+""").find(html)?.value?.let { absolute(it, embed) }
+
+    fun doodMedia(response: String, pass: String, suffix: String, now: Long): String? {
+        val base = response.trim().takeIf { it.startsWith("https://") || it.startsWith("http://") } ?: return null
+        if (base.any { it.isWhitespace() || it == '<' || it == '>' }) return null
+        return absolute(base + suffix + "?token=" + pass.substringAfterLast('/') + "&expiry=$now", pass)
+    }
+
     fun absolute(raw: String, base: String): String? = runCatching {
         URI(base).resolve(raw.trim()).takeIf { it.scheme in listOf("http", "https") && it.host != null }?.toString()
     }.getOrNull()

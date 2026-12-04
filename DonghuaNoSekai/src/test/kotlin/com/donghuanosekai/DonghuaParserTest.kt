@@ -2,6 +2,15 @@ package com.donghuanosekai
 import org.junit.Assert.*
 import org.junit.Test
 class DonghuaParserTest {
+    @Test fun episodesIncludeTheSeasonRequiredByNuvioRequests() {
+        val item=DonghuaParser.detail("""<h1>A Moment but Forever</h1><div class="episode_list"><a href="/ep-1"><span class="episode">Episódio 01</span></a></div>""", "https://donghuanosekai.com/show")
+        assertEquals(1, item.episodes.single().season)
+    }
+    @Test fun unicodeAliasesDoNotMatchDifferentChineseTitles() {
+        val item=DonghuaParser.detail("""<h1>Other</h1><li><b>Titulo Alternativo:</b> 炼气十万年</li>""", "https://donghuanosekai.com/show")
+        assertFalse(DonghuaParser.matches(item,listOf("念无双"),null))
+        assertTrue(DonghuaParser.matches(item,listOf("炼气十万年"),null))
+    }
     @Test fun preservesGroupedEpisodesAndOrdersNumerically() {
         val html="""<h1>Teste</h1><div class="episode_list"><a href="/ep-100"><span class="episode">Episódio 100</span></a><a href="/ep-38-39"><span class="episode">Episódios 38-39</span></a><a href="/ep-2"><span class="episode">Episódio 02</span></a></div>"""
         val episodes=DonghuaParser.detail(html,"https://donghuanosekai.com/teste").episodes

@@ -3,6 +3,15 @@ import org.junit.Assert.*
 import org.junit.Test
 import org.json.JSONObject
 class SeekeeParserTest {
+    @Test fun discoveryUsesTmdbIdentityRatherThanInventingSourceUrls() {
+        val items=SeekeeParser.discovery("""{"page":1,"total_pages":2,"results":[{"id":603,"title":"Matrix","poster_path":"/matrix.jpg","release_date":"1999-03-31"}]}""", true)
+        assertEquals("https://www.themoviedb.org/movie/603",items.single().url)
+        assertEquals(1999,items.single().year)
+    }
+    @Test fun doesNotDiscardAnAvailable1080Source() {
+        val page=JSONObject("""{"mediaInfoList":[{"currentDefinition":"GROOT_HD","mediaUrl":"https://cdn.example/full.m3u8"},{"currentDefinition":"GROOT_SD","mediaUrl":"https://cdn.example/hd.m3u8"}]}""")
+        assertEquals(listOf(1080,720),SeekeeParser.sources(page).map { it.quality })
+    }
     @Test fun signatureMatchesPublicClientVector() {
         assertEquals("63aae75b1e2cf4864475edd313d68411", SeekeeProtocol.sign(mapOf("enterType" to "user", "keyWord" to "Matrix"), "1796328000000", "0123456789abcdef"))
     }

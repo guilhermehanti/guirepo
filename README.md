@@ -135,7 +135,7 @@ Os plugins abaixo são instalados pelo mesmo repositório `.cs3` no **CloudStrea
 | Plugin | Conteúdo e acesso |
 | --- | --- |
 | **Overflix** | Filmes e séries, com opções dubladas e legendadas conforme o título. |
-| **Seekee** | Filmes e séries pela **busca**, com as versões de áudio e legendas disponíveis na fonte. Não possui catálogo inicial próprio. |
+| **Seekee** | Filmes e séries pela **busca** e por um catálogo de descoberta do TMDB. A disponibilidade das fontes é consultada ao abrir cada título. |
 | **SuperAnimes / AnimesTVS** | Catálogo de animes e filmes, dublados e legendados. Arcos e temporadas separados na origem mantêm seus nomes e números de episódios. |
 | **DoramasOnline** | Doramas e filmes, com opções de áudio e legendas conforme a fonte. |
 | **Donghua No Sekai** | Donghuas e filmes legendados, com catálogo e episódios da origem. |

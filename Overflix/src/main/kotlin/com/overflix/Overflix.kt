@@ -146,17 +146,44 @@ class Overflix : TmdbProvider() {
         var found = false
         for (option in options.sortedBy { if (it.host.equals("MixDrop", true)) 0 else 1 }) {
             try {
-                if (option.host.equals("MixDrop", true)) {
-                    val embed = app.get(option.url, headers = headers(page.url), timeout = 12L)
-                    val media = OverflixParser.mixdrop(embed.text) ?: continue
-                    val referer = origin(embed.url) + "/"
-                    callback(newExtractorLink(name, "${option.host} • ${option.language}", media, ExtractorLinkType.VIDEO) {
-                        this.referer = referer
-                        this.headers = this@Overflix.headers(referer)
-                        quality = Qualities.Unknown.value
-                    })
-                    found = true
-                } else {
+                var resolved = false
+                try {
+                    if (option.host.equals("MixDrop", true)) {
+                        val embed = app.get(option.url, headers = headers(page.url), timeout = 12L)
+                        val media = OverflixParser.mixdrop(embed.text)
+                        if (media != null) {
+                            val referer = embed.url
+                            callback(newExtractorLink(name, "${option.host} • ${option.language}", media, ExtractorLinkType.VIDEO) {
+                                this.referer = referer
+                                this.headers = this@Overflix.headers(referer)
+                                quality = Qualities.Unknown.value
+                            })
+                            found = true
+                            resolved = true
+                        }
+                    } else if (option.host.equals("DoodStream", true)) {
+                        // The Nuvio host does not necessarily register CloudStream's Dood aliases.
+                        val embed = app.get(option.url.replace("/d/", "/e/"), timeout = 12L)
+                        val pass = OverflixParser.doodPass(embed.text, embed.url)
+                        if (pass != null) {
+                            val response = app.get(pass, referer = embed.url, timeout = 12L)
+                            val suffix = (1..10).map { "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".random() }.joinToString("")
+                            val media = OverflixParser.doodMedia(response.text, pass, suffix, System.currentTimeMillis())
+                            if (media != null) {
+                                callback(newExtractorLink(name, "${option.host} • ${option.language}", media, ExtractorLinkType.VIDEO) {
+                                    referer = origin(embed.url) + "/"
+                                    quality = getQualityFromName(Jsoup.parse(embed.text).title())
+                                })
+                                found = true
+                                resolved = true
+                            }
+                        }
+                    } else if (option.host.equals("Byse", true)) {
+                        resolved = ByseResolver().resolve(option.url, page.url, option.language, subtitleCallback, callback)
+                        if (resolved) found = true
+                    }
+                } catch (e: CancellationException) { throw e } catch (_: Exception) { /* Try the host application's extractor next. */ }
+                if (!resolved) {
                     val links = mutableListOf<ExtractorLink>()
                     loadExtractor(option.url, page.url, subtitleCallback) { links.add(it) }
                     for (link in links) {

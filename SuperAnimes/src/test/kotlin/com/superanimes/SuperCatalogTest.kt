@@ -37,4 +37,33 @@ class SuperCatalogTest {
         assertFalse(SuperCatalog.matches("Akira 2",1988,listOf("Akira"),1988))
         assertFalse(SuperCatalog.matches("Akira",2001,listOf("Akira"),1988))
     }
+    @Test fun nativeNodameKeepsSelectedAudioAndOnlyPairsOriginalSeries() {
+        val items = SuperCatalog.catalog("""[{"id":4618,"titulo":"Nodame Cantabile","audio":"Legendado","ano":2007},{"id":741,"titulo":"Nodame Cantabile (Dublado)","audio":"Dublado","ano":2007},{"id":4624,"titulo":"Nodame Cantabile: Paris-Hen","audio":"Legendado","ano":2010},{"id":4620,"titulo":"Nodame Cantabile: Finale","audio":"Legendado","ano":2010},{"id":4619,"titulo":"Nodame Cantabile OVA","audio":"Legendado","ano":2009},{"id":999,"titulo":"Nodame Cantabile","audio":"Legendado","ano":2008}]""")
+        assertEquals(listOf("dub:741", "sub:4618"), SuperCatalog.counterparts(items[1], items).map { it.key })
+        assertEquals(listOf("sub:4618", "dub:741"), SuperCatalog.counterparts(items[0], items).map { it.key })
+        assertEquals(listOf("sub:4624"), SuperCatalog.counterparts(items[2], items).map { it.key })
+    }
+    @Test fun oneHostEpisodeCarriesBothAudioKeysAndMatchesEquivalentNumberLabels() {
+        val data = SuperCatalog.playbackData("https://animestvs.org/anime/dub:741", listOf("dub:741", "sub:4618"), "Episódio 001")
+        assertEquals("dub:741,sub:4618", SuperCatalog.fragmentParameter(data, "variants"))
+        assertEquals("Episódio 001", SuperCatalog.fragmentParameter(data, "episode"))
+        assertEquals("Episódio 001", SuperCatalog.fragmentParameter("https://animestvs.org/anime/dub:741#episode=Epis%C3%B3dio+001", "episode"))
+        assertNull(SuperCatalog.fragmentParameter("https://animestvs.org/anime/dub:741#episode=Epis%C3%B3dio+001", "variants"))
+        val rows = SuperCatalog.episodes("""[{"anime":"Nodame Cantabile","episodio":"Episode 01","link_video":"https://cdn.animestvs.org/legendados/hd2/23764.mp4"},{"anime":"Nodame Cantabile","episodio":"Episódio 002","link_video":"https://cdn.animestvs.org/legendados/hd2/23765.mp4"}]""")
+        assertEquals(listOf("https://cdn.animestvs.org/legendados/hd2/23764.mp4"), SuperCatalog.forEpisode(rows, SuperCatalog.fragmentParameter(data, "episode")).map { it.url })
+        assertTrue(SuperCatalog.forEpisode(rows, "Especial").isEmpty())
+    }
+    @Test fun eitherNodameHostEpisodeResolvesBothPublishedAudios() {
+        val items = SuperCatalog.catalog("""[{"id":4618,"titulo":"Nodame Cantabile","audio":"Legendado","ano":2007},{"id":741,"titulo":"Nodame Cantabile (Dublado)","audio":"Dublado","ano":2007}]""")
+        val rows = SuperCatalog.episodes("""[{"anime":"Nodame Cantabile","episodio":"Episódio 01","link_video":"https://cdn.animestvs.org/legendados/hd2/23764.mp4"},{"anime":"Nodame Cantabile (Dublado)","episodio":"Episódio 001","link_video":"https://cdn.animestvs.org/dublados/hd3/186186.mp4"}]""")
+        for (selected in items) {
+            val variants = SuperCatalog.counterparts(selected, items)
+            val data = SuperCatalog.playbackData("https://animestvs.org/anime/${selected.key}", variants.map { it.key }, "Episódio 001")
+            val keys = SuperCatalog.fragmentParameter(data, "variants")!!.split(',')
+            val urls = SuperCatalog.counterparts(selected, items.filter { it.key in keys }).flatMap {
+                SuperCatalog.forEpisode(SuperCatalog.forTitle(rows, it.title), SuperCatalog.fragmentParameter(data, "episode"))
+            }.map { it.url }.toSet()
+            assertEquals(setOf("https://cdn.animestvs.org/legendados/hd2/23764.mp4", "https://cdn.animestvs.org/dublados/hd3/186186.mp4"), urls)
+        }
+    }
 }

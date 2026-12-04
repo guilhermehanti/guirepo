@@ -89,29 +89,37 @@ class SuperAnimes : TmdbProvider() {
             SuperCatalog.counterparts(selected, valid)
         } else {
             val key = url.substringAfter("/anime/", "").substringBefore('?').substringBefore('#')
-            listOf(catalog().firstOrNull { it.key == key } ?: throw ErrorLoadingException("Anime não encontrado"))
+            val sourceCatalog = catalog()
+            val selected = sourceCatalog.firstOrNull { it.key == key } ?: throw ErrorLoadingException("Anime não encontrado")
+            SuperCatalog.counterparts(selected, sourceCatalog)
         }
         val item = variants.first()
         val rows = SuperCatalog.forTitle(episodes(item.dubbed), item.title)
         if (rows.isEmpty()) throw ErrorLoadingException("Nenhum episódio publicado para este título")
         val canonical = "$mainUrl/anime/${item.key}"
         if (rows.all { it.movie }) {
-            return newMovieLoadResponse(if (grouped) SuperCatalog.cleanTitle(item.title) else item.title, canonical, TvType.AnimeMovie, if (grouped) "$canonical#variants=${variants.joinToString(",") { it.key }}" else canonical) {
+            return newMovieLoadResponse(if (grouped) SuperCatalog.cleanTitle(item.title) else item.title, canonical, TvType.AnimeMovie, SuperCatalog.playbackData(canonical, variants.map { it.key })) {
                 posterUrl = item.poster; plot = item.plot; year = item.year; tags = item.genres
             }
         }
         // Separate source entries preserve their arc titles and absolute episode numbers.
-        val audioEpisodes = variants.associate { variant ->
+        val audioEpisodes = variants.mapNotNull { variant ->
             val variantUrl = "$mainUrl/anime/${variant.key}"
-            val nativeEpisodes = SuperCatalog.forTitle(episodes(variant.dubbed), variant.title)
+            val nativeRows = if (variant.key == item.key) rows else try {
+                SuperCatalog.forTitle(episodes(variant.dubbed), variant.title)
+            } catch (error: Exception) {
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                return@mapNotNull null
+            }
+            val nativeEpisodes = nativeRows
                 .groupBy { it.label }.map { (_, options) ->
                     val row = options.first()
-                    newEpisode("$variantUrl#episode=${java.net.URLEncoder.encode(row.label, "UTF-8")}") {
+                    newEpisode(SuperCatalog.playbackData(variantUrl, variants.map { it.key }, row.label)) {
                         name = row.label; episode = row.number; season = 1; posterUrl = variant.poster
                     }
                 }
             (if (variant.dubbed) DubStatus.Dubbed else DubStatus.Subbed) to nativeEpisodes
-        }
+        }.toMap()
         return newAnimeLoadResponse(if (grouped) SuperCatalog.cleanTitle(item.title) else item.title, canonical, TvType.Anime) {
             posterUrl = item.poster; plot = item.plot; year = item.year; tags = item.genres
             audioEpisodes.forEach { (audio, values) -> addEpisodes(audio, values) }
@@ -122,9 +130,8 @@ class SuperAnimes : TmdbProvider() {
                                    callback: (ExtractorLink) -> Unit): Boolean {
         val key = data.substringAfter("/anime/", "").substringBefore('#').substringBefore('?')
         val item = catalog().firstOrNull { it.key == key } ?: return false
-        val label = data.substringAfter("#episode=", "").takeIf { it.isNotBlank() }
-            ?.let { java.net.URLDecoder.decode(it, "UTF-8") }
-        val variantKeys = data.substringAfter("#variants=", "").takeIf { it.isNotBlank() }?.split(',') ?: listOf(key)
+        val label = SuperCatalog.fragmentParameter(data, "episode")
+        val variantKeys = SuperCatalog.fragmentParameter(data, "variants")?.split(',') ?: listOf(key)
         val variants = SuperCatalog.counterparts(item, catalog().filter { it.key in variantKeys })
         var found = false
         for (variant in variants) {
@@ -133,7 +140,7 @@ class SuperAnimes : TmdbProvider() {
                     if (error is kotlinx.coroutines.CancellationException) throw error
                     continue
                 }
-            for (video in videos.filter { if (label == null) it.movie else it.label == label }.distinctBy { it.url }) {
+            for (video in SuperCatalog.forEpisode(videos, label).distinctBy { it.url }) {
                 val resolution = SuperCatalog.quality(video.url)
                 callback(newExtractorLink(name, "$name • ${if (variant.dubbed) "Dublado" else "Legendado"}${resolution?.let { " • ${it}p" }.orEmpty()}", video.url,
                     type = ExtractorLinkType.VIDEO) {

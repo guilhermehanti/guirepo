@@ -45,12 +45,19 @@ internal object DoramasResolver {
         }
         val host = URI(target).host.lowercase()
         when {
-            host.contains("booonceivu") || (host == "doramasonline.net" && URI(target).path.startsWith("/do/")) -> {
+            host.contains("booonceivu") || (host == "doramasonline.net" && (URI(target).path.startsWith("/do/") || URI(target).path.startsWith("/cdn9/odacdn/"))) -> {
                 val request = if (host.contains("booonceivu")) "$target${if ('?' in target) '&' else '?'}mode=to-salvando-seu-ip" else target
                 val response = app.get(request, headers = headers, referer = page, timeout = 15L)
-                // HTML challenges and removed episodes are not playable JSON.
                 if (response.code !in 200..299) return
-                val json = runCatching { JSONObject(response.text) }.getOrNull() ?: return
+                val json = runCatching { JSONObject(response.text) }.getOrNull()
+                if (json == null) {
+                    // These players now also serve JWPlayer HTML. Its nominal label is not a measured resolution.
+                    for ((media, declaredHeight) in DoramasParser.jwSources(response.text)) {
+                        try { emitMedia(media, label, declaredHeight, callback, response.url) }
+                        catch (e: CancellationException) { throw e } catch (_: Exception) { }
+                    }
+                    return
+                }
                 if (json.optString("status") != "success") return
                 val subs = json.optJSONArray("legendas")
                 if (subs != null) for (i in 0 until subs.length()) {
@@ -62,21 +69,21 @@ internal object DoramasResolver {
                     val source = sources.optJSONObject(i) ?: continue
                     val url = source.optString("url")
                     if (!http(url)) continue
-                    try { emitMedia(url, label, DoramasParser.quality(source.optString("qualidade")), callback) }
+                    try { emitMedia(url, label, DoramasParser.quality(source.optString("qualidade")), callback, response.url) }
                     catch (e: CancellationException) { throw e } catch (_: Exception) { }
                 }
             }
             host == "csst.online" || host.endsWith(".csst.online") || host == "incvideo1.online" || host.endsWith(".incvideo1.online") -> {
                 val embed = app.get(target, headers = headers, referer = page, timeout = 15L)
                 val file = DoramasParser.playerFile(embed.text) ?: return
-                for ((source, _) in DoramasParser.fileSources(file)) {
+                for ((source, declaredHeight) in DoramasParser.fileSources(file)) {
                     try {
                         // HEAD follows redirects without downloading a direct MP4 response.
                         val media = app.head(source, headers = headers, cookies = embed.cookies, referer = embed.url, timeout = 15L)
                         if (media.code !in 200..299 || !http(media.url)) continue
                         val contentType = media.headers["Content-Type"].orEmpty()
                         if (!contentType.contains("video/mp4", true) && !URI(media.url).path.endsWith(".mp4", true)) continue
-                        callback(newExtractorLink("DoramasOnline", "DoramasOnline • $label • IncVideo", media.url, ExtractorLinkType.VIDEO) {
+                        callback(newExtractorLink("DoramasOnline", DoramasParser.sourceName("$label • IncVideo", null, declaredHeight), media.url, ExtractorLinkType.VIDEO) {
                             // Playerjs labels are nominal: Parasita's "1080p" is actually 1920x800.
                             // Without container dimensions, leave MP4 resolution unknown.
                             this.quality = Qualities.Unknown.value
@@ -89,28 +96,33 @@ internal object DoramasResolver {
             else -> {
                 val links = mutableListOf<ExtractorLink>()
                 loadExtractor(target, page, subtitleCallback) { links.add(it) }
-                for (link in links) callback(newExtractorLink("DoramasOnline", "DoramasOnline • $label • ${link.name}", link.url, link.type) {
+                for (link in links) callback(newExtractorLink("DoramasOnline", DoramasParser.sourceName("$label • ${link.name}", link.quality), link.url, link.type) {
                     referer = link.referer; quality = link.quality; headers = link.headers
                 })
             }
         }
     }
-    private suspend fun emitMedia(url: String, label: String, quality: Int?, callback: (ExtractorLink) -> Unit) {
+    private suspend fun emitMedia(url: String, label: String, declaredHeight: Int?, callback: (ExtractorLink) -> Unit, referer: String = "") {
         val hls = URI(url).path.endsWith(".m3u8", true)
         if (hls) {
-            val response = app.get(url, headers = headers, timeout = 12L)
+            val response = app.get(url, headers = headers, referer = referer, timeout = 12L)
             if (response.code !in 200..299) return
             val text = response.text
             if (!text.trimStart().startsWith("#EXTM3U")) return
             val variants = DoramasParser.hlsVariants(text, url)
             if (variants.isNotEmpty()) {
-                variants.forEach { (variant, height) -> callback(newExtractorLink("DoramasOnline", "DoramasOnline • $label", variant, ExtractorLinkType.M3U8) { this.quality = height; this.headers = DoramasResolver.headers }) }
+                variants.forEach { (variant, height) -> callback(newExtractorLink("DoramasOnline", DoramasParser.sourceName(label, height), variant, ExtractorLinkType.M3U8) { this.quality = height; this.headers = DoramasResolver.headers; this.referer = referer }) }
                 return
             }
+        } else {
+            val response = app.head(url, headers = headers, referer = referer, timeout = 12L)
+            if (response.code !in 200..299) return
+            if (!DoramasParser.isVideoResponse(response.url, response.headers["Content-Type"].orEmpty())) return
         }
-        callback(newExtractorLink("DoramasOnline", "DoramasOnline • $label", url, if (hls) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO) {
-            this.quality = quality ?: Qualities.Unknown.value
+        callback(newExtractorLink("DoramasOnline", DoramasParser.sourceName(label, null, declaredHeight), url, if (hls) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO) {
+            this.quality = Qualities.Unknown.value
             this.headers = DoramasResolver.headers
+            this.referer = referer
         })
     }
 }

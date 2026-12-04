@@ -38,9 +38,8 @@ class DoramasOnline : TmdbProvider() {
             for (card in TmdbBridge.rankCandidates(meta, ::search)) {
                 if (meta.isMovie != card.url.contains("/br/filmes/")) continue
                 val doc = runCatching { Jsoup.parse(app.get(card.url, timeout = 15L).text, card.url) }.getOrNull() ?: continue
-                val title = doc.selectFirst(".sheader .data h1")?.text() ?: continue
                 val year = DoramasParser.year(doc.selectFirst(".sheader .extra .date")?.text())
-                if (DoramasParser.matches(title, year, listOf(meta.title, meta.origTitle) + meta.altTitles, meta.year)) return parsePage(card.url, doc)
+                if (DoramasParser.pageTitles(doc).any { DoramasParser.matches(it, year, listOf(meta.title, meta.origTitle) + meta.altTitles, meta.year) }) return parsePage(card.url, doc)
             }
             throw ErrorLoadingException("Título não encontrado no DoramasOnline")
         }

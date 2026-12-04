@@ -7,7 +7,7 @@ import java.text.Normalizer
 
 internal object DonghuaParser {
     data class Card(val title: String, val url: String, val poster: String?, val movie: Boolean)
-    data class Episode(val url: String, val label: String, val number: Int?)
+    data class Episode(val url: String, val label: String, val number: Int?, val season: Int = 1)
     data class Detail(val title: String, val poster: String?, val plot: String?, val year: Int?, val movie: Boolean,
                       val tags: List<String>, val episodes: List<Episode>, val alternative: String?)
     data class Media(val url: String, val quality: Int)
@@ -41,10 +41,10 @@ internal object DonghuaParser {
 
     fun matches(item: Detail, names: List<String>, year: Int?): Boolean {
         fun normalize(value: String) = Normalizer.normalize(value, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
-            .lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
+            .lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
         val variants = listOf(item.title, item.title.replace(Regex("(?i)\\s*[–-]\\s*O Filme$"), "")) + item.alternative.orEmpty().split(',')
         return (year == null || item.year == null || year == item.year) &&
-            variants.any { v -> names.any { normalize(v) == normalize(it) } }
+            variants.any { v -> names.any { normalize(v).isNotBlank() && normalize(v) == normalize(it) } }
     }
 
     fun wrappers(html: String, base: String): List<String> = Jsoup.parse(html, base).select("[data-video-url]")

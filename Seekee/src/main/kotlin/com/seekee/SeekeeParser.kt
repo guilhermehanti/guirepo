@@ -7,6 +7,14 @@ import java.text.Normalizer
 
 // Page/episode/variant contract ported from nathanael540/brunosoares9 src/seekee/extractor.js (GPL-3.0).
 internal object SeekeeParser {
+    data class Discovery(val title: String, val url: String, val poster: String?, val year: Int?)
+    fun discovery(json: String, movie: Boolean): List<Discovery> = objects(JSONObject(json).optJSONArray("results")).mapNotNull { item ->
+        val id = item.optInt("id").takeIf { it > 0 } ?: return@mapNotNull null
+        val title = item.optString(if (movie) "title" else "name").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+        Discovery(title, "https://www.themoviedb.org/${if (movie) "movie" else "tv"}/$id",
+            item.optString("poster_path").takeIf { it.startsWith('/') }?.let { "https://image.tmdb.org/t/p/w500$it" },
+            item.optString(if (movie) "release_date" else "first_air_date").take(4).toIntOrNull())
+    }
     data class Source(val url: String, val quality: Int)
     data class Subtitle(val language: String, val url: String)
     fun normalizedTitle(value: String): String = Normalizer.normalize(value.replace(Regex("^\\s*\\[[^]]*]\\s*"), "").replace(Regex("\\s*(Temporada|Season)\\s*\\d+\\s*$", RegexOption.IGNORE_CASE), ""), Normalizer.Form.NFD)

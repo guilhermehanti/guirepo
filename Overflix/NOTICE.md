@@ -9,3 +9,5 @@ sob a AGPL-3.0 do repositório, conforme a compatibilidade da seção 13 da GPL-
 
 A integração CloudStream/Nuvio em .cs3 e a adaptação de catálogo seguem os
 providers do GuiRepo. As alterações e correções constam do histórico Git.
+
+O resolvedor Byse é reutilizado do módulo UltraCineTV do GuiRepo, sob a AGPL-3.0 do projeto.

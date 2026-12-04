@@ -1,4 +1,4 @@
-version = 1
+version = 2
 cloudstream {
     setRepo("https://github.com/guilhermehanti/guirepo")
     description = "Busca de filmes e séries no Seekee com reprodução no player do aplicativo"

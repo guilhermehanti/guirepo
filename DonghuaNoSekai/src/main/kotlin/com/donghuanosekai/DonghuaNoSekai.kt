@@ -65,7 +65,7 @@ class DonghuaNoSekai : TmdbProvider() {
         }
         return newAnimeLoadResponse(item.title, url, TvType.Anime) {
             posterUrl = item.poster; year = item.year; plot = item.plot; tags = item.tags
-            addEpisodes(DubStatus.Subbed, item.episodes.map { ep -> newEpisode(ep.url) { name = ep.label; episode = ep.number } })
+            addEpisodes(DubStatus.Subbed, item.episodes.map { ep -> newEpisode(ep.url) { name = ep.label; episode = ep.number; season = ep.season } })
         }
     }
 

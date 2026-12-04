@@ -1,4 +1,4 @@
-version = 1
+version = 2
 cloudstream {
     setRepo("https://github.com/guilhermehanti/guirepo")
     description = "Donghua No Sekai — catálogo próprio e reprodução no player do aplicativo"

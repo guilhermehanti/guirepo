@@ -106,7 +106,8 @@ internal object TmdbBridge {
             meta.altTitles.forEach { normalize(it).takeIf { n -> n.isNotBlank() && n !in this }?.let { add(it) } }
         }
         val scored = LinkedHashMap<String, Pair<Double, SearchResponse>>()
-        for (q in queries.take(3)) {
+        // WordPress treats punctuation in TMDB aliases literally (e.g. Picturelogue's ~...~).
+        for (q in DoramasParser.searchQueries(queries)) {
             val hits = try { searchFn(q) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
             for (hit in hits) {
                 val s = scoreCandidate(hit, targetNorms, meta.year)
@@ -154,7 +155,7 @@ internal object TmdbBridge {
         return Normalizer.normalize(cleaned, Normalizer.Form.NFD)
             .replace(Regex("""\p{InCombiningDiacriticalMarks}+"""), "")
             .lowercase()
-            .replace(Regex("""[^a-z0-9]+"""), " ")
+            .replace(Regex("""[^\p{L}\p{N}]+"""), " ")
             .trim()
     }
 
