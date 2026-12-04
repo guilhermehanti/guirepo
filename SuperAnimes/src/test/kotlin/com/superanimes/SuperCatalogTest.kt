@@ -3,6 +3,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SuperCatalogTest {
+    @Test fun historyEpisodesWithoutVariantsStillResolveBothAudios() {
+        val items = SuperCatalog.catalog("""[{"id":4618,"titulo":"Nodame Cantabile","audio":"Legendado","ano":2007},{"id":741,"titulo":"Nodame Cantabile (Dublado)","audio":"Dublado","ano":2007},{"id":999,"titulo":"Nodame Cantabile: Finale","audio":"Legendado","ano":2010}]""")
+        val oldData = "https://animestvs.org/anime/dub:741#episode=Epis%C3%B3dio+001"
+        assertEquals(listOf("dub:741", "sub:4618"), SuperCatalog.playbackVariants(items[1], items, oldData).map { it.key })
+        val explicit = SuperCatalog.playbackData("https://animestvs.org/anime/dub:741", listOf("dub:741"), "Episódio 001")
+        assertEquals(listOf("dub:741"), SuperCatalog.playbackVariants(items[1], items, explicit).map { it.key })
+    }
     @Test fun largeBodiesReadUtf8AndRejectDecompressedOverflow() {
         assertEquals("ação", SuperCatalog.readLimited("ação".byteInputStream(), 6))
         try {

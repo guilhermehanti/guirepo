@@ -131,8 +131,7 @@ class SuperAnimes : TmdbProvider() {
         val key = data.substringAfter("/anime/", "").substringBefore('#').substringBefore('?')
         val item = catalog().firstOrNull { it.key == key } ?: return false
         val label = SuperCatalog.fragmentParameter(data, "episode")
-        val variantKeys = SuperCatalog.fragmentParameter(data, "variants")?.split(',') ?: listOf(key)
-        val variants = SuperCatalog.counterparts(item, catalog().filter { it.key in variantKeys })
+        val variants = SuperCatalog.playbackVariants(item, catalog(), data)
         var found = false
         for (variant in variants) {
             val videos = try { SuperCatalog.forTitle(episodes(variant.dubbed), variant.title) }

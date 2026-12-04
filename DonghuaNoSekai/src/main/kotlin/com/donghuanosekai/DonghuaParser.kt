@@ -26,6 +26,7 @@ internal object DonghuaParser {
 
     fun detail(html: String, base: String): Detail {
         val doc = Jsoup.parse(html, base)
+        require(!doc.body().hasClass("error404") && doc.selectFirst("h1")?.text()?.trim() != "404") { "Página de título não encontrada" }
         fun field(key: String) = doc.select("li").firstOrNull { it.selectFirst("b")?.text()?.trimEnd(':').equals(key, true) }
             ?.let { it.text().substringAfter(':').trim() }
         val episodes = doc.select(".episode_list a[href]").map { a ->

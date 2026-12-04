@@ -92,6 +92,11 @@ internal object SuperCatalog {
             normalize(cleanTitle(it.title)) == normalize(cleanTitle(item.title)))
     }.distinctBy { it.dubbed }
 
+    fun playbackVariants(item: Item, catalog: List<Item>, data: String): List<Item> {
+        val keys = fragmentParameter(data, "variants")?.split(',')
+        return counterparts(item, catalog.filter { keys == null || it.key in keys })
+    }
+
     fun normalize(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFD)
         .replace(Regex("\\p{M}+"), "").lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
     fun cleanTitle(text: String): String = text.replace(Regex("""(?i)\s*\((?:dublado|legendado)\)\s*$"""), "").trim()

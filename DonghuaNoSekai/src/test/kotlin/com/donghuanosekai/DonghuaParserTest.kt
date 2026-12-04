@@ -2,6 +2,9 @@ package com.donghuanosekai
 import org.junit.Assert.*
 import org.junit.Test
 class DonghuaParserTest {
+    @Test(expected = IllegalArgumentException::class) fun errorPageCannotBecomeFeaturedTitle() {
+        DonghuaParser.detail("""<body class="error404"><h1>404</h1><p>Página não encontrada</p></body>""", "https://donghuanosekai.com/removed")
+    }
     @Test fun episodesIncludeTheSeasonRequiredByNuvioRequests() {
         val item=DonghuaParser.detail("""<h1>A Moment but Forever</h1><div class="episode_list"><a href="/ep-1"><span class="episode">Episódio 01</span></a></div>""", "https://donghuanosekai.com/show")
         assertEquals(1, item.episodes.single().season)

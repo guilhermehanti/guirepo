@@ -47,7 +47,7 @@ class DonghuaNoSekai : TmdbProvider() {
         if (TmdbBridge.isTmdbInput(url)) {
             val meta = TmdbBridge.resolveIdentity(url) ?: throw ErrorLoadingException("Não foi possível identificar o título")
             for (candidate in TmdbBridge.rankCandidates(meta, ::search)) {
-                val item = try { DonghuaParser.detail(app.get(candidate.url, headers = headers, timeout = 15L).text, candidate.url) }
+                val item = try { fetchDetail(candidate.url) }
                     catch (e: CancellationException) { throw e } catch (_: Exception) { continue }
                 if (item.movie != meta.isMovie || !DonghuaParser.matches(item, listOf(meta.title, meta.origTitle) + meta.altTitles, meta.year)) continue
                 // Native pages can represent arcs instead of TMDB seasons: don't guess a cross-season mapping.
@@ -55,7 +55,13 @@ class DonghuaNoSekai : TmdbProvider() {
             }
             throw ErrorLoadingException("Título não encontrado no Donghua No Sekai")
         }
-        return response(url, DonghuaParser.detail(app.get(url, headers = headers, timeout = 15L).text, url))
+        return response(url, fetchDetail(url))
+    }
+
+    private suspend fun fetchDetail(url: String): DonghuaParser.Detail {
+        val page = app.get(url, headers = headers, timeout = 15L)
+        if (page.code !in 200..299) throw ErrorLoadingException("Ficha indisponível no Donghua No Sekai (${page.code})")
+        return DonghuaParser.detail(page.text, page.url)
     }
 
     private suspend fun response(url: String, item: DonghuaParser.Detail): LoadResponse {
