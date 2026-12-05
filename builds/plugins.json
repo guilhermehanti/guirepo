@@ -515,6 +515,30 @@
         "name": "ReiDosEmbeds"
     },
     {
+        "iconUrl": "https://f.rivo.st/images/rivo_icon_192.png",
+        "fileHash": "sha256-edd31b4b2713e887bbc0d51e5db5c35f0c0f8c2a16bd4f1f42b2448c2b56165b",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
+        "fileSize": 44659,
+        "status": 1,
+        "language": "pt-br",
+        "authors": [
+            "guilhermehanti",
+            "nathanael540",
+            "brunosoares9"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "RIVO",
+        "description": "Filmes e s\u00e9ries em at\u00e9 4K/1080p com m\u00faltiplas faixas de \u00e1udio e legendas no RIVO",
+        "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/RIVO.cs3",
+        "name": "RIVO"
+    },
+    {
         "iconUrl": "https://es.cuevana4br.com/favicon.ico",
         "fileHash": "sha256-8805e88ab003da45aece50eae31a5a69a36a04e9fdc65788716de72d07a768ef",
         "apiVersion": 1,
@@ -641,6 +665,30 @@
         "description": "Vilibazmio Archive - Filmes cult e cinema mundial via Archive.org (atualizado automaticamente pela planilha)",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/VilibazmioArchive.cs3",
         "name": "VilibazmioArchive"
+    },
+    {
+        "iconUrl": "https://vizer.courses/favicon.ico",
+        "fileHash": "sha256-3be1b836d0e60cc0407bdd8c6b1d61f5231156a6ec1bbec74a6d5c2663043aa2",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
+        "fileSize": 48228,
+        "status": 1,
+        "language": "pt-br",
+        "authors": [
+            "guilhermehanti",
+            "nathanael540",
+            "brunosoares9"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 1,
+        "internalName": "Vizer",
+        "description": "Filmes, s\u00e9ries e animes do Vizer em MP4 direto, dublados e legendados",
+        "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/Vizer.cs3",
+        "name": "Vizer"
     },
     {
         "iconUrl": "https://watchf1full.com/uploads/images/2026/08/32365e513609f68d5da404fe22a5a262.png",
