@@ -125,27 +125,7 @@ Os catálogos são atualizados automaticamente no servidor. Para visualizar muda
 Consulte o [README do addon de TV](guirepo-tv-addon/README.md) para entender a organização das fontes, a atualização da agenda e as imagens dos eventos.
 
 **Estas informações se referem ao addon do NuvioTV. No CloudStream, os provedores de TV são instalados como plugins individuais.**
-
----
-
-## 🎬 Novos provedores de VOD
-
-Os plugins abaixo são instalados pelo mesmo repositório `.cs3` no **CloudStream e no NuvioTV**:
-
-| Plugin | Conteúdo e acesso |
-| --- | --- |
-| **Overflix** | Filmes e séries, com opções dubladas e legendadas conforme o título. |
-| **Seekee** | Filmes e séries pela **busca** e por um catálogo de descoberta do TMDB. A disponibilidade das fontes é consultada ao abrir cada título. |
-| **SuperAnimes / AnimesTVS** | Catálogo de animes e filmes, dublados e legendados. Arcos e temporadas separados na origem mantêm seus nomes e números de episódios. |
-| **DoramasOnline** | Doramas e filmes, com opções de áudio e legendas conforme a fonte. |
-| **Donghua No Sekai** | Donghuas e filmes legendados, com catálogo e episódios da origem. |
-| **RIVO** | Filmes, séries e animes via TMDB, com fontes HLS em até 4K/1080p, múltiplas faixas de áudio e legendas (`f.rivo.st`). |
-| **Vizer** | Filmes, séries e animes com catálogo próprio e busca TMDB, entregando MP4 direto dublado e legendado (`vizer.courses`). |
-
-A qualidade e os idiomas variam por título e servidor. Os vídeos são abertos no player do aplicativo.
-
-Partes das integrações foram adaptadas do [nuvio-fontes-ptbr-plugin](https://github.com/brunosoares9/nuvio-fontes-ptbr-plugin), de nathanael540 e brunosoares9, com os avisos e licenças preservados nos respectivos módulos.
-
+ 
 ---
 
 ## 🔄 Atualizações e disponibilidade
