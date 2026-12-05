@@ -8,7 +8,10 @@ import com.lagradost.cloudstream3.plugins.Plugin
 import com.lagradost.cloudstream3.utils.*
 import org.json.JSONObject
 import java.net.URLEncoder
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @CloudstreamPlugin
 class BRFlixPlugin : Plugin() {
@@ -35,6 +38,11 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
         TvType.Anime
     )
 
+    private val backendSessionMutex = Mutex()
+    private val backendVisitorId = UUID.randomUUID().toString()
+    @Volatile private var backendSessionCookie: String? = null
+    private var nextBackendSessionAttempt = 0L
+
     companion object {
         private const val EMBED_ORIGIN = "https://embed-api.clickhost.xyz"
         private const val TMDB_FALLBACK_ORIGIN = "https://kairou.space/api/tmdb"
@@ -58,6 +66,32 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
         "Accept-Language" to "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
         "Referer" to referer
     )
+
+    /** Native resolvers require the same anonymous visitor session initialized by the website. */
+    private suspend fun ensureBackendSession(rejectedCookie: String? = null): String? = backendSessionMutex.withLock {
+        val current = backendSessionCookie
+        if (current != null && (rejectedCookie == null || current != rejectedCookie)) return@withLock current
+        val now = System.currentTimeMillis()
+        if (now < nextBackendSessionAttempt) return@withLock current
+        nextBackendSessionAttempt = now + 60_000L
+        try {
+            val response = app.post(
+                "$mainUrl/api/presence/heartbeat-anon",
+                json = mapOf("visitorId" to backendVisitorId, "isWatching" to false),
+                headers = defaultHeaders() + ("Origin" to mainUrl),
+                timeout = 10L
+            )
+            if (response.code in 200..299) {
+                BRFlixVodParser.parseBackendSessionCookie(response.headers["Set-Cookie"])?.let {
+                    backendSessionCookie = it
+                    nextBackendSessionAttempt = 0L
+                }
+            }
+        } catch (_: Exception) {
+            // Older backends may not require a visitor session; let the resolver answer.
+        }
+        backendSessionCookie
+    }
 
     /**
      * Fetches TMDB JSON from brflix.lat/tmdb-cached, transparently falling back to
@@ -330,9 +364,9 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
             }
         }
 
-        fun collectStream(stream: BrFlixResolvedStream) {
+        fun collectStream(stream: BrFlixResolvedStream, server: String = "") {
             val key = BRFlixVodParser.canonicalStreamKey(stream.url)
-            if (key.isBlank() || !emittedKeys.add(key)) return
+            if (key.isBlank() || !emittedKeys.add("$server|$key")) return
             collectedStreams.add(stream)
         }
 
@@ -366,21 +400,23 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
                 if (imdbId.startsWith("tt")) "&imdbId=$imdbId" else ""
         }
 
-        suspend fun fetchAndEmitBackendResolve(endpointPath: String) {
+        suspend fun fetchAndEmitBackendResolve(endpointPath: String, server: String) {
             try {
-                val resp = app.get(
-                    "$mainUrl$endpointPath",
+                suspend fun request(cookie: String?) = app.get(
+                    "$mainUrl$endpointPath&_t=${System.currentTimeMillis()}",
                     headers = defaultHeaders() + ("X-Brflix-Enc" to "1"),
+                    cookies = cookie?.let { mapOf("brflix_pv" to it.substringAfter("=")) } ?: emptyMap(),
                     timeout = 10L
                 )
+                val cookie = ensureBackendSession()
+                var resp = request(cookie)
+                if (BRFlixVodParser.isBackendSessionRejected(resp.code, resp.text)) {
+                    resp = request(ensureBackendSession(rejectedCookie = cookie))
+                }
                 if (resp.code in 200..299 && BRFlixVodParser.looksLikeJsonObject(resp.text)) {
-                    val parsed = BRFlixVodParser.parseZeusResponse(resp.text, mainUrl)
+                    val parsed = BRFlixVodParser.parseZeusResponse(resp.text, mainUrl, server)
                     parsed.subtitles.forEach { emitSubtitle(it) }
-                    parsed.streams.take(6).amap { st ->
-                        if (isExternalStreamReachable(st.url, st.headers)) {
-                            collectStream(st)
-                        }
-                    }
+                    parsed.streams.forEach { collectStream(it, server) }
                 }
             } catch (_: Exception) {
                 // Ignore failing backend resolver
@@ -436,9 +472,9 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
                     }
                 }
 
-                "zeus" -> fetchAndEmitBackendResolve("/zeus-resolve?$queryBase")
-                "best_dub" -> fetchAndEmitBackendResolve("/best-stream-resolve?$queryBase&hq=0&dubbed=1")
-                "best_sub" -> fetchAndEmitBackendResolve("/best-stream-resolve?$queryBase&hq=0&dubbed=0")
+                "zeus" -> fetchAndEmitBackendResolve("/zeus-resolve?$queryBase", "Servidor 1")
+                "best_dub" -> fetchAndEmitBackendResolve("/best-stream-resolve?$queryBase&hq=0&dubbed=1", "Servidor Principal")
+                "best_sub" -> fetchAndEmitBackendResolve("/best-stream-resolve?$queryBase&hq=0&dubbed=0", "Servidor Principal")
 
                 "clickhost" -> {
                     try {

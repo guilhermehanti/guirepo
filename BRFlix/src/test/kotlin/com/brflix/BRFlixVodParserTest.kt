@@ -9,6 +9,32 @@ import org.junit.Test
 class BRFlixVodParserTest {
 
     @Test
+    fun nativeServers_keepTheirNamesAndIncludeWinnerMissingFromMirrorList() {
+        val mirror = """{"url":"https://example.test/mirror.m3u8","dubbed":true}"""
+        val response = """{"ok":true,"url":"https://example.test/main.m3u8","dubbed":true,"candidates":[$mirror,$mirror]}"""
+        for (server in listOf("Servidor Principal", "Servidor 1")) {
+            val streams = BRFlixVodParser.parseZeusResponse(response, "https://brflix.lat", server).streams
+            assertEquals(setOf("https://example.test/main.m3u8", "https://example.test/mirror.m3u8"),
+                streams.map { it.url }.toSet())
+            assertEquals(2, streams.size)
+            assertTrue(streams.all { it.label.startsWith("$server •") })
+        }
+    }
+
+    @Test
+    fun backendSession_extractsOnlyVisitorCookieAndRecognizesExpiredSessions() {
+        assertEquals("brflix_pv=visitor.signature", BRFlixVodParser.parseBackendSessionCookie(
+            "brflix_pv=visitor.signature; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200"
+        ))
+        assertEquals(null, BRFlixVodParser.parseBackendSessionCookie("other=value; Path=/"))
+        assertEquals(null, BRFlixVodParser.parseBackendSessionCookie("brflix_pv=; Path=/"))
+        assertTrue(BRFlixVodParser.isBackendSessionRejected(403, """{"ok":false,"error":"Sessão inválida."}"""))
+        assertTrue(BRFlixVodParser.isBackendSessionRejected(401, """{"error":"Sessão expirada."}"""))
+        assertFalse(BRFlixVodParser.isBackendSessionRejected(403, "<html>Cloudflare block</html>"))
+        assertFalse(BRFlixVodParser.isBackendSessionRejected(404, """{"error":"Media not found"}"""))
+    }
+
+    @Test
     fun parseClickhostServers_skipsDownAndPrioritizesSpeedNet() {
         val html = """
             <script>
@@ -146,7 +172,7 @@ class BRFlixVodParserTest {
             }
         """.trimIndent()
 
-        val res = BRFlixVodParser.parseZeusResponse(json, "https://brflix.lat")
+        val res = BRFlixVodParser.parseZeusResponse(json, "https://brflix.lat", "Servidor 1")
         assertEquals(1, res.streams.size)
         assertEquals("https://nsrv.classotaku.app/file/classgg/750/ep01.mp4", res.streams[0].url)
         assertEquals(720, res.streams[0].quality)
@@ -222,7 +248,7 @@ class BRFlixVodParserTest {
             }
         """.trimIndent()
 
-        val res = BRFlixVodParser.parseZeusResponse(json, "https://brflix.lat")
+        val res = BRFlixVodParser.parseZeusResponse(json, "https://brflix.lat", "Servidor Principal")
         assertEquals(2, res.streams.size)
         // 9ljp must stay on brflix.lat/dynamic-proxy/ with Referer header because direct .ts returns 403
         assertTrue(res.streams[0].url.startsWith("https://brflix.lat/dynamic-proxy/79cc7.9ljp.com/"))

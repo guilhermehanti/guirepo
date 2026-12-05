@@ -88,6 +88,19 @@ internal object BRFlixVodParser {
         return trimmed.startsWith("{")
     }
 
+    fun parseBackendSessionCookie(setCookie: String?): String? {
+        val value = Regex("""(?:^|[,;]\s*)brflix_pv=([^;,\r\n]+)""")
+            .find(setCookie.orEmpty())?.groupValues?.get(1)?.trim()
+            ?.takeIf { it.isNotEmpty() } ?: return null
+        return "brflix_pv=$value"
+    }
+
+    fun isBackendSessionRejected(status: Int, body: String): Boolean {
+        if (status != 401 && status != 403) return false
+        val error = try { JSONObject(body).optString("error").lowercase() } catch (_: Exception) { return false }
+        return error.contains("sess") && (error.contains("inv") || error.contains("expir"))
+    }
+
     /**
      * Some direct MP4 hosts (e.g. Most Wanted via megafonte.site -> *.genovevo.live) return
      * HTTP 206 with Content-Length: 1 (bytes 0-0/total) when ExoPlayer omits the Range header
@@ -398,7 +411,7 @@ internal object BRFlixVodParser {
         }
     }
 
-    fun parseZeusResponse(jsonText: String, baseUrl: String): BrFlixZeusResult {
+    fun parseZeusResponse(jsonText: String, baseUrl: String, server: String): BrFlixZeusResult {
         val outer = try {
             JSONObject(jsonText)
         } catch (_: Exception) {
@@ -425,7 +438,8 @@ internal object BRFlixVodParser {
 
         fun addCandidate(obj: JSONObject, idx: Int) {
             val rawDirect = obj.optString("rawUrl").trim()
-            val proxied = resolveUrl(obj.optString("url"), baseUrl)
+            val advertised = obj.optString("url").trim()
+            val proxied = if (advertised == "null") "" else resolveUrl(advertised, baseUrl)
             val chosenUrl = when {
                 rawDirect.startsWith("https://") && !needsBrFlixProxy(rawDirect) -> rawDirect
                 proxied.startsWith("http://") || proxied.startsWith("https://") -> proxied
@@ -444,7 +458,7 @@ internal object BRFlixVodParser {
             val providerName = obj.optString("provider").trim()
                 .removePrefix("BRFLIX ").removePrefix("BRFlix ")
                 .ifBlank { "Ultra HD" }
-            val label = "BRFlix • $providerName • $audioLabel"
+            val label = "$server • $providerName • $audioLabel"
 
             val hdrs = mutableMapOf<String, String>()
             val hdrObj = obj.optJSONObject("headers")
@@ -492,9 +506,9 @@ internal object BRFlixVodParser {
                 val c = candidates.optJSONObject(i) ?: continue
                 addCandidate(c, i)
             }
-        } else {
-            addCandidate(root, 0)
         }
+        // Some responses include a winning URL separately from the mirror list.
+        addCandidate(root, streams.size)
 
         return BrFlixZeusResult(streams = streams, subtitles = subtitles)
     }
