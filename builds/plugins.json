@@ -109,10 +109,10 @@
     },
     {
         "iconUrl": "https://brflix.lat/favicon.png?v=2.3.2",
-        "fileHash": "sha256-15d503074f66424da999dcf9d2f15c00f2c67cd0c3a0173e7d27abc956fcfb8e",
+        "fileHash": "sha256-169672b10958d0bd2e8d4ba34dda21baf66a90233812a0f2f1af7eeb8a278faa",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 165419,
+        "fileSize": 168030,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -123,7 +123,7 @@
             "TvSeries",
             "Anime"
         ],
-        "version": 15,
+        "version": 16,
         "internalName": "BRFlix",
         "description": "Filmes, S\u00e9ries e Animes Dublados e Legendados em HD no BRFlix",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/BRFlix.cs3",
