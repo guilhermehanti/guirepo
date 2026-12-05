@@ -139,6 +139,8 @@ Os plugins abaixo são instalados pelo mesmo repositório `.cs3` no **CloudStrea
 | **SuperAnimes / AnimesTVS** | Catálogo de animes e filmes, dublados e legendados. Arcos e temporadas separados na origem mantêm seus nomes e números de episódios. |
 | **DoramasOnline** | Doramas e filmes, com opções de áudio e legendas conforme a fonte. |
 | **Donghua No Sekai** | Donghuas e filmes legendados, com catálogo e episódios da origem. |
+| **RIVO** | Filmes, séries e animes via TMDB, com fontes HLS em até 4K/1080p, múltiplas faixas de áudio e legendas (`f.rivo.st`). |
+| **Vizer** | Filmes, séries e animes com catálogo próprio e busca TMDB, entregando MP4 direto dublado e legendado (`vizer.courses`). |
 
 A qualidade e os idiomas variam por título e servidor. Os vídeos são abertos no player do aplicativo.
 
