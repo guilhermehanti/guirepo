@@ -16,12 +16,22 @@ import java.security.MessageDigest
 
 @CloudstreamPlugin
 class WatchMMAFullPlugin : Plugin() {
+    private var http: AbyssHttp? = null
+    private var proxy: AbyssProxy? = null
     override fun load(context: Context) {
-        registerMainAPI(WatchMMAFull())
+        val upstream = AbyssHttp()
+        val server = AbyssProxy(upstream::fetch)
+        http = upstream
+        proxy = server
+        registerMainAPI(WatchMMAFull(AbyssResolver(server)))
+    }
+    override fun beforeUnload() {
+        proxy?.close()
+        http?.close()
     }
 }
 
-class WatchMMAFull : MainAPI() {
+class WatchMMAFull internal constructor(private val abyss: AbyssResolver) : MainAPI() {
     override var mainUrl = "https://watchmmafull.com"
     override var name = "WatchMMAFull"
     override val hasMainPage = true
@@ -249,18 +259,24 @@ class WatchMMAFull : MainAPI() {
             async {
                 try {
                     val embDoc = app.get(embedUrl, headers = BASE_HEADERS + ("Referer" to data)).document
-                    embDoc.select("iframe[src]").mapNotNull { it.attr("src").trim().takeIf { s -> s.startsWith("http") } }
+                    embDoc.select("iframe[src]").mapNotNull {
+                        it.attr("src").trim().takeIf { s -> s.startsWith("http") }?.let { url -> url to embedUrl }
+                    }
                 } catch (_: Throwable) {
                     emptyList()
                 }
             }
-        }.awaitAll().flatten().distinct()
+        }.awaitAll().flatten().distinctBy { it.first }
 
-        iframeUrls.mapIndexed { idx, iframeUrl ->
+        iframeUrls.mapIndexed { idx, (iframeUrl, embedUrl) ->
             async {
                 try {
                     val host = java.net.URI(iframeUrl).host?.lowercase()?.removePrefix("www.") ?: ""
-                    if (VIDARA_HOSTS.any { host == it || host.endsWith(".$it") }) {
+                    if (host == "mmaringen.com") {
+                        if (abyss.resolve(iframeUrl, embedUrl, "Server ${idx + 1} • MmaRingen", callback)) {
+                            foundAny = true
+                        }
+                    } else if (VIDARA_HOSTS.any { host == it || host.endsWith(".$it") }) {
                         if (extractVidara(iframeUrl, "WatchMMAFull Vidara #${idx + 1}", callback)) {
                             foundAny = true
                         }

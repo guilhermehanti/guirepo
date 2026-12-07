@@ -1,4 +1,5 @@
 import { USER_AGENT, cookieHeaderFromMap, decodeHtml, fetchPage } from "./http.mjs";
+import { extractMmaRingen } from "./abyss.mjs";
 
 const VIDARA_HOSTS = new Set(["vidara.so", "vidaraa.cc", "oisauh.com"]);
 const VIDSONIC_HOSTS = new Set(["vidsonic.net"]);
@@ -260,6 +261,7 @@ export async function extractVoe(embedUrl, labelPrefix = "VOE") {
 
 export async function extractFromHostUrl(targetUrl, labelPrefix = "Server") {
   const host = hostOf(targetUrl);
+  if (host === "mmaringen.com") return extractMmaRingen(targetUrl, labelPrefix);
   if (VIDARA_HOSTS.has(host) || [...VIDARA_HOSTS].some((h) => host.endsWith(`.${h}`))) {
     return extractVidara(targetUrl, `${labelPrefix} • Vidara`);
   }

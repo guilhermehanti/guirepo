@@ -1,6 +1,6 @@
 {
   "name": "guirepo-sports-addon",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Stremio / NuvioTV Addon de Replays Esportivos (WatchMMAFull, WatchF1Full e Footballia com /configure)",
   "type": "module",
   "scripts": {

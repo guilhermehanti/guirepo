@@ -52,7 +52,7 @@ export function getManifest(config = {}) {
   const fbConfigured = Boolean(config?.fbEmail && config?.fbPassword);
   return {
     id: "com.guirepo.sports.replays",
-    version: "1.0.0",
+    version: "1.0.1",
     name: fbConfigured ? "GuiRepo Sports Replays (Footballia OK)" : "GuiRepo Sports Replays",
     description:
       "Replays esportivos completos para NuvioTV e Stremio: WatchMMAFull (Eventos = Séries / Lutas = Episódios), WatchF1Full (F1/F2/F3/MotoGP agrupados por GP e categoria) e Footballia (jogos históricos com busca por time; configure sua conta gratuita em /configure).",
