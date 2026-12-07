@@ -713,10 +713,10 @@
     },
     {
         "iconUrl": "https://watchmmafull.com/pwa-icon/192?v=2",
-        "fileHash": "sha256-794034d25c45bd7589f73dd8b46d8a50975a0e36e7febd8f136300d84aef5306",
+        "fileHash": "sha256-6e5d8e4e17938cc1354ef1a1b94bf8f4d2bf90a209416bee1b04a52426461b3f",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 25277,
+        "fileSize": 46259,
         "status": 1,
         "language": "en",
         "authors": [
@@ -726,7 +726,7 @@
             "TvSeries",
             "Movie"
         ],
-        "version": 1,
+        "version": 2,
         "internalName": "WatchMMAFull",
         "description": "Replays completos de eventos de MMA e UFC (cada evento como s\u00e9rie e cada luta como epis\u00f3dio)",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/WatchMMAFull.cs3",
