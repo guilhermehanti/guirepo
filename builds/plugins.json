@@ -453,10 +453,10 @@
     },
     {
         "iconUrl": "https://raw.githubusercontent.com/guilhermehanti/guirepo/main/icons/redecanais.png",
-        "fileHash": "sha256-72f28766bfe8e1eed28a9614b81889da4488aa7de219270eb2b11eb78d44c65a",
+        "fileHash": "sha256-4929371e33529dbcbe356adb1668a65d0b55302daec9354fcfa208a1cde58561",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 61233,
+        "fileSize": 63469,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -468,7 +468,7 @@
             "Anime",
             "Movie"
         ],
-        "version": 7,
+        "version": 8,
         "internalName": "RedeCanais",
         "description": "Filmes, S\u00e9ries, Desenhos e Animes Dublados e Legendados em HD no RedeCanais",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/RedeCanais.cs3",
