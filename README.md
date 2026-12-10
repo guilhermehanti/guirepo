@@ -147,7 +147,7 @@ O addon possui renovação de endereços temporários nos players compatíveis. 
 
 O repositório distribui código de integração. Os endereços dos vídeos são obtidos de serviços externos, que controlam a publicação e a disponibilidade dessas fontes. A existência de um link no catálogo não representa declaração de titularidade, autorização de uso ou vínculo com o respectivo provedor.
 
-Conforme a fonte, a reprodução pode ocorrer diretamente no servidor externo, pelo proxy oferecido pelo próprio site ou por rotas do addon que encaminham playlists e segmentos necessários à reprodução. Esse encaminhamento não constitui manutenção de um acervo próprio dos vídeos.
+Conforme a fonte, a reprodução pode ocorrer diretamente no servidor externo, pelo proxy oferecido pelo próprio site ou por rotas do addon de TV que ajustam playlists e renovam endereços de reprodução. No addon de TV, os segmentos de vídeo são solicitados pelo aplicativo diretamente aos servidores externos. Esse encaminhamento não constitui manutenção de um acervo próprio dos vídeos.
 
 Catálogos, metadados e imagens dos eventos podem ser armazenados em cache para permitir o funcionamento das integrações e reduzir consultas repetidas. Os direitos sobre marcas, imagens e demais materiais pertencem aos respectivos titulares.
 

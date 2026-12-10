@@ -1,5 +1,5 @@
 import {resolveStreamsById} from "./aggregator.mjs";
-import {extractDataCStreams, fetchJson, fetchText, needsHlsProxy, originOf} from "./http.mjs";
+import {extractDataCStreams, fetchJson, fetchText} from "./http.mjs";
 
 const providers = new Set(["brflixtv", "embedtv", "redecanaistv", "tvacabo", "reidosembeds"]);
 const memory = new Map(), pending = new Map();
@@ -142,12 +142,12 @@ export async function handleRenewablePlaylist(request, base) {
         if(updated) {stream=updated;upstream=await walk(stream,path,base,true);}
       }
       if (!upstream.ok) return save(key,new Response(`Upstream ${upstream.status}`,{status:upstream.status,headers:hlsHeaders}),3);
-      const master=upstream.text.includes("#EXT-X-STREAM-INF"), proxyMedia=needsHlsProxy(stream);
+      const master=upstream.text.includes("#EXT-X-STREAM-INF");
       let index=0;
       const rewrite=(raw, child)=>{
         if(child) return playbackUrl(id,stream,base,[...path,index++]);
         const absolute=new URL(raw,upstream.url).href;
-        return proxyMedia ? `${base}/seg.ts?u=${encodeURIComponent(absolute)}&r=${encodeURIComponent(stream.referer||originOf(upstream.url)+"/")}` : absolute;
+        return absolute;
       };
       const body=upstream.text.split(/\r?\n/).map(raw=>{
         const line=raw.trim();

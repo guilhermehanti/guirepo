@@ -59,8 +59,8 @@ Os endereços de imagem do catálogo passam pelo endpoint do addon. Imagens comp
 
 - **BRFlix:** preserva e prioriza o proxy de reprodução fornecido pelo próprio site, quando disponível. Nesse caminho, os vídeos não passam pelo Worker do GuiRepo.
 - **Players compatíveis com renovação:** mantém um endereço estável de playlist e tenta obter um novo link quando a origem responde com HTTP 401, 403 ou 410, inclusive em playlists filhas.
-- **Mídia direta:** segmentos de vídeo e chaves continuam sendo solicitados à origem quando a fonte permite esse acesso.
-- **Fontes que exigem adaptação:** determinados formatos de playlists e segmentos continuam utilizando as rotas de proxy do Worker.
+- **Mídia direta:** os segmentos de vídeo e as chaves são solicitados diretamente aos servidores externos pelo aplicativo.
+- **Playlists:** o Worker pode ajustar endereços e renovar links temporários. As rotas antigas de segmentos redirecionam para a origem, sem baixar ou retransmitir vídeo.
 
 Os dados de descoberta e renovação possuem cache compartilhado e tentativas limitadas para reduzir consultas repetidas. A renovação não recupera necessariamente um servidor fora do ar, um bloqueio ou um token que tenha expirado sem uma resposta reconhecível da origem.
 
@@ -76,7 +76,7 @@ Se uma fonte falhar, escolha outra opção. O addon não oferece troca automáti
 
 ## Conteúdo, créditos e licença
 
-O addon integra fontes de terceiros e não mantém um acervo próprio dos vídeos. Conforme a fonte, pode encaminhar playlists e segmentos para permitir a reprodução. Catálogos e imagens podem ser armazenados em cache.
+O addon integra fontes de terceiros e não mantém um acervo próprio dos vídeos. Conforme a fonte, pode ajustar e encaminhar playlists para permitir a reprodução. Os segmentos de vídeo são obtidos pelo aplicativo nos servidores externos. Catálogos e imagens podem ser armazenados em cache.
 
 O código faz parte do **GuiRepo**, repositório para **CloudStream e NuvioTV**, e é distribuído sob a **GNU AGPL-3.0**. Preserve os créditos e cumpra as obrigações de disponibilização do código aplicáveis a modificações e redistribuições, inclusive versões modificadas oferecidas pela rede.
 

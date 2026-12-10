@@ -25,6 +25,7 @@ jobs:
 
       - name: Validate catalog refresh
         run: |
+          node guirepo-tv-addon/test/direct-media.mjs
           node guirepo-tv-addon/test/provider-playback.mjs
           node guirepo-tv-addon/test/playback-renewal.mjs
           node guirepo-tv-addon/test/brflix-hls.mjs

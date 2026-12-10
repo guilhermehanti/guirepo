@@ -1,6 +1,6 @@
 {
   "name": "guirepo-tv-addon",
-  "version": "1.2.9",
+  "version": "1.2.10",
   "description": "Stremio / NuvioTV Addon unificado de TV ao Vivo e Esportes BR (BRFlix TV, EmbedTV, TV a Cabo, RedeCanais TV e Rei dos Embeds)",
   "type": "module",
   "scripts": {

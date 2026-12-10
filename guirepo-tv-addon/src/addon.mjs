@@ -20,7 +20,7 @@ const CORS_HEADERS = {
 export function getManifest() {
   return {
     id: "com.guirepo.tv.br",
-    version: "1.2.9",
+    version: "1.2.10",
     name: "GuiRepo TV & Esportes BR",
     description:
       "Canais ao Vivo e Agenda Esportiva unificados (BRFlix TV, EmbedTV, TV a Cabo, RedeCanais TV e Rei dos Embeds).",
@@ -152,17 +152,17 @@ function toStremioStream(s, baseOrigin, id) {
   };
   const bootstrap = baseOrigin && /\bBRFlix\b/i.test(s.source || "") && isRenewableBrFlixUrl(s.url);
   const typedHls = bootstrap || /^https:\/\/brflix\.online\/api\/stream-proxy\?/.test(s.url || "");
-  // Disguised .txt manifests and .woff segment CDNs (EmbedTV, Rei dos Embeds, RedeCanais)
-  // are proxied through /hls.m3u8 + /seg.ts so ExoPlayer/NuvioTV always receives clean
-  // application/vnd.apple.mpegurl + video/mp2t with required Referer/Origin headers.
+  // Normalize playlist URLs while keeping video segments on their original hosts.
   if (needsHlsProxy(s) && baseOrigin && !bootstrap) {
     const proxyUrl = `${baseOrigin}/hls.m3u8?u=${encodeURIComponent(s.url)}&r=${encodeURIComponent(s.referer || "")}`;
     return {
       name: s.source,
-      title: `${s.label}\nAo Vivo • HLS (Proxy)`,
+      title: `${s.label}\nAo Vivo • HLS`,
       url: proxyUrl,
       behaviorHints: {
-        notWebReady: true
+        notWebReady: true,
+        filename: "live.m3u8",
+        proxyHeaders: {request: s.headers}
       }
     };
   }
@@ -202,12 +202,16 @@ async function handleHlsProxy(reqUrl, baseOrigin) {
   if (!res.ok) {
     return new Response(`Upstream ${res.status}`, { status: 502, headers: CORS_HEADERS });
   }
+  if (!res.text.trimStart().startsWith("#EXTM3U")) {
+    return new Response("Invalid HLS playlist", {status: 502, headers: CORS_HEADERS});
+  }
   const finalBase = res.url || target;
   const isMaster = res.text.includes("#EXT-X-STREAM-INF");
   const segRef = referer || `${originOf(finalBase)}/`;
 
   const proxyUri = (absUrl, isPlaylist) => {
-    const endpoint = isPlaylist ? "hls.m3u8" : "seg.ts";
+    if (!isPlaylist) return absUrl;
+    const endpoint = "hls.m3u8";
     return `${baseOrigin}/${endpoint}?u=${encodeURIComponent(absUrl)}&r=${encodeURIComponent(segRef)}`;
   };
 
@@ -247,51 +251,17 @@ async function handleHlsProxy(reqUrl, baseOrigin) {
   });
 }
 
-async function handleSegmentProxy(reqUrl) {
+function handleSegmentProxy(reqUrl) {
   const target = reqUrl.searchParams.get("u") || "";
-  const referer = reqUrl.searchParams.get("r") || "";
-  if (!target.startsWith("http://") && !target.startsWith("https://")) {
-    return new Response("Missing u param", { status: 400, headers: CORS_HEADERS });
-  }
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
-    const upstream = await fetch(target, {
-      method: "GET",
-      headers: buildUpstreamHeaders(referer),
-      redirect: "follow",
-      signal: controller.signal
-    });
-    clearTimeout(timer);
-    if (!upstream.ok) {
-      return new Response(`Upstream ${upstream.status}`, { status: 502, headers: CORS_HEADERS });
-    }
-    const buf = new Uint8Array(await upstream.arrayBuffer());
-    // Strip fake image/font header prefix if present before first MPEG-TS 0x47 sync packet
-    let offset = 0;
-    if (buf.length > 376 && buf[0] !== 0x47) {
-      const limit = Math.min(512, buf.length - 189);
-      for (let i = 1; i < limit; i++) {
-        if (buf[i] === 0x47 && buf[i + 188] === 0x47) {
-          offset = i;
-          break;
-        }
-      }
-    }
-    const body = offset > 0 ? buf.subarray(offset) : buf;
-    const isMp4 = body.length >= 8 && body[4] === 0x66 && body[5] === 0x74 && body[6] === 0x79 && body[7] === 0x70;
-    const ct = isMp4 ? "video/mp4" : "video/mp2t";
-    return new Response(body, {
-      status: 200,
-      headers: {
-        "Content-Type": ct,
-        "Content-Length": String(body.byteLength),
-        "Cache-Control": "no-store",
-        ...CORS_HEADERS
-      }
+    const url = new URL(target);
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password) throw new Error("Invalid URL");
+    return new Response(null, {
+      status: 307,
+      headers: {Location: url.href, "Cache-Control": "no-store", ...CORS_HEADERS}
     });
   } catch {
-    return new Response("Segment fetch error", { status: 502, headers: CORS_HEADERS });
+    return new Response("Invalid media URL", {status: 400, headers: CORS_HEADERS});
   }
 }
 
