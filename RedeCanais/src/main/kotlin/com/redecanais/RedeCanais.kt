@@ -27,7 +27,7 @@ class RedeCanais internal constructor(
     private val browserStream: RedeCanaisBrowserStream
 ) : TmdbProvider() {
     constructor() : this(RedeCanaisBrowserStream())
-    override var mainUrl = "https://redecanais.sk"
+    override var mainUrl = "https://ww2.redecanais.is"
     override var name = "RedeCanais"
     override val hasMainPage = true
     override var lang = "pt-br"
@@ -68,7 +68,7 @@ class RedeCanais internal constructor(
         val tvType = when {
             isSeries && sectionHint.contains("Desenho", ignoreCase = true) -> TvType.Cartoon
             isSeries && sectionHint.contains("Anime", ignoreCase = true) -> TvType.Anime
-            isSeries -> TvType.TvSeries
+            isSeries || sectionHint.contains("Séries", ignoreCase = true) -> TvType.TvSeries
             else -> TvType.Movie
         }
 
@@ -142,7 +142,15 @@ class RedeCanais internal constructor(
 
     override suspend fun load(url: String): LoadResponse {
         if (TmdbPtBrBridge.isTmdbInput(url)) {
-            val resolved = TmdbPtBrBridge.resolveUrl(url, ::search)
+            val classifications = mutableMapOf<String, Boolean>()
+            val resolved = TmdbPtBrBridge.resolveUrl(url, ::search) { candidate ->
+                classifications[candidate] ?: run {
+                    val doc = app.get(candidate, headers = defaultHeaders()).document
+                    val series = RedeCanaisParser.parseSeriesEpisodes(doc, mainUrl).isNotEmpty()
+                    classifications[candidate] = series
+                    series
+                }
+            }
                 ?: throw ErrorLoadingException("Não encontrado no RedeCanais")
             return load(resolved)
         }
@@ -251,9 +259,9 @@ class RedeCanais internal constructor(
                 val finalPageUrl = pageResp.url.takeIf { it.startsWith("http") } ?: pageUrl
                 val finalOrigin = extractOrigin(finalPageUrl)
                 val pageHtml = pageResp.text
-                val iframeUrl = RedeCanaisParser.extractPlayerIframe(pageHtml, finalOrigin)
+                val iframeUrls = RedeCanaisParser.extractPlayerIframes(pageHtml, finalOrigin)
 
-                if (iframeUrl == null) {
+                if (iframeUrls.isEmpty()) {
                     if (RedeCanaisParser.isCloudflareChallenge(pageHtml, pageResp.code)) {
                         val proxyUrl = browserStream.register(finalPageUrl, "$finalOrigin/", displayName)
                         callback(
@@ -271,13 +279,19 @@ class RedeCanais internal constructor(
                     continue
                 }
 
-                val playerResp = runCatching {
-                    app.get(iframeUrl, headers = defaultHeaders(referer = finalPageUrl))
-                }.getOrNull()
-
-                val stream = playerResp
-                    ?.takeIf { it.code in 200..299 }
-                    ?.let { RedeCanaisParser.extractStreamSource(it.text) }
+                var stream: StreamSource? = null
+                var needsWebView = false
+                for (iframeUrl in iframeUrls) {
+                    val playerResp = runCatching {
+                        app.get(iframeUrl, headers = defaultHeaders(referer = finalPageUrl))
+                    }.getOrNull()
+                    stream = playerResp?.takeIf { it.code in 200..299 }
+                        ?.let { RedeCanaisParser.extractStreamSource(it.text) }
+                    if (stream != null) break
+                    needsWebView = needsWebView || playerResp == null ||
+                        playerResp.code == 403 || playerResp.code == 503 ||
+                        RedeCanaisParser.isCloudflareChallenge(playerResp.text, playerResp.code)
+                }
 
                 if (stream != null) {
                     callback(
@@ -294,13 +308,8 @@ class RedeCanais internal constructor(
                     )
                     foundAny = true
                 } else {
-                    val needsWebView = playerResp == null ||
-                        playerResp.code == 403 ||
-                        playerResp.code == 503 ||
-                        RedeCanaisParser.isCloudflareChallenge(playerResp.text, playerResp.code)
-
                     if (needsWebView) {
-                        val proxyUrl = browserStream.register(iframeUrl, finalPageUrl, displayName)
+                        val proxyUrl = browserStream.register(finalPageUrl, "$finalOrigin/", displayName)
                         callback(
                             newExtractorLink(
                                 source = name,

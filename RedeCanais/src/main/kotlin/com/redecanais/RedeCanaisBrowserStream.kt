@@ -421,7 +421,7 @@ internal class RedeCanaisBrowserStream : Closeable {
                 ?.takeIf { it.isNotBlank() } ?: runCatching {
                 val u = URI(targetUrl)
                 "${u.scheme}://${u.authority}/"
-            }.getOrDefault("https://redecanais.sk/")
+            }.getOrDefault("https://ww2.redecanais.is/")
             map["Referer"] = referer
             runCatching {
                 val u = URI(referer)

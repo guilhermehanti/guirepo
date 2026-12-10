@@ -224,6 +224,14 @@ internal object RedeCanaisParser {
         return resolved.ifBlank { null }
     }
 
+    fun extractPlayerIframes(html: String, baseUrl: String): List<String> {
+        val current = extractPlayerIframe(html, baseUrl)
+        val frame = Jsoup.parse(html).selectFirst("iframe[name=Player], iframe#rcPlayer")
+        val fallback = frame?.attr("data-antigo")?.trim()?.takeIf { it.isNotEmpty() }
+            ?.let { resolveUrl(it, baseUrl) }
+        return listOfNotNull(current, fallback).distinct()
+    }
+
     fun extractStreamSource(playerHtml: String): StreamSource? {
         val rawSrc = SRC_VAR_REGEX.find(playerHtml)?.groupValues?.get(1)
             ?.replace("\\/", "/")

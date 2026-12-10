@@ -8,6 +8,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RedeCanaisParserTest {
+    @Test
+    fun extractsCurrentAndSiteProvidedFallbackPlayers() {
+        val html = """<iframe name="Player" data-antigo="/player3/server.php?vid=example&amp;server=R2" src="/x/v/signed"></iframe>"""
+        assertEquals(listOf(
+            "https://ww2.redecanais.is/x/v/signed",
+            "https://ww2.redecanais.is/player3/server.php?vid=example&server=R2"
+        ), RedeCanaisParser.extractPlayerIframes(html, "https://ww2.redecanais.is"))
+    }
 
     private val baseUrl = "https://redecanais.ro"
 

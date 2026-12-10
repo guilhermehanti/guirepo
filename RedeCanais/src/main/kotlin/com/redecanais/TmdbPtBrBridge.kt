@@ -21,7 +21,8 @@ internal object TmdbPtBrBridge {
 
     suspend fun resolveUrl(
         rawUrl: String,
-        searchFn: suspend (String) -> List<SearchResponse>
+        searchFn: suspend (String) -> List<SearchResponse>,
+        isSeriesPage: (suspend (String) -> Boolean)? = null
     ): String? {
         val (tmdbId, isMovie) = parseTmdbTarget(rawUrl) ?: return null
         val meta = fetchTmdbMeta(tmdbId, isMovie) ?: return null
@@ -36,6 +37,13 @@ internal object TmdbPtBrBridge {
             if (meta.origTitle.length >= 2 && this.none { it.equals(meta.origTitle, ignoreCase = true) }) add(meta.origTitle)
         }
 
+        val searchQueries = queries.flatMap { title ->
+            val cleaned = title.replace(Regex("""[^\p{L}\p{N}\s]"""), " ")
+                .replace(Regex("""\s+"""), " ").trim()
+            val versus = cleaned.replace(Regex("""(?i)\bvs\b"""), "x")
+            listOf(title, cleaned, versus)
+        }.filter { it.length >= 2 }.distinctBy { it.lowercase() }
+
         val targetNorms = buildList {
             normalize(meta.ptTitle).takeIf { it.isNotBlank() }?.let { add(it) }
             normalize(meta.origTitle).takeIf { it.isNotBlank() && it !in this }?.let { add(it) }
@@ -48,15 +56,18 @@ internal object TmdbPtBrBridge {
         var bestUrl: String? = null
         var bestScore = 0.0
 
-        for (q in queries) {
+        for (q in searchQueries) {
             val results = try {
                 searchFn(q)
             } catch (_: Exception) {
                 emptyList()
             }
             for (res in results) {
-                if (!matchesMediaType(res.type, res.url, isMovie)) continue
                 val score = scoreCandidate(res, targetNorms, meta.year)
+                if (score < 0.72) continue
+                if (isSeriesPage != null) {
+                    if (isSeriesPage(res.url) == isMovie) continue
+                } else if (!matchesMediaType(res.type, res.url, isMovie)) continue
                 if (score > bestScore) {
                     bestScore = score
                     bestUrl = res.url
