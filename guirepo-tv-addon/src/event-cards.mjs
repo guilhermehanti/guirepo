@@ -1,13 +1,47 @@
 import { decode, encode, convertIndexedToRgb } from "fast-png";
 import {initWasm, Resvg} from "@resvg/resvg-wasm";
+import { USER_AGENT } from "./http.mjs";
 let wasmModule, wasmReady;
 export function configureCardSvgRenderer(module) { wasmModule = module; }
 
 const WIDTH = 480, HEIGHT = 270;
-const cardOf = event => event?.entries?.find(e => e.provider === "brflixtv" && e.card)?.card;
+const ALLOWED_LOGO_HOSTS = new Set([
+  "imagecache.365scores.com",
+  "a.espncdn.com",
+  "superflixapi.boats",
+  "superflixapi.my",
+  "boraflix.rest",
+  "reidosembeds.lat",
+  "upload.wikimedia.org"
+]);
+const ALLOWED_POSTER_HOSTS = new Set([
+  "superflixapi.boats",
+  "superflixapi.my",
+  "boraflix.rest",
+  "reidosembeds.lat",
+  "imagecache.365scores.com",
+  "a.espncdn.com",
+  "i.imgur.com"
+]);
+
+function cardOf(event) {
+  const cards = (event?.entries || []).map(e => e?.card).filter(Boolean);
+  if (!cards.length) return null;
+  const full = cards.find(c => c.homeLogo && c.awayLogo);
+  if (full) return full;
+  const merged = { ...cards[0] };
+  for (const c of cards.slice(1)) {
+    if (!merged.homeLogo && c.homeLogo) merged.homeLogo = c.homeLogo;
+    if (!merged.awayLogo && c.awayLogo) merged.awayLogo = c.awayLogo;
+    if (!merged.homeName && c.homeName) merged.homeName = c.homeName;
+    if (!merged.awayName && c.awayName) merged.awayName = c.awayName;
+  }
+  return merged;
+}
+
 export function eventPoster(event, origin = "") {
   return event && origin
-    ? `${origin}/event-card/${encodeURIComponent(event.id)}.png?v=4&live=${event.isLive ? 1 : 0}`
+    ? `${origin}/event-card/${encodeURIComponent(event.id)}.png?v=5&live=${event.isLive ? 1 : 0}`
     : event?.poster;
 }
 
@@ -25,7 +59,7 @@ const FONT = Object.fromEntries(Object.entries({
   0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,2,4,8,31],
   3:[30,1,1,14,1,1,30],4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],
   6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],
-  9:[14,17,17,15,1,1,14],'-':[0,0,0,31,0,0,0],'.':[0,0,0,0,0,12,12]
+  9:[14,17,17,15,1,1,14],'-':[0,0,0,31,0,0,0],'.':[0,0,0,0,0,12,12],'(':[2,4,8,8,8,4,2],')':[8,4,2,2,2,4,8]
 }));
 
 export function renderEventCard(homeBytes, awayBytes, card, isLive) {
@@ -73,25 +107,30 @@ export function renderEventCard(homeBytes, awayBytes, card, isLive) {
     return encode({width:WIDTH,height:HEIGHT,channels:4,data},{zlib:{level:1}});
   }
   for (const [bytes,cx,name] of [[homeBytes,112,card.homeName],[awayBytes,368,card.awayName]]) {
-    try { if (!bytes) throw new Error('Missing logo'); logo(bytes,cx); }
-    catch { text(name || 'EVENTO',cx,112,3,11); }
+    try {
+      if (!bytes) throw new Error('Missing logo');
+      logo(bytes,cx);
+      text(name,cx,195,2,17);
+    } catch {
+      text(name || 'EVENTO',cx,118,2,16);
+    }
   }
   for(let y=116;y<143;y++) for(let x=213;x<267;x++) {
     const dx=Math.max(0,226-x,x-253),dy=y-129;
     if(dx*dx+dy*dy<=14*14) pixel(x,y,isLive?[239,52,52]:[43,157,234]);
   }
   text('VS',240,123,2,2);
-  text(card.homeName,112,195,2,17); text(card.awayName,368,195,2,17);
   return encode({width:WIDTH,height:HEIGHT,channels:4,data},{zlib:{level:1}});
 }
 
 async function loadLogo(raw) {
+  if (!raw) throw new Error('Missing logo');
   const url=new URL(raw);
-  // Only logo CDNs observed in BRFlix's agenda. Never offer an arbitrary fetch proxy.
-  if(url.protocol!=='https:' || !['imagecache.365scores.com','a.espncdn.com','superflixapi.boats','upload.wikimedia.org'].includes(url.hostname)) throw new Error('Unsupported logo host');
+  // Only logo CDNs observed in supported agendas. Never offer an arbitrary fetch proxy.
+  if(url.protocol!=='https:' || !ALLOWED_LOGO_HOSTS.has(url.hostname)) throw new Error('Unsupported logo host');
   // The site displays small crests; avoid decoding unnecessarily large HD logos.
   url.pathname=url.pathname.replace(/w_\d+,h_\d+/g,"w_108,h_108").replace(/dpr_\d+/g,"dpr_1").replace(/\/\d+px-/g,"/250px-");
-  const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(8000)});
+  const res=await fetch(url,{redirect:'manual',headers:{'User-Agent':USER_AGENT},signal:AbortSignal.timeout(8000)});
   if(!res.ok) throw new Error(`Logo HTTP ${res.status}`);
   const bytes=new Uint8Array(await res.arrayBuffer());
   if(bytes.length>512000) throw new Error('Logo too large');
@@ -111,18 +150,33 @@ async function loadLogo(raw) {
   return bytes;
 }
 
+function isSingleTeamLogoUrl(url) {
+  return /\/img\/team\//i.test(url.pathname) || (url.hostname === "imagecache.365scores.com" && /\/Competitors\//i.test(url.pathname));
+}
+
 async function loadPoster(raw) {
   const url=new URL(raw);
-  if(url.protocol!=='https:' || !['superflixapi.boats','boraflix.rest','reidosembeds.lat','imagecache.365scores.com','a.espncdn.com'].includes(url.hostname)) throw new Error('Unsupported poster host');
-  const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(8000)});
-  if(!res.ok) throw new Error(`Poster HTTP ${res.status}`);
+  if(url.protocol!=='https:' || !ALLOWED_POSTER_HOSTS.has(url.hostname) || isSingleTeamLogoUrl(url)) throw new Error('Unsupported poster host');
+  const res=await fetch(url,{redirect:'manual',headers:{'User-Agent':USER_AGENT},signal:AbortSignal.timeout(8000)});
+  if(!res.ok) {
+    const err = new Error(`Poster HTTP ${res.status}`);
+    err.status = res.status;
+    err.hostname = url.hostname;
+    throw err;
+  }
   const bytes=new Uint8Array(await res.arrayBuffer());
   if(bytes.length>2000000) throw new Error('Poster too large');
-  // Bound PNG dimensions before decoding; reject HTML error pages even if marked image/png.
   const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
-  if(bytes.length<24 || view.getUint32(0)!==0x89504e47 || view.getUint32(4)!==0x0d0a1a0a || view.getUint32(16)>2048 || view.getUint32(20)>2048) throw new Error('Unsupported poster image');
-  decode(bytes);
-  return bytes;
+  // Support verified PNG banners (bounding dimensions before decode) and JPEG match banners (e.g. TV a Cabo on i.imgur.com).
+  if(bytes.length>=24 && view.getUint32(0)===0x89504e47 && view.getUint32(4)===0x0d0a1a0a) {
+    if(view.getUint32(16)>2048 || view.getUint32(20)>2048) throw new Error('Unsupported poster image');
+    decode(bytes);
+    return { bytes, contentType: 'image/png' };
+  }
+  if(bytes.length>=4 && bytes[0]===0xff && bytes[1]===0xd8 && bytes[2]===0xff) {
+    return { bytes, contentType: 'image/jpeg' };
+  }
+  throw new Error('Unsupported poster image');
 }
 
 export async function eventCardResponse(request,event) {
@@ -136,11 +190,23 @@ export async function eventCardResponse(request,event) {
   if(cached) return cached;
   if (!teamCard && event.poster) {
     try {
-      const bytes=await loadPoster(event.poster);
-      const response=new Response(bytes,{headers:{'Content-Type':'image/png','Cache-Control':'public, max-age=86400','Access-Control-Allow-Origin':'*'}});
+      const { bytes, contentType } = await loadPoster(event.poster);
+      const response=new Response(bytes,{headers:{'Content-Type':contentType,'Cache-Control':'public, max-age=86400','Access-Control-Allow-Origin':'*'}});
       await edge?.put(key,response.clone());
       return response;
-    } catch { /* A failed external poster gets the generated card below. */ }
+    } catch (err) {
+      if (err?.hostname === 'i.imgur.com' && (err.status === 403 || err.status === 429)) {
+        return new Response(null, {
+          status: 302,
+          headers: {
+            Location: event.poster,
+            'Cache-Control': 'public, max-age=300',
+            'Access-Control-Allow-Origin': '*'
+          }
+        });
+      }
+      /* A failed external poster gets the generated card below. */
+    }
   }
   const logos=await Promise.allSettled([card.homeLogo,card.awayLogo].map(loadLogo));
   const [home,away]=logos.map(r=>r.status==='fulfilled' ? r.value : null);
