@@ -150,6 +150,7 @@ export async function getBrFlixEvents({ strict = false } = {}) {
         Boolean(obj.is_live) ||
         Boolean(obj.isLive);
       const competition = String(obj.competition || "").trim();
+      const sport = String(obj.category || obj.sport_key || "").trim();
       const startTimeRaw = String(obj.start_time || obj.startTime || obj.time || obj.horario || "").trim();
       const timeStr = (TIME_RE.exec(startTimeRaw) || [])[1] || "";
       const dateM = DATE_ISO_RE.exec(startTimeRaw);
@@ -189,6 +190,7 @@ export async function getBrFlixEvents({ strict = false } = {}) {
         slug,
         title,
         competition,
+        sport,
         isLive,
         statusBadge: isLive ? "AO VIVO" : "EM BREVE",
         timeStr,

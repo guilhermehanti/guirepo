@@ -269,6 +269,7 @@ export async function loadUnifiedEvents(force = false, suppliedLists = null) {
         day,
         title: ev.title,
         competition: ev.competition || "",
+        sport: ev.sport || "",
         isLive: ev.isLive,
         statusBadge: ev.statusBadge,
         timeStr: ev.timeStr || "",
@@ -289,6 +290,9 @@ export async function loadUnifiedEvents(force = false, suppliedLists = null) {
       if (!group.timeStr && ev.timeStr) group.timeStr = ev.timeStr;
       if (!/\s+x\s+/i.test(group.title) && /\s+x\s+/i.test(ev.title)) {
         group.title = ev.title;
+      }
+      if (!group.sport && ev.sport) {
+        group.sport = ev.sport;
       }
       const genericComp = (c) => !c || c === "Rei dos Embeds" || c === "EmbedTV";
       if (genericComp(group.competition) && !genericComp(ev.competition)) {

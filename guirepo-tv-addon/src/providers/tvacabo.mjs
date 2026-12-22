@@ -126,6 +126,7 @@ export async function getTvaCaboEvents({ strict = false } = {}) {
       if (["finished", "ended", "encerrado", "cancelled"].includes(status)) continue;
       const isLive = ["live", "ao_vivo", "ao vivo"].includes(status);
       const competition = String(obj?.competition || "").trim();
+      const sport = String(obj?.category || "").trim();
       const startTime = String(obj?.start_time || "").trim();
       const tsSec = Number(obj?.start_timestamp || 0);
       const tsMs = Number.isFinite(tsSec) && tsSec > 1e9 ? tsSec * 1000 : 0;
@@ -149,6 +150,7 @@ export async function getTvaCaboEvents({ strict = false } = {}) {
         slug: `tvacabo-${id}`,
         title,
         competition,
+        sport,
         isLive,
         statusBadge: isLive ? "AO VIVO" : "EM BREVE",
         timeStr,

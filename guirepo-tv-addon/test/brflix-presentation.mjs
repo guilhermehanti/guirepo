@@ -8,7 +8,7 @@ assert.ok(compareStreamPriority(br,other)<0);
 assert.ok(compareStreamPriority({...br,source:'EmbedTV + BRFlix TV'},other)<0);
 const ev={id:'grtv:ev:a-x-b:20261201',poster:'old.png',entries:[{provider:'brflixtv',card:{homeLogo:'https://imagecache.365scores.com/a.png',awayLogo:'https://imagecache.365scores.com/b.png',homeName:'A',awayName:'B'}}]};
 assert.match(eventPoster(ev,'https://addon.example'),/^https:\/\/addon.example\/event-card\//);
-assert.match(eventPoster({...ev,entries:[]},'https://addon.example'),/event-card\/.*v=6/);
+assert.match(eventPoster({...ev,entries:[]},'https://addon.example'),/event-card\/.*v=7/);
 const solid=(rgb)=>encode({width:2,height:2,channels:4,data:new Uint8Array([...rgb,255,...rgb,255,...rgb,255,...rgb,255])});
 const image=decode(renderEventCard(solid([255,0,0]),solid([0,0,255]),ev.entries[0].card,true));
 const pixel=(x,y)=>Array.from(image.data.slice((y*image.width+x)*4,(y*image.width+x)*4+3));
@@ -65,7 +65,7 @@ console.log('Current logo hosts, SVG rasterization, missing posters and upstream
 
 // Events without team crests must not bypass the addon image endpoint.
 const golf={id:'grtv:ev:world-champions-cup:20261204',title:'World Champions Cup: dia 2',competition:'Golfe',poster:'https://superflixapi.boats/img/bg/bg-post-event-golf.png',entries:[]};
-assert.match(eventPoster(golf,'https://addon.example'),/event-card\/.*v=6/);
+assert.match(eventPoster(golf,'https://addon.example'),/event-card\/.*v=7/);
 let posterFetches=0;
 globalThis.fetch=async(url,options)=>{
   assert.equal(String(url),golf.poster);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { encode, decode } from "fast-png";
 import { formatEventTitle, loadUnifiedEvents } from "../src/aggregator.mjs";
-import { eventCardResponse, eventPoster } from "../src/event-cards.mjs";
+import { eventCardResponse, eventPoster, resolveSportMeta } from "../src/event-cards.mjs";
 import { getEmbedTvCatalog } from "../src/providers/embedtv.mjs";
 import { getReiDosEmbedsEvents } from "../src/providers/reidosembeds.mjs";
 import { getTvaCaboEvents } from "../src/providers/tvacabo.mjs";
@@ -183,11 +183,19 @@ for (const ev of [
   const px = (x, y) => Array.from(img.data.slice((y * img.width + x) * 4, (y * img.width + x) * 4 + 3));
   assert.deepEqual(px(100, 90), [255, 0, 0], `Home crest missing for ${ev.id}`);
   assert.deepEqual(px(380, 90), [0, 0, 255], `Away crest missing for ${ev.id}`);
-  // Verify colorful sports broadcast backdrop (not flat #101010) and team name pixels above crests (y=30..44)
+  // Verify colorful sports broadcast backdrop (not flat #101010), sport badge at top-center (y=12..26), and team name above crests (y=40..54)
   const bgCorner = px(240, 200);
   assert.ok(bgCorner[2] > bgCorner[0] + 20, `Broadcast backdrop missing for ${ev.id}`);
+  let sportBadgePixels = 0;
+  for (let y = 12; y <= 26; y++) {
+    for (let x = 180; x <= 300; x++) {
+      const p = px(x, y);
+      if (p[0] === 255 && p[1] === 255 && p[2] === 255) sportBadgePixels++;
+    }
+  }
+  assert.ok(sportBadgePixels > 20, `Sport badge must be rendered at top-center for ${ev.id}`);
   let topTextPixels = 0;
-  for (let y = 30; y <= 44; y++) {
+  for (let y = 40; y <= 54; y++) {
     for (let x = 30; x <= 200; x++) {
       const p = px(x, y);
       if (p[0] === 255 && p[1] === 255 && p[2] === 255) topTextPixels++;
@@ -195,6 +203,15 @@ for (const ev of [
   }
   assert.ok(topTextPixels > 20, `Team name must be rendered above crest for ${ev.id}`);
 }
+
+// 6e. Sport label resolution across competitions and explicit upstream categories
+assert.equal(resolveSportMeta({ competition: "Liga Portugal" }).label, "FUTEBOL");
+assert.equal(resolveSportMeta({ competition: "Euroliga" }).label, "BASQUETE");
+assert.equal(resolveSportMeta({ competition: "Superliga Feminina" }).label, "VOLEI");
+assert.equal(resolveSportMeta({ competition: "NCAAF" }).label, "FUT. AMERICANO");
+assert.equal(resolveSportMeta({ competition: "NHL" }).label, "HOQUEI");
+assert.equal(resolveSportMeta({ competition: "UFC 320" }).label, "UFC / MMA");
+assert.equal(resolveSportMeta({ sport: "Tênis", competition: "ATP" }).label, "TENIS");
 
 // 6b. TV a Cabo i.imgur.com JPEG banner passthrough
 const fakeJpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xdb, 0x00, 0x43, 0x00, 0xff, 0xd9]);

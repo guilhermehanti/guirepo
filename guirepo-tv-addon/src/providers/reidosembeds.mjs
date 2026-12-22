@@ -36,6 +36,8 @@ async function fetchAgendaStatus(status, maxPages, strict = false) {
       if (!title || isBlocked(title)) continue;
       const compM = /<\/h3>\s*<span\b[^>]*>([\s\S]*?)<\/span>/i.exec(card);
       const competition = (compM && decodeHtmlEntities(compM[1].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()) || "Rei dos Embeds";
+      const sportM = /<div\b[^>]*\bleft-2\s+top-2\b[^>]*>([\s\S]*?)<\/div>/i.exec(card);
+      const sport = sportM ? decodeHtmlEntities(sportM[1].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim() : "";
 
       const imgTags = [...card.matchAll(/<img\b[^>]*>/gi)].map((x) => x[0]);
       const getSrc = (tag) => (/src=["']([^"']+)["']/i.exec(tag || "") || [])[1] || "";
@@ -76,6 +78,7 @@ async function fetchAgendaStatus(status, maxPages, strict = false) {
         slug: `rde-${slugPart}`,
         title,
         competition,
+        sport,
         isLive,
         statusBadge: isLive ? "AO VIVO" : "EM BREVE",
         timeStr,

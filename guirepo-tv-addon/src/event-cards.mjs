@@ -41,7 +41,7 @@ function cardOf(event) {
 
 export function eventPoster(event, origin = "") {
   return event && origin
-    ? `${origin}/event-card/${encodeURIComponent(event.id)}.png?v=6&live=${event.isLive ? 1 : 0}`
+    ? `${origin}/event-card/${encodeURIComponent(event.id)}.png?v=7&live=${event.isLive ? 1 : 0}`
     : event?.poster;
 }
 
@@ -59,7 +59,7 @@ const FONT = Object.fromEntries(Object.entries({
   0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,2,4,8,31],
   3:[30,1,1,14,1,1,30],4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],
   6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],
-  9:[14,17,17,15,1,1,14],'-':[0,0,0,31,0,0,0],'.':[0,0,0,0,0,12,12],'(':[2,4,8,8,8,4,2],')':[8,4,2,2,2,4,8]
+  9:[14,17,17,15,1,1,14],'-':[0,0,0,31,0,0,0],'.':[0,0,0,0,0,12,12],'(':[2,4,8,8,8,4,2],')':[8,4,2,2,2,4,8],'/':[1,2,2,4,8,8,16]
 }));
 
 const CARD_THEMES = {
@@ -69,18 +69,66 @@ const CARD_THEMES = {
   american: { center: [14, 110, 146], edge: [6, 34, 62], accent: [72, 224, 152] },
   hockey: { center: [18, 114, 206], edge: [7, 29, 76], accent: [130, 226, 255] },
   combat: { center: [164, 26, 52], edge: [34, 7, 20], accent: [255, 110, 110] },
-  motorsport: { center: [142, 24, 42], edge: [18, 22, 38], accent: [255, 196, 54] }
+  motorsport: { center: [142, 24, 42], edge: [18, 22, 38], accent: [255, 196, 54] },
+  tennis: { center: [18, 124, 92], edge: [8, 38, 34], accent: [192, 244, 76] },
+  baseball: { center: [22, 74, 158], edge: [10, 22, 56], accent: [248, 86, 86] },
+  golf: { center: [16, 122, 86], edge: [6, 36, 28], accent: [122, 236, 164] }
 };
 
-function selectCardTheme(card) {
-  const comp = String(card?.competition || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  if (/nba|nbb|euroliga|euroleague|basquete|basketball|wnba|acb/.test(comp)) return CARD_THEMES.basketball;
-  if (/volei|volley|superliga/.test(comp)) return CARD_THEMES.volleyball;
-  if (/nfl|ncaaf|futebol americano|american/.test(comp)) return CARD_THEMES.american;
-  if (/nhl|hoquei|hockey/.test(comp)) return CARD_THEMES.hockey;
-  if (/ufc|mma|boxe|boxing|bellator|pfl|luta|combate/.test(comp)) return CARD_THEMES.combat;
-  if (/f1|formula|motogp|nascar|stock car|indy/.test(comp)) return CARD_THEMES.motorsport;
-  return CARD_THEMES.football;
+export function resolveSportMeta(card) {
+  const norm = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const explicit = norm(card?.sport);
+  const ctx = norm([card?.sport, card?.competition, card?.homeName, card?.awayName, card?.eventTitle].filter(Boolean).join(" "));
+
+  if (/\b(nba|nbb|wnba|euroliga|euroleague|eurocup|acb|ncaab|ncaaw|fiba|lbf|nbl|bcla|basquete|basketball)\b/.test(ctx)) {
+    return { label: "BASQUETE", theme: CARD_THEMES.basketball };
+  }
+  if (/\b(volei|volley|volleyball|superliga|vnl|cev)\b/.test(ctx)) {
+    return { label: "VOLEI", theme: CARD_THEMES.volleyball };
+  }
+  if (/\b(nfl|ncaaf|cfb|xfl|ufl|cfl|super\s*bowl|futebol\s*americano|american[\s_-]*football)\b/.test(ctx)) {
+    return { label: "FUT. AMERICANO", theme: CARD_THEMES.american };
+  }
+  if (/\b(nhl|ahl|khl|iihf|hoquei|ice[\s_-]*hockey|hockey)\b/.test(ctx)) {
+    return { label: "HOQUEI", theme: CARD_THEMES.hockey };
+  }
+  if (/\b(ufc|mma|bellator|pfl|jungle\s*fight)\b/.test(ctx)) {
+    return { label: "UFC / MMA", theme: CARD_THEMES.combat };
+  }
+  if (/\b(boxe|boxing)\b/.test(ctx)) {
+    return { label: "BOXE", theme: CARD_THEMES.combat };
+  }
+  if (/\b(wwe|aew|luta|lutas|combate|kickboxing|muay\s*thai)\b/.test(ctx)) {
+    return { label: "LUTAS", theme: CARD_THEMES.combat };
+  }
+  if (/\b(f1|f2|f3|formula\s*1|motogp|nascar|indycar|stock\s*car|wec|wrc|automobilismo|motorsport)\b/.test(ctx)) {
+    return { label: "AUTOMOBILISMO", theme: CARD_THEMES.motorsport };
+  }
+  if (/\b(atp|wta|grand\s*slam|roland\s*garros|wimbledon|us\s*open|australian\s*open|davis\s*cup|tenis|tennis)\b/.test(ctx)) {
+    return { label: "TENIS", theme: CARD_THEMES.tennis };
+  }
+  if (/\b(mlb|npb|kbo|beisebol|baseball|world\s*series)\b/.test(ctx)) {
+    return { label: "BEISEBOL", theme: CARD_THEMES.baseball };
+  }
+  if (/\b(pga|lpga|liv\s*golf|ryder\s*cup|golfe|golf)\b/.test(ctx)) {
+    return { label: "GOLFE", theme: CARD_THEMES.golf };
+  }
+  if (/\b(futsal|lnf)\b/.test(ctx)) {
+    return { label: "FUTSAL", theme: CARD_THEMES.football };
+  }
+  if (/\b(handebol|handball|ehf)\b/.test(ctx)) {
+    return { label: "HANDEBOL", theme: CARD_THEMES.volleyball };
+  }
+  if (/\b(rugby|six\s*nations)\b/.test(ctx)) {
+    return { label: "RUGBY", theme: CARD_THEMES.american };
+  }
+  if (/\b(futebol|football|soccer|brasileir|serie\s*[abcd]|copa\s*do\s*brasil|libertadores|sul-?americana|champions|europa\s*league|conference\s*league|premier\s*league|la\s*liga|laliga|bundesliga|ligue\s*1|primeira\s*liga|liga\s*portugal|supercopa|copa\s*del\s*rey|fa\s*cup|carabao|efl|eredivisie|mls|liga\s*mx|paulist|carioca|mineiro|gaucho|nordeste|copinha|eliminatorias|eurocopa|copa\s*america|campeonato|taca)\b/.test(ctx)) {
+    return { label: "FUTEBOL", theme: CARD_THEMES.football };
+  }
+  if (explicit && !/^(esporte|esportes|ao vivo|evento|outros?)$/.test(explicit)) {
+    return { label: explicit.toUpperCase().slice(0, 18), theme: CARD_THEMES.football };
+  }
+  return { label: "ESPORTE", theme: CARD_THEMES.football };
 }
 
 export function renderEventCard(homeBytes, awayBytes, card, isLive) {
@@ -101,7 +149,7 @@ export function renderEventCard(homeBytes, awayBytes, card, isLive) {
   }
 
   // Sports broadcast backdrop: radial stadium glow, symmetric geometric ribbons, and subtle top/bottom scrims.
-  const theme = selectCardTheme(card);
+  const { label: sportLabel, theme } = resolveSportMeta(card);
   const { center, edge, accent } = theme;
   for (let y = 0; y < HEIGHT; y++) {
     const ny = (y - 124) / 170;
@@ -179,7 +227,7 @@ export function renderEventCard(homeBytes, awayBytes, card, isLive) {
     if(png.width>1024 || png.height>1024) throw new Error('Logo too large');
     const factor=108/Math.max(png.width,png.height);
     const w=Math.round(png.width*factor),h=Math.round(png.height*factor);
-    const left=Math.round(cx-w/2),top=Math.round(132-h/2);
+    const left=Math.round(cx-w/2),top=Math.round(134-h/2);
     // Soft drop shadow beneath crest alpha so crests feel grounded on the broadcast backdrop.
     for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
       const i=(Math.min(png.height-1,Math.floor(y/factor))*png.width+Math.min(png.width-1,Math.floor(x/factor)))*png.channels;
@@ -195,37 +243,55 @@ export function renderEventCard(homeBytes, awayBytes, card, isLive) {
       for(let c=0;c<3;c++) data[dest+c]=Math.round((png.channels<3?v(0):v(c))*alpha+data[dest+c]*(1-alpha));
     }
   }
+  function sportPill(label) {
+    let str=String(label || 'ESPORTE').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+    if(str.length>18) str=str.slice(0,16)+'..';
+    const textW=(str.length*6-1)*2;
+    const halfSpan=Math.round(textW/2)+6;
+    const cy=18, r=10;
+    const minX=Math.max(8,240-halfSpan-r), maxX=Math.min(WIDTH-8,240+halfSpan+r);
+    for(let y=cy-r-1;y<=cy+r+2;y++) for(let x=minX;x<=maxX;x++) {
+      const dx=Math.max(0,(240-halfSpan)-x,x-(240+halfSpan));
+      const dy=y-cy, d2=dx*dx+dy*dy;
+      const sdy=y-(cy+2), sd2=dx*dx+sdy*sdy;
+      if(sd2<=r*r && d2>r*r) blendPixel(x,y,[0,0,0],0.32);
+      if(d2<=r*r && d2>(r-1.5)*(r-1.5)) blendPixel(x,y,accent,0.72);
+      else if(d2<=(r-1.5)*(r-1.5)) blendPixel(x,y,[7,15,34],0.78);
+    }
+    text(str,240,12,2,18);
+  }
+  sportPill(sportLabel);
   if (card.eventTitle) {
-    text(card.competition || 'ESPORTE AO VIVO',240,42,2,34);
+    text(card.competition || 'ESPORTE AO VIVO',240,46,2,34);
     const words=String(card.eventTitle).split(/\s+/), lines=[''];
     for (const word of words) {
       const last=lines.length-1;
       if ((lines[last]+' '+word).trim().length>24 && lines[last]) lines.push(word);
       else lines[last]=(lines[last]+' '+word).trim();
     }
-    lines.slice(0,3).forEach((line,i)=>text(line,240,86+i*30,3,24));
+    lines.slice(0,3).forEach((line,i)=>text(line,240,90+i*30,3,24));
     return encode({width:WIDTH,height:HEIGHT,channels:4,data},{zlib:{level:1}});
   }
-  // Place team names ABOVE the crests so the player's bottom title overlay never hides them.
+  // Place team names ABOVE the crests (below the sport pill) so the player's bottom overlay never hides them.
   for (const [bytes,cx,name] of [[homeBytes,112,card.homeName],[awayBytes,368,card.awayName]]) {
     try {
       if (!bytes) throw new Error('Missing logo');
-      text(name,cx,30,2,17);
+      text(name,cx,40,2,17);
       logo(bytes,cx);
     } catch {
-      text(name || 'EVENTO',cx,124,2,16);
+      text(name || 'EVENTO',cx,126,2,16);
     }
   }
   // Center VS pill with subtle shadow and crisp rim for contrast against any palette.
-  for(let y=116;y<150;y++) for(let x=210;x<270;x++) {
-    const dx=Math.max(0,226-x,x-253),dy=y-132;
+  for(let y=118;y<152;y++) for(let x=210;x<270;x++) {
+    const dx=Math.max(0,226-x,x-253),dy=y-134;
     const d2=dx*dx+dy*dy;
-    const sdy=y-135, sd2=dx*dx+sdy*sdy;
+    const sdy=y-137, sd2=dx*dx+sdy*sdy;
     if(sd2<=15*15 && d2>14*14) blendPixel(x,y,[0,0,0],0.35);
     if(d2<=15*15 && d2>13*13) blendPixel(x,y,[255,255,255],isLive?0.35:0.45);
     else if(d2<=13*13) pixel(x,y,isLive?[232,42,54]:[12,24,52]);
   }
-  text('VS',240,126,2,2);
+  text('VS',240,128,2,2);
   return encode({width:WIDTH,height:HEIGHT,channels:4,data},{zlib:{level:1}});
 }
 
@@ -290,8 +356,8 @@ export async function eventCardResponse(request,event) {
   const names=String(event.title || 'Evento esportivo').split(/\s+x\s+/i);
   const teamCard=cardOf(event);
   const card=teamCard
-    ? {...teamCard, competition: teamCard.competition || event.competition}
-    : {homeName:names[0],awayName:names[1] || event.competition || 'AO VIVO',eventTitle:names.length===1 ? event.title : null,competition:event.competition};
+    ? {...teamCard, competition: teamCard.competition || event.competition, sport: teamCard.sport || event.sport}
+    : {homeName:names[0],awayName:names[1] || event.competition || 'AO VIVO',eventTitle:names.length===1 ? event.title : null,competition:event.competition,sport:event.sport};
   const edge=globalThis.caches?.default;
   const key=new Request(request.url);
   const cached=await edge?.match(key);
