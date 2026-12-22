@@ -183,6 +183,17 @@ for (const ev of [
   const px = (x, y) => Array.from(img.data.slice((y * img.width + x) * 4, (y * img.width + x) * 4 + 3));
   assert.deepEqual(px(100, 90), [255, 0, 0], `Home crest missing for ${ev.id}`);
   assert.deepEqual(px(380, 90), [0, 0, 255], `Away crest missing for ${ev.id}`);
+  // Verify colorful sports broadcast backdrop (not flat #101010) and team name pixels above crests (y=30..44)
+  const bgCorner = px(240, 200);
+  assert.ok(bgCorner[2] > bgCorner[0] + 20, `Broadcast backdrop missing for ${ev.id}`);
+  let topTextPixels = 0;
+  for (let y = 30; y <= 44; y++) {
+    for (let x = 30; x <= 200; x++) {
+      const p = px(x, y);
+      if (p[0] === 255 && p[1] === 255 && p[2] === 255) topTextPixels++;
+    }
+  }
+  assert.ok(topTextPixels > 20, `Team name must be rendered above crest for ${ev.id}`);
 }
 
 // 6b. TV a Cabo i.imgur.com JPEG banner passthrough

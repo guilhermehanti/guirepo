@@ -41,7 +41,7 @@ function cardOf(event) {
 
 export function eventPoster(event, origin = "") {
   return event && origin
-    ? `${origin}/event-card/${encodeURIComponent(event.id)}.png?v=5&live=${event.isLive ? 1 : 0}`
+    ? `${origin}/event-card/${encodeURIComponent(event.id)}.png?v=6&live=${event.isLive ? 1 : 0}`
     : event?.poster;
 }
 
@@ -62,18 +62,111 @@ const FONT = Object.fromEntries(Object.entries({
   9:[14,17,17,15,1,1,14],'-':[0,0,0,31,0,0,0],'.':[0,0,0,0,0,12,12],'(':[2,4,8,8,8,4,2],')':[8,4,2,2,2,4,8]
 }));
 
+const CARD_THEMES = {
+  football: { center: [14, 134, 238], edge: [5, 36, 108], accent: [74, 198, 255] },
+  basketball: { center: [26, 76, 198], edge: [11, 18, 66], accent: [255, 162, 46] },
+  volleyball: { center: [12, 124, 194], edge: [9, 31, 84], accent: [64, 224, 208] },
+  american: { center: [14, 110, 146], edge: [6, 34, 62], accent: [72, 224, 152] },
+  hockey: { center: [18, 114, 206], edge: [7, 29, 76], accent: [130, 226, 255] },
+  combat: { center: [164, 26, 52], edge: [34, 7, 20], accent: [255, 110, 110] },
+  motorsport: { center: [142, 24, 42], edge: [18, 22, 38], accent: [255, 196, 54] }
+};
+
+function selectCardTheme(card) {
+  const comp = String(card?.competition || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (/nba|nbb|euroliga|euroleague|basquete|basketball|wnba|acb/.test(comp)) return CARD_THEMES.basketball;
+  if (/volei|volley|superliga/.test(comp)) return CARD_THEMES.volleyball;
+  if (/nfl|ncaaf|futebol americano|american/.test(comp)) return CARD_THEMES.american;
+  if (/nhl|hoquei|hockey/.test(comp)) return CARD_THEMES.hockey;
+  if (/ufc|mma|boxe|boxing|bellator|pfl|luta|combate/.test(comp)) return CARD_THEMES.combat;
+  if (/f1|formula|motogp|nascar|stock car|indy/.test(comp)) return CARD_THEMES.motorsport;
+  return CARD_THEMES.football;
+}
+
 export function renderEventCard(homeBytes, awayBytes, card, isLive) {
   const data = new Uint8Array(WIDTH * HEIGHT * 4);
+  const clamp = v => v < 0 ? 0 : v > 255 ? 255 : Math.round(v);
   function pixel(x,y,color) {
     if (x<0 || y<0 || x>=WIDTH || y>=HEIGHT) return;
     data.set([...color,255],(y*WIDTH+x)*4);
   }
-  // Opaque dark background, shared by all cards.
-  new Uint32Array(data.buffer).fill(0xff101010);
+  function blendPixel(x,y,color,alpha) {
+    if (x<0 || y<0 || x>=WIDTH || y>=HEIGHT || alpha<=0) return;
+    const idx=(y*WIDTH+x)*4;
+    const inv=1-alpha;
+    data[idx]=clamp(color[0]*alpha+data[idx]*inv);
+    data[idx+1]=clamp(color[1]*alpha+data[idx+1]*inv);
+    data[idx+2]=clamp(color[2]*alpha+data[idx+2]*inv);
+    data[idx+3]=255;
+  }
+
+  // Sports broadcast backdrop: radial stadium glow, symmetric geometric ribbons, and subtle top/bottom scrims.
+  const theme = selectCardTheme(card);
+  const { center, edge, accent } = theme;
+  for (let y = 0; y < HEIGHT; y++) {
+    const ny = (y - 124) / 170;
+    const topScrim = y < 58 ? (1 - y / 58) * 0.28 : 0;
+    const botScrim = y > 178 ? ((y - 178) / (HEIGHT - 178)) * 0.56 : 0;
+    for (let x = 0; x < WIDTH; x++) {
+      const nx = (x - 240) / 290;
+      const dist = Math.min(1, Math.sqrt(nx * nx + ny * ny));
+      const radial = Math.pow(1 - dist, 1.35);
+
+      let r = edge[0] + (center[0] - edge[0]) * radial;
+      let g = edge[1] + (center[1] - edge[1]) * radial;
+      let b = edge[2] + (center[2] - edge[2]) * radial;
+
+      // Symmetric angled broadcast panels & crisp accent stripes (inspired by TV sports match graphics).
+      const mx = Math.abs(x - 240);
+      const diag = mx * 0.92 + y * 0.36;
+      let lift = 0;
+      if (diag > 96 && diag < 146) lift += 0.08;
+      else if (diag > 192 && diag < 238) lift -= 0.09;
+      else if (diag > 274 && diag < 304) lift += 0.06;
+
+      // Thin glowing diagonal key lines + closed central geometric diamond outline.
+      const lineDist = Math.min(Math.abs(diag - 96), Math.abs(diag - 146), Math.abs(diag - 238));
+      const chevDist = Math.abs(mx * 0.78 + Math.abs(y - 132) * 0.86 - 86);
+      let stripe = 0;
+      if (lineDist < 2.2) stripe = (1 - lineDist / 2.2) * 0.24;
+      if (chevDist < 2.0) stripe = Math.max(stripe, (1 - chevDist / 2.0) * 0.18);
+
+      // Soft spotlight halos behind the two team crests so dark and light emblems both stand out.
+      const hdx = x - 112, hdy = y - 130;
+      const adx = x - 368, ady = y - 130;
+      const halo = Math.max(
+        Math.max(0, 1 - Math.sqrt(hdx * hdx + hdy * hdy) / 86),
+        Math.max(0, 1 - Math.sqrt(adx * adx + ady * ady) / 86)
+      );
+      const glow = halo * halo * 0.17;
+
+      r = r * (1 + lift) + accent[0] * (stripe + glow);
+      g = g * (1 + lift) + accent[1] * (stripe + glow);
+      b = b * (1 + lift) + accent[2] * (stripe + glow);
+
+      const shade = 1 - Math.max(topScrim, botScrim);
+      const idx = (y * WIDTH + x) * 4;
+      data[idx] = clamp(r * shade);
+      data[idx + 1] = clamp(g * shade);
+      data[idx + 2] = clamp(b * shade);
+      data[idx + 3] = 255;
+    }
+  }
+
   function text(value,cx,y,scale,maxLength) {
-    let str=String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+    let str=String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().trim();
+    if(!str) return;
     if(str.length>maxLength) str=str.slice(0,maxLength-2)+'..';
     const left=Math.round(cx-(str.length*6-1)*scale/2);
+    // Subtle dark shadow behind text guarantees legibility over any broadcast backdrop.
+    [...str].forEach((ch,i)=>(FONT[ch]||[]).forEach((row,dy)=>{
+      for(let dx=0;dx<5;dx++) if(row & (1<<(4-dx))) {
+        for(let sy=0;sy<scale;sy++) for(let sx=0;sx<scale;sx++) {
+          const px=left+(i*6+dx)*scale+sx, py=y+dy*scale+sy;
+          blendPixel(px+1,py+2,[0,0,0],0.68);
+        }
+      }
+    }));
     [...str].forEach((ch,i)=>(FONT[ch]||[]).forEach((row,dy)=>{
       for(let dx=0;dx<5;dx++) if(row & (1<<(4-dx))) {
         for(let sy=0;sy<scale;sy++) for(let sx=0;sx<scale;sx++) pixel(left+(i*6+dx)*scale+sx,y+dy*scale+sy,[255,255,255]);
@@ -86,7 +179,14 @@ export function renderEventCard(homeBytes, awayBytes, card, isLive) {
     if(png.width>1024 || png.height>1024) throw new Error('Logo too large');
     const factor=108/Math.max(png.width,png.height);
     const w=Math.round(png.width*factor),h=Math.round(png.height*factor);
-    const left=Math.round(cx-w/2),top=Math.round(126-h/2);
+    const left=Math.round(cx-w/2),top=Math.round(132-h/2);
+    // Soft drop shadow beneath crest alpha so crests feel grounded on the broadcast backdrop.
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
+      const i=(Math.min(png.height-1,Math.floor(y/factor))*png.width+Math.min(png.width-1,Math.floor(x/factor)))*png.channels;
+      const v=c=>png.data[i+c]/(png.depth===16?257:1);
+      const alpha=(png.channels===2?v(1):png.channels===4?v(3):255)/255;
+      if (alpha > 0.15) blendPixel(left+x+2,top+y+5,[0,0,0],alpha*0.36);
+    }
     for(let y=0;y<h;y++) for(let x=0;x<w;x++) {
       const i=(Math.min(png.height-1,Math.floor(y/factor))*png.width+Math.min(png.width-1,Math.floor(x/factor)))*png.channels;
       const v=c=>png.data[i+c]/(png.depth===16?257:1);
@@ -96,30 +196,36 @@ export function renderEventCard(homeBytes, awayBytes, card, isLive) {
     }
   }
   if (card.eventTitle) {
-    text(card.competition || 'ESPORTE AO VIVO',240,48,2,34);
+    text(card.competition || 'ESPORTE AO VIVO',240,42,2,34);
     const words=String(card.eventTitle).split(/\s+/), lines=[''];
     for (const word of words) {
       const last=lines.length-1;
       if ((lines[last]+' '+word).trim().length>24 && lines[last]) lines.push(word);
       else lines[last]=(lines[last]+' '+word).trim();
     }
-    lines.slice(0,3).forEach((line,i)=>text(line,240,96+i*30,3,24));
+    lines.slice(0,3).forEach((line,i)=>text(line,240,86+i*30,3,24));
     return encode({width:WIDTH,height:HEIGHT,channels:4,data},{zlib:{level:1}});
   }
+  // Place team names ABOVE the crests so the player's bottom title overlay never hides them.
   for (const [bytes,cx,name] of [[homeBytes,112,card.homeName],[awayBytes,368,card.awayName]]) {
     try {
       if (!bytes) throw new Error('Missing logo');
+      text(name,cx,30,2,17);
       logo(bytes,cx);
-      text(name,cx,195,2,17);
     } catch {
-      text(name || 'EVENTO',cx,118,2,16);
+      text(name || 'EVENTO',cx,124,2,16);
     }
   }
-  for(let y=116;y<143;y++) for(let x=213;x<267;x++) {
-    const dx=Math.max(0,226-x,x-253),dy=y-129;
-    if(dx*dx+dy*dy<=14*14) pixel(x,y,isLive?[239,52,52]:[43,157,234]);
+  // Center VS pill with subtle shadow and crisp rim for contrast against any palette.
+  for(let y=116;y<150;y++) for(let x=210;x<270;x++) {
+    const dx=Math.max(0,226-x,x-253),dy=y-132;
+    const d2=dx*dx+dy*dy;
+    const sdy=y-135, sd2=dx*dx+sdy*sdy;
+    if(sd2<=15*15 && d2>14*14) blendPixel(x,y,[0,0,0],0.35);
+    if(d2<=15*15 && d2>13*13) blendPixel(x,y,[255,255,255],isLive?0.35:0.45);
+    else if(d2<=13*13) pixel(x,y,isLive?[232,42,54]:[12,24,52]);
   }
-  text('VS',240,123,2,2);
+  text('VS',240,126,2,2);
   return encode({width:WIDTH,height:HEIGHT,channels:4,data},{zlib:{level:1}});
 }
 
@@ -183,7 +289,9 @@ export async function eventCardResponse(request,event) {
   if(!event) return new Response('Event card unavailable',{status:404});
   const names=String(event.title || 'Evento esportivo').split(/\s+x\s+/i);
   const teamCard=cardOf(event);
-  const card=teamCard || {homeName:names[0],awayName:names[1] || event.competition || 'AO VIVO',eventTitle:names.length===1 ? event.title : null,competition:event.competition};
+  const card=teamCard
+    ? {...teamCard, competition: teamCard.competition || event.competition}
+    : {homeName:names[0],awayName:names[1] || event.competition || 'AO VIVO',eventTitle:names.length===1 ? event.title : null,competition:event.competition};
   const edge=globalThis.caches?.default;
   const key=new Request(request.url);
   const cached=await edge?.match(key);
