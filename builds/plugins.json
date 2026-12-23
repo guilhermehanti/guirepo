@@ -151,10 +151,10 @@
     },
     {
         "iconUrl": "https://cineagora.club/templates/cineagora/images/touch-icon-180x180.png",
-        "fileHash": "sha256-9de0d01c1af83cb7a711a5eb1e733dc5b38b13deb7735f5d2414399c95ca5574",
+        "fileHash": "sha256-0f118c467ab232216912a39b082b353991b55c9496651751d921c36f94cf835c",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 72355,
+        "fileSize": 71136,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -165,9 +165,9 @@
             "TvSeries",
             "Anime"
         ],
-        "version": 7,
+        "version": 9,
         "internalName": "CineAgora",
-        "description": "Assista filmes e s\u00e9ries online gr\u00e1tis em HD no CineAgora",
+        "description": "Assista filmes e s\u00c3\u00a9ries online gr\u00c3\u00a1tis em HD no CineAgora",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/CineAgora.cs3",
         "name": "CineAgora"
     },
