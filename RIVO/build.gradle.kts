@@ -1,4 +1,4 @@
-version = 1
+version = 10
 
 cloudstream {
     setRepo("https://github.com/guilhermehanti/guirepo")

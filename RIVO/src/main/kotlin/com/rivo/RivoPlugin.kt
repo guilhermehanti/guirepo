@@ -6,7 +6,15 @@ import com.lagradost.cloudstream3.plugins.Plugin
 
 @CloudstreamPlugin
 class RivoPlugin : Plugin() {
+    private var browserStream: RivoBrowserStream? = null
+
     override fun load(context: Context) {
-        registerMainAPI(Rivo())
+        val stream = RivoBrowserStream().also { browserStream = it }
+        registerMainAPI(Rivo(stream))
+    }
+
+    override fun beforeUnload() {
+        runCatching { browserStream?.close() }
+        browserStream = null
     }
 }

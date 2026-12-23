@@ -7,7 +7,10 @@ import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
 import java.net.URLEncoder
 
-class Rivo : TmdbProvider() {
+class Rivo internal constructor(
+    private val browserStream: RivoBrowserStream
+) : TmdbProvider() {
+    constructor() : this(RivoBrowserStream())
     override var mainUrl = "https://f.rivo.st"
     override var name = "RIVO"
     override val hasMainPage = true
@@ -22,7 +25,8 @@ class Rivo : TmdbProvider() {
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
         private const val API_REFERER = "https://f.rivo.st/"
         private const val API_ORIGIN = "https://f.rivo.st"
-        private const val TMDB_PRIMARY = "https://kairou.space/api/tmdb"
+        private const val TMDB_API_BASE = "https://api.themoviedb.org/3"
+        private const val TMDB_API_KEY = "e6333b32409e02a4a6eba6fb7ff866bb"
         private const val TMDB_FALLBACK = "https://brflix.lat/tmdb-cached"
     }
 
@@ -51,21 +55,20 @@ class Rivo : TmdbProvider() {
     )
 
     private suspend fun fetchTmdbJson(path: String): String {
-        val bases = listOf(
-            TMDB_PRIMARY to "https://kairou.space/",
-            TMDB_FALLBACK to "https://brflix.lat/"
+        val cleanPath = path.trimStart('/')
+        val sep = if (cleanPath.contains('?')) '&' else '?'
+        val candidates = listOf(
+            "$TMDB_API_BASE/$cleanPath${sep}api_key=$TMDB_API_KEY" to null,
+            "$TMDB_FALLBACK/$cleanPath" to "https://brflix.lat/"
         )
-        for ((base, ref) in bases) {
+        for ((url, ref) in candidates) {
             try {
-                val resp = app.get(
-                    "$base/$path",
-                    headers = mapOf(
-                        "User-Agent" to USER_AGENT,
-                        "Accept" to "application/json",
-                        "Referer" to ref
-                    ),
-                    timeout = 8L
-                )
+                val hdrs = buildMap {
+                    put("User-Agent", USER_AGENT)
+                    put("Accept", "application/json, */*")
+                    if (ref != null) put("Referer", ref)
+                }
+                val resp = app.get(url, headers = hdrs, timeout = 12L)
                 if (resp.code in 200..299 && resp.text.trimStart().startsWith("{")) {
                     return resp.text
                 }
@@ -267,115 +270,194 @@ class Rivo : TmdbProvider() {
         callback: (ExtractorLink) -> Unit
     ): Boolean {
         val (kind, tmdbId, coords) = RivoParser.parseLoadData(data) ?: return false
+        if (isCasting) return false
 
-        val servers = try {
-            val resp = app.get("$mainUrl/api/servers?v=7", headers = apiHeaders(), timeout = 10L)
-            if (resp.code in 200..299) RivoParser.parseServers(resp.text) else emptyList()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            emptyList()
-        }.ifEmpty {
-            listOf(
-                RivoParser.Server("1", "Oracle"),
-                RivoParser.Server("2", "Phoenix"),
-                RivoParser.Server("3", "Kraken"),
-                RivoParser.Server("5", "Zenith")
-            )
-        }
-
-        val payloads = servers.amap { server ->
-            val endpoint = if (kind == "tv" && coords != null) {
-                "$mainUrl/api/source/tv/$tmdbId?s=${coords.first}&e=${coords.second}&server=${URLEncoder.encode(server.id, "UTF-8")}"
-            } else {
-                "$mainUrl/api/source/movie/$tmdbId?server=${URLEncoder.encode(server.id, "UTF-8")}"
-            }
-            try {
-                val resp = app.get(endpoint, headers = apiHeaders(), timeout = 12L)
-                if (resp.code in 200..299) {
-                    RivoParser.parseSourceResponse(resp.text, server.label, mainUrl)
-                } else {
-                    null
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                null
-            }
-        }.filterNotNull()
-
-        val allSubtitles = payloads.flatMap { it.subtitles }
-            .distinctBy { it.url }
-            .sortedWith(
-                compareBy<RivoParser.SubtitleEntry> { it.priority }
-                    .thenBy { it.formatPriority }
-                    .thenBy { it.label }
-            )
-        for (sub in allSubtitles) {
-            subtitleCallback(newSubtitleFile(sub.label, sub.url))
-        }
-
-        val uniqueSources = payloads.flatMap { it.sources }.distinctBy { it.url }
-        if (uniqueSources.isEmpty()) return false
-
-        val mHeaders = mediaHeaders()
-        val prepared = uniqueSources.amap { src ->
-            if (src.kind == "hls") {
-                val probeResult = try {
-                    val resp = app.get(src.url, headers = mHeaders, timeout = 10L)
-                    if (resp.code !in 200..299) {
-                        return@amap null
-                    }
-                    RivoParser.inspectHlsManifest(resp.text, src.url) ?: return@amap null
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    null
-                }
-
-                val height = probeResult?.maxHeight?.takeIf { it > 0 }
-                    ?: RivoParser.inferHeightFromText(src.rawQuality)
-                    ?: RivoParser.inferHeightFromProxyParam(src.url)
-                    ?: Qualities.Unknown.value
-                val audioTag = src.languageHint ?: probeResult?.audioTag
-                PreparedLink(
-                    label = RivoParser.formatStreamName(src.serverLabel, audioTag, height),
-                    serverLabel = src.serverLabel,
-                    url = src.url,
-                    isM3u8 = true,
-                    quality = height
-                )
-            } else {
-                val height = RivoParser.inferHeightFromText(src.rawQuality) ?: Qualities.Unknown.value
-                PreparedLink(
-                    label = RivoParser.formatStreamName(src.serverLabel, src.languageHint, height),
-                    serverLabel = src.serverLabel,
-                    url = src.url,
-                    isM3u8 = false,
-                    quality = height
-                )
-            }
-        }.filterNotNull().sortedWith(
-            compareByDescending<PreparedLink> { it.quality }
-                .thenBy { RivoParser.serverPriority(it.serverLabel) }
-                .thenBy { it.label }
+        // Do NOT hammer `f.rivo.st/api/source/...` with direct HTTP calls from OkHttp/NiceHttp:
+        // direct calls without browser fetch context always return HTTP 403 and trigger a
+        // temporary IP ban on `f.rivo.st` that also blocks the WebView session immediately after.
+        val allRivoServers = listOf(
+            RivoParser.Server("4", "Phoenix"),
+            RivoParser.Server("2", "Mirage"),
+            RivoParser.Server("1", "Elsa"),
+            RivoParser.Server("3", "Splaturn"),
+            RivoParser.Server("5", "Vesper"),
+            RivoParser.Server("6", "Truffule"),
+            RivoParser.Server("7", "Titan"),
+            RivoParser.Server("8", "Zenith")
         )
+        emitBrowserFallbackLinks(kind, tmdbId, coords, allRivoServers, subtitleCallback, callback)
+        return true
+    }
 
-        for (link in prepared) {
+    private fun parseAllRivoServers(jsonText: String?): List<RivoParser.Server> {
+        if (jsonText.isNullOrBlank()) return emptyList()
+        val root = runCatching { JSONObject(jsonText) }.getOrNull() ?: return emptyList()
+        val arr = root.optJSONArray("servers") ?: return emptyList()
+        val list = mutableListOf<RivoParser.Server>()
+        for (i in 0 until arr.length()) {
+            val obj = arr.optJSONObject(i) ?: continue
+            val id = obj.optString("id").trim()
+            val label = obj.optString("label").trim()
+            if (id.isNotBlank() && label.isNotBlank()) {
+                list.add(RivoParser.Server(id = id, label = label))
+            }
+        }
+        return list
+    }
+
+    private suspend fun emitBrowserFallbackLinks(
+        kind: String,
+        tmdbId: Int,
+        coords: Pair<Int, Int>?,
+        rivoServers: List<RivoParser.Server>,
+        subtitleCallback: (SubtitleFile) -> Unit,
+        callback: (ExtractorLink) -> Unit
+    ) {
+        // 1. Provider RIVO (f.rivo.st) — individual selectable servers + Auto
+        val rivoEmbedUrl = if (kind == "tv" && coords != null) {
+            "$mainUrl/embed/tv/$tmdbId/${coords.first}/${coords.second}"
+        } else {
+            "$mainUrl/embed/movie/$tmdbId"
+        }
+        val orderedRivo = rivoServers
+        val rivoFallbackPairs = orderedRivo.map { it.id to it.label }
+        for (srv in orderedRivo) {
+            val linkLabel = "RIVO • ${srv.label}"
+            val proxyUrl = browserStream.register(
+                embedUrl = rivoEmbedUrl,
+                label = linkLabel,
+                provider = RivoBrowserStream.Provider.RIVO,
+                serverId = srv.id,
+                serverLabel = srv.label,
+                fallbackServers = rivoFallbackPairs
+            )
             callback(
                 newExtractorLink(
                     source = name,
-                    name = link.label,
-                    url = link.url,
-                    type = if (link.isM3u8) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
+                    name = linkLabel,
+                    url = proxyUrl,
+                    type = ExtractorLinkType.M3U8
                 ) {
-                    this.referer = API_REFERER
-                    this.headers = mHeaders
-                    this.quality = link.quality
+                    this.quality = Qualities.P1080.value
                 }
             )
         }
+        val rivoAutoUrl = browserStream.register(
+            embedUrl = rivoEmbedUrl,
+            label = "RIVO • Auto",
+            provider = RivoBrowserStream.Provider.RIVO
+        )
+        callback(
+            newExtractorLink(
+                source = name,
+                name = "RIVO • Auto (WebView)",
+                url = rivoAutoUrl,
+                type = ExtractorLinkType.M3U8
+            ) {
+                this.quality = Qualities.P1080.value
+            }
+        )
 
-        return prepared.isNotEmpty()
+        // 2. Provider CineSrc (cinesrc.st) — selectable servers + Auto
+        val cineSrcEmbedUrl = if (kind == "tv" && coords != null) {
+            "https://cinesrc.st/embed/tv/$tmdbId?s=${coords.first}&e=${coords.second}"
+        } else {
+            "https://cinesrc.st/embed/movie/$tmdbId"
+        }
+        val cineSrcServers = listOf(
+            "nebula" to "Nebula",
+            "light" to "Light",
+            "flux" to "Flux",
+            "lisbon" to "Lisbon",
+            "thunder" to "Thunder",
+            "erebus" to "Erebus",
+            "ember" to "Ember",
+            "comet" to "Comet",
+            "frost" to "Frost",
+            "wave" to "Wave",
+            "orbit" to "Orbit"
+        )
+        for ((srvId, srvLabel) in cineSrcServers) {
+            val linkLabel = "CineSrc • $srvLabel"
+            val proxyUrl = browserStream.register(
+                embedUrl = cineSrcEmbedUrl,
+                label = linkLabel,
+                provider = RivoBrowserStream.Provider.CINESRC,
+                serverId = srvId,
+                serverLabel = srvLabel
+            )
+            callback(
+                newExtractorLink(
+                    source = name,
+                    name = linkLabel,
+                    url = proxyUrl,
+                    type = ExtractorLinkType.M3U8
+                ) {
+                    this.quality = Qualities.P1080.value
+                }
+            )
+        }
+        val cineAutoUrl = browserStream.register(
+            embedUrl = cineSrcEmbedUrl,
+            label = "CineSrc • Auto",
+            provider = RivoBrowserStream.Provider.CINESRC
+        )
+        callback(
+            newExtractorLink(
+                source = name,
+                name = "CineSrc • Auto (WebView)",
+                url = cineAutoUrl,
+                type = ExtractorLinkType.M3U8
+            ) {
+                this.quality = Qualities.P1080.value
+            }
+        )
+
+        emitOpenSubtitlesFallback(kind, tmdbId, coords, subtitleCallback)
+    }
+
+    private suspend fun emitOpenSubtitlesFallback(
+        kind: String,
+        tmdbId: Int,
+        coords: Pair<Int, Int>?,
+        subtitleCallback: (SubtitleFile) -> Unit
+    ) {
+        try {
+            val tmdbJson = fetchTmdbJson("$kind/$tmdbId?append_to_response=external_ids")
+            val obj = JSONObject(tmdbJson)
+            val imdbId = obj.optString("imdb_id").ifBlank {
+                obj.optJSONObject("external_ids")?.optString("imdb_id").orEmpty()
+            }.trim().takeIf { it.startsWith("tt") } ?: return
+            val subUrl = if (kind == "tv" && coords != null) {
+                "https://opensubtitles-v3.strem.io/subtitles/series/$imdbId:${coords.first}:${coords.second}.json"
+            } else {
+                "https://opensubtitles-v3.strem.io/subtitles/movie/$imdbId.json"
+            }
+            val resp = app.get(subUrl, headers = mapOf("User-Agent" to USER_AGENT), timeout = 5L)
+            if (resp.code !in 200..299) return
+            val arr = JSONObject(resp.text).optJSONArray("subtitles") ?: return
+            val seen = HashSet<String>()
+            var added = 0
+            for (i in 0 until arr.length()) {
+                if (added >= 6) break
+                val s = arr.optJSONObject(i) ?: continue
+                val lang = s.optString("lang").trim().lowercase()
+                val label = when (lang) {
+                    "pob", "pt-br", "pt_br", "pb" -> "Português (Brasil)"
+                    "por", "pt" -> "Português"
+                    "eng", "en" -> "Inglês"
+                    else -> continue
+                }
+                val u = s.optString("url").trim()
+                if (u.startsWith("http") && seen.add(u)) {
+                    subtitleCallback(newSubtitleFile(label, u))
+                    added++
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Best-effort subtitles
+        }
     }
 }
