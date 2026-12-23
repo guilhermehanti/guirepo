@@ -32,7 +32,7 @@ class FilmeFlixPlugin : Plugin() {
 }
 
 class FilmeFlix internal constructor(private val proxy: AbyssProxy) : TmdbProvider() {
-    override var mainUrl = "https://filmeflix.space"
+    override var mainUrl = "https://filmeflix.courses"
     override var name = "FilmeFlix"
     override val hasMainPage = true
     override var lang = "pt-br"
@@ -41,6 +41,9 @@ class FilmeFlix internal constructor(private val proxy: AbyssProxy) : TmdbProvid
     override val providerType = ProviderType.DirectProvider
     override val supportedTypes = setOf(TvType.Movie, TvType.TvSeries, TvType.Cartoon)
     override val usesWebView = false
+
+    @Volatile private var cachedSearchNonce: String? = null
+    @Volatile private var cachedNonceAt: Long = 0L
 
     companion object {
         private const val USER_AGENT =
@@ -132,6 +135,85 @@ class FilmeFlix internal constructor(private val proxy: AbyssProxy) : TmdbProvid
             .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
             .trim()
 
+    private suspend fun getSearchNonce(forceRefresh: Boolean = false): String? {
+        val now = System.currentTimeMillis()
+        if (!forceRefresh) {
+            val existing = cachedSearchNonce
+            if (!existing.isNullOrBlank() && now - cachedNonceAt < 10 * 60_000L) {
+                return existing
+            }
+        }
+        return try {
+            val html = app.get("$mainUrl/", headers = defaultHeaders()).text
+            val nonce = Regex(""""nonce"\s*:\s*"([^"]+)"""").find(html)?.groupValues?.get(1)?.trim()
+                ?.takeIf { it.isNotBlank() }
+            if (nonce != null) {
+                cachedSearchNonce = nonce
+                cachedNonceAt = now
+            }
+            nonce
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private suspend fun searchViaDooplayJson(term: String): List<SearchResponse> {
+        val encoded = URLEncoder.encode(term, "UTF-8")
+        for (attempt in 0..1) {
+            val nonce = getSearchNonce(forceRefresh = attempt == 1) ?: return emptyList()
+            val url = "$mainUrl/wp-json/dooplay/search/?keyword=$encoded&nonce=${URLEncoder.encode(nonce, "UTF-8")}"
+            val resp = try {
+                app.get(
+                    url,
+                    headers = mapOf(
+                        "User-Agent" to USER_AGENT,
+                        "Accept" to "application/json, */*",
+                        "Referer" to "$mainUrl/"
+                    ),
+                    timeout = 10L
+                )
+            } catch (_: Exception) {
+                return emptyList()
+            }
+            if (resp.code !in 200..299) return emptyList()
+            val obj = runCatching { JSONObject(resp.text) }.getOrNull() ?: return emptyList()
+            val err = obj.optString("error")
+            if (err.equals("no_verify_nonce", ignoreCase = true) && attempt == 0) {
+                continue
+            }
+            if (err.isNotBlank()) return emptyList()
+
+            val items = mutableListOf<SearchResponse>()
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val entry = obj.optJSONObject(key) ?: continue
+                val href = fixUrl(entry.optString("url").replace("\\/", "/").trim())
+                if (!href.contains("/filmes/") && !href.contains("/series/")) continue
+                val rawTitle = entry.optString("title").trim()
+                val title = cleanSearchTitle(rawTitle)
+                if (title.isBlank()) continue
+                val poster = upgradeTmdbPoster(entry.optString("img").replace("\\/", "/").trim())
+                val year = entry.optJSONObject("extra")?.optString("date")?.take(4)?.toIntOrNull()
+                val isSeries = href.contains("/series/")
+                val respItem = if (isSeries) {
+                    newTvSeriesSearchResponse(title, href, TvType.TvSeries) {
+                        this.posterUrl = poster
+                        this.year = year
+                    }
+                } else {
+                    newMovieSearchResponse(title, href, TvType.Movie) {
+                        this.posterUrl = poster
+                        this.year = year
+                    }
+                }
+                items.add(respItem)
+            }
+            return items.distinctBy { it.url }
+        }
+        return emptyList()
+    }
+
     override suspend fun search(query: String): List<SearchResponse> {
         val raw = query.trim()
         if (raw.length < 2) return emptyList()
@@ -145,9 +227,15 @@ class FilmeFlix internal constructor(private val proxy: AbyssProxy) : TmdbProvid
             if (asciiBase.length >= 2 && asciiBase !in this) add(asciiBase)
         }
         for (term in variants) {
+            val jsonItems = searchViaDooplayJson(term)
+            if (jsonItems.isNotEmpty()) return jsonItems
+
             val encoded = URLEncoder.encode(term, "UTF-8")
-            val doc = app.get("$mainUrl/?s=$encoded", headers = defaultHeaders()).document
-            val items = doc.select("div.result-item")
+            val htmlResp = runCatching {
+                app.get("$mainUrl/?s=$encoded", headers = defaultHeaders())
+            }.getOrNull() ?: continue
+            if (htmlResp.code !in 200..299) continue
+            val items = htmlResp.document.select("div.result-item")
                 .mapNotNull { item ->
                     val link = item.selectFirst(".title a[href], a[href]") ?: return@mapNotNull null
                     val href = fixUrl(link.attr("href"))

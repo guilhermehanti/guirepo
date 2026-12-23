@@ -27,7 +27,7 @@ class RedeCanais internal constructor(
     private val browserStream: RedeCanaisBrowserStream
 ) : TmdbProvider() {
     constructor() : this(RedeCanaisBrowserStream())
-    override var mainUrl = "https://ww2.redecanais.is"
+    override var mainUrl = "https://www.redecanais.ng"
     override var name = "RedeCanais"
     override val hasMainPage = true
     override var lang = "pt-br"
