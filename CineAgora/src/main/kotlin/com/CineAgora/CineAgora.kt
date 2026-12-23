@@ -120,7 +120,7 @@ class CineAgora : TmdbProvider() {
         val baseUrl = SECTION_URLS[sectionId] ?: mainUrl
         
         val url = if (page > 1) {
-            val cleanUrl = if (baseUrl.endsWith("/")) baseUrl else "$baseUrl/"
+            val cleanUrl = baseUrl.trimEnd('/')
             "$cleanUrl/page/$page/"
         } else {
             baseUrl
@@ -728,30 +728,24 @@ class CineAgora : TmdbProvider() {
                 return emptyList()
             }
             
-            val responseMap: Map<String, Any>? = AppUtils.parseJson(jsonText)
-            
-            if (responseMap == null) {
-                return emptyList()
-            }
-            
-            val seasonsMap = responseMap["seasons"] as? Map<String, List<Map<String, Any>>>
-            
-            if (seasonsMap == null) {
-                return emptyList()
-            }
+            // org.json instead of AppUtils.parseJson<Map>: generic Jackson maps throw "Failed" on NuvioTV
+            val root = runCatching { org.json.JSONObject(jsonText) }.getOrNull() ?: return emptyList()
+            val seasonsObj = root.optJSONObject("seasons") ?: return emptyList()
             
             val episodes = mutableListOf<Episode>()
             
-            seasonsMap.forEach { (seasonStr, episodeList) ->
+            for (seasonStr in seasonsObj.keys()) {
                 val seasonNum = seasonStr.toIntOrNull() ?: 1
+                val episodeList = seasonsObj.optJSONArray(seasonStr) ?: continue
                 
-                episodeList.forEach { epMap ->
+                for (idx in 0 until episodeList.length()) {
+                    val epObj = episodeList.optJSONObject(idx) ?: continue
                     try {
-                        val videoSlug = epMap["video_slug"] as? String ?: return@forEach
-                        val epNumberStr = epMap["episode_number"] as? String
-                        val epTitleRaw = epMap["episode_title"] as? String
+                        val videoSlug = epObj.optString("video_slug").takeIf { it.isNotBlank() } ?: continue
+                        val epNumberStr = epObj.optString("episode_number")
+                        val epTitleRaw = epObj.optString("episode_title").takeIf { it.isNotBlank() }
                         
-                        val epNumber = epNumberStr?.toIntOrNull() ?: 1
+                        val epNumber = epNumberStr.toIntOrNull() ?: (idx + 1)
                         
                         val episodeTitle = cleanEpisodeTitle(epTitleRaw, seasonNum, epNumber)
                         

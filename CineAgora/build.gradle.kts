@@ -1,4 +1,4 @@
-import java.util.Properties
+﻿import java.util.Properties
 
 plugins {
     id("com.android.library")
@@ -40,8 +40,8 @@ fun getLocalProperty(key: String): String? {
 }
 
 cloudstream {
-    version = 7
-    description = "Assista filmes e séries online grátis em HD no CineAgora"
+    version = 9
+    description = "Assista filmes e sÃ©ries online grÃ¡tis em HD no CineAgora"
     language = "pt-br"
     authors = listOf("guilhermehanti")
     status = 1
