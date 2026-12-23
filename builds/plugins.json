@@ -87,10 +87,10 @@
     },
     {
         "iconUrl": "https://bludvplay2.com/wp-content/uploads/2025/09/logo-oficial.png",
-        "fileHash": "sha256-39a8c008af17f7732f32901308b1b0f81e374d9531768fc4cfe2e48b940861c4",
+        "fileHash": "sha256-686ea836d9085a67d0f3ad84c44ff46c21dc6c5fb6448e655cd8b02e0171b148",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 235519,
+        "fileSize": 246577,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -101,7 +101,7 @@
             "TvSeries",
             "Anime"
         ],
-        "version": 1,
+        "version": 4,
         "internalName": "BluDVPlay2",
         "description": "Filmes e S\u00e9ries em HD no BluDVPlay2 (Mgeb HLS, BrStream, Abyss, UPNS, EmbedPlay VIP, VidFast, WarezCDN)",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/BluDVPlay2.cs3",
@@ -173,10 +173,10 @@
     },
     {
         "iconUrl": "https://comandoplay.tv/favicon.ico",
-        "fileHash": "sha256-1627c8042d889f98cbdd4e337071f52a0507e0b7936552482e58251cabab82d2",
+        "fileHash": "sha256-b2b062829dd2fa247246b75d6713f1030674180432bcb9eef83198c9ee47d855",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 62528,
+        "fileSize": 78749,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -186,7 +186,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 1,
+        "version": 4,
         "internalName": "ComandoPlay",
         "description": "Cat\u00e1logo de +6.300 filmes no ComandoPlay (BrStream HLS direto + EmbedPlay)",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/ComandoPlay.cs3",
@@ -322,28 +322,6 @@
         "name": "Footballia"
     },
     {
-        "iconUrl": "https://kairou.space/apple-touch-icon.png",
-        "fileHash": "sha256-26b625bd3b0042865d5a5a6eba87be7d407813322d5382529bc0e141990e0edb",
-        "apiVersion": 1,
-        "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 36998,
-        "status": 1,
-        "language": "pt-br",
-        "authors": [
-            "guilhermehanti"
-        ],
-        "tvTypes": [
-            "Movie",
-            "TvSeries",
-            "Anime"
-        ],
-        "version": 6,
-        "internalName": "Kairou",
-        "description": "Filmes, S\u00e9ries e Animes em 4K/HD Dublados e Legendados no Kairou (sem Cloudflare)",
-        "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/Kairou.cs3",
-        "name": "Kairou"
-    },
-    {
         "iconUrl": "https://cdn.bcdn.zip/wp-content/uploads/2016/09/favicon-nc-1.png",
         "fileHash": "sha256-9672b5aea1caa264579d4a842a85558aa038ebe0c43456518841ad5f9d647271",
         "apiVersion": 1,
@@ -385,11 +363,11 @@
         "name": "NoveFlix"
     },
     {
-        "iconUrl": "https://www.google.com/s2/favicons?domain=www.overflix.cafe&sz=128",
-        "fileHash": "sha256-f75aa82a79cc9993170fa6092edc7d8b08628f55ebe6af63f4a5c7373aaea21c",
+        "iconUrl": "https://www.google.com/s2/favicons?domain=www.overflix.codes&sz=128",
+        "fileHash": "sha256-1ad5f41a96e4a56e0f1f55267d6ae4591781d0e4d0cb1bf216f7b81187bedfdc",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 52095,
+        "fileSize": 55472,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -401,7 +379,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 2,
+        "version": 5,
         "internalName": "Overflix",
         "description": "Filmes e s\u00e9ries do Overflix, dublados e legendados",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/Overflix.cs3",
@@ -586,10 +564,10 @@
     },
     {
         "iconUrl": "https://topflix.actor/apple-touch-icon.png",
-        "fileHash": "sha256-f6c0b208d126c1223621ea35aec10525ce66eb39a0877176d012acd952139619",
+        "fileHash": "sha256-465f318076219a4c2177ff861e41d3898ddb0596bcf7f2decbb01ef5de517d6e",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 35242,
+        "fileSize": 39119,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -599,7 +577,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 5,
+        "version": 7,
         "internalName": "TopFlix",
         "description": "Filmes e S\u00e9ries Online em HD no TopFlix",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/TopFlix.cs3",
