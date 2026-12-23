@@ -280,10 +280,10 @@
     },
     {
         "iconUrl": "https://filmeflix.courses/wp-content/uploads/2026/09/cropped-android-chrome-512x512-1-192x192.png",
-        "fileHash": "sha256-9a4c47fa7de95c58fa98accab658d6302f5aa8c899ef3d3c35b0598c27613747",
+        "fileHash": "sha256-fb82a5ee0d85f481831dee51c819ca299187af03c767c7194d494214db0f2095",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 55709,
+        "fileSize": 57206,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -294,9 +294,9 @@
             "TvSeries",
             "Cartoon"
         ],
-        "version": 8,
+        "version": 9,
         "internalName": "FilmeFlix",
-        "description": "Filmes e S\u00e9ries Dublados e Nacionais em HD no FilmeFlix (Vidmoly e Abyss)",
+        "description": "Filmes e S\u00c3\u00a9ries Dublados e Nacionais em HD no FilmeFlix (Vidmoly e Abyss)",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/FilmeFlix.cs3",
         "name": "FilmeFlix"
     },
