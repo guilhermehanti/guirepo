@@ -279,11 +279,11 @@
         "name": "EmbedTV"
     },
     {
-        "iconUrl": "https://filmeflix.work/wp-content/uploads/2026/09/cropped-android-chrome-512x512-1-192x192.png",
-        "fileHash": "sha256-09832e6bb58c94bd30fd5b0808763d697991d8828c225b01c9c4e543db7a057f",
+        "iconUrl": "https://filmeflix.courses/wp-content/uploads/2026/09/cropped-android-chrome-512x512-1-192x192.png",
+        "fileHash": "sha256-9a4c47fa7de95c58fa98accab658d6302f5aa8c899ef3d3c35b0598c27613747",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 52339,
+        "fileSize": 55709,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -294,7 +294,7 @@
             "TvSeries",
             "Cartoon"
         ],
-        "version": 7,
+        "version": 8,
         "internalName": "FilmeFlix",
         "description": "Filmes e S\u00e9ries Dublados e Nacionais em HD no FilmeFlix (Vidmoly e Abyss)",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/FilmeFlix.cs3",
@@ -431,10 +431,10 @@
     },
     {
         "iconUrl": "https://raw.githubusercontent.com/guilhermehanti/guirepo/main/icons/redecanais.png",
-        "fileHash": "sha256-4929371e33529dbcbe356adb1668a65d0b55302daec9354fcfa208a1cde58561",
+        "fileHash": "sha256-228b7f3a7953fd1de474a0c051d4a6c6e48a86c77f24eff4e728d523b7307aa9",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 63469,
+        "fileSize": 63567,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -446,7 +446,7 @@
             "Anime",
             "Movie"
         ],
-        "version": 8,
+        "version": 9,
         "internalName": "RedeCanais",
         "description": "Filmes, S\u00e9ries, Desenhos e Animes Dublados e Legendados em HD no RedeCanais",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/RedeCanais.cs3",
