@@ -7,12 +7,85 @@ import com.lagradost.cloudstream3.TvSeriesSearchResponse
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.app
 import org.json.JSONObject
+import java.net.URLEncoder
 import java.text.Normalizer
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 
 internal object TmdbBridge {
     private const val UA =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    private const val TMDB_API_BASE = "https://api.themoviedb.org/3"
+    private const val TMDB_API_KEY = "e6333b32409e02a4a6eba6fb7ff866bb"
+    private val verticalPosterCache = ConcurrentHashMap<String, String>()
+
+    fun looksLikeTmdbBackdrop(url: String): Boolean {
+        val low = url.lowercase()
+        return low.contains("image.tmdb.org/t/p/w780/") ||
+            low.contains("image.tmdb.org/t/p/w1280/") ||
+            low.contains("image.tmdb.org/t/p/original/")
+    }
+
+    suspend fun resolveVerticalPoster(
+        title: String,
+        year: Int?,
+        isSeries: Boolean,
+        rawImageUrl: String
+    ): String? {
+        val cleanTitle = title.trim()
+        if (cleanTitle.length < 2) return null
+        val bdFile = rawImageUrl.substringAfterLast('/').substringBefore('?').trim()
+        val cacheKey = "${if (isSeries) "tv" else "movie"}|$cleanTitle|${year ?: 0}|$bdFile"
+        verticalPosterCache[cacheKey]?.let { cached ->
+            return cached.takeIf { it.isNotEmpty() }
+        }
+        val kind = if (isSeries) "tv" else "movie"
+        val encoded = URLEncoder.encode(cleanTitle, "UTF-8")
+        val url = "$TMDB_API_BASE/search/$kind?api_key=$TMDB_API_KEY&language=pt-BR&query=$encoded"
+        val text = runCatching {
+            app.get(url, headers = mapOf("User-Agent" to UA, "Accept" to "application/json"), timeout = 4L).text
+        }.getOrNull()
+        val results = text?.let { runCatching { JSONObject(it).optJSONArray("results") }.getOrNull() }
+        if (results == null || results.length() == 0) {
+            verticalPosterCache[cacheKey] = ""
+            return null
+        }
+
+        val targetNorm = normalize(cleanTitle)
+        var exactBackdropPoster: String? = null
+        var bestFallbackPoster: String? = null
+        var bestFallbackScore = 0.0
+
+        for (i in 0 until minOf(results.length(), 10)) {
+            val obj = results.optJSONObject(i) ?: continue
+            val posterPath = obj.optString("poster_path").trim().takeIf { it.startsWith("/") } ?: continue
+            val backdropPath = obj.optString("backdrop_path").trim()
+            if (bdFile.isNotEmpty() && backdropPath.equals("/$bdFile", ignoreCase = true)) {
+                exactBackdropPoster = "https://image.tmdb.org/t/p/w500$posterPath"
+                break
+            }
+            val candTitle = (if (isSeries) obj.optString("name") else obj.optString("title")).trim()
+            val candOrig = (if (isSeries) obj.optString("original_name") else obj.optString("original_title")).trim()
+            val candYear = (if (isSeries) obj.optString("first_air_date") else obj.optString("release_date")).take(4).toIntOrNull()
+            var score = maxOf(similarity(normalize(candTitle), targetNorm), similarity(normalize(candOrig), targetNorm))
+            if (year != null && candYear != null) {
+                val diff = abs(year - candYear)
+                score += when {
+                    diff == 0 -> 0.12
+                    diff == 1 -> 0.05
+                    else -> -0.30
+                }
+            }
+            if (score > bestFallbackScore) {
+                bestFallbackScore = score
+                bestFallbackPoster = "https://image.tmdb.org/t/p/w500$posterPath"
+            }
+        }
+
+        val resolved = exactBackdropPoster ?: bestFallbackPoster.takeIf { bestFallbackScore >= 0.72 }
+        verticalPosterCache[cacheKey] = resolved.orEmpty()
+        return resolved
+    }
 
     data class TmdbIdentity(
         val tmdbId: Int,
@@ -51,12 +124,17 @@ internal object TmdbBridge {
         val (tmdbId, isMovie) = parseTmdbTarget(rawUrl) ?: return null
         val kind = if (isMovie) "movie" else "tv"
         val urls = listOf(
-            "https://kairou.space/api/tmdb/$kind/$tmdbId?language=pt-BR&append_to_response=external_ids,alternative_titles" to "https://kairou.space/",
+            "$TMDB_API_BASE/$kind/$tmdbId?api_key=$TMDB_API_KEY&language=pt-BR&append_to_response=external_ids,alternative_titles" to null,
             "https://brflix.lat/tmdb-cached/$kind/$tmdbId?language=pt-BR&append_to_response=external_ids,alternative_titles" to "https://brflix.lat/"
         )
         for ((u, ref) in urls) {
+            val hdrs = buildMap {
+                put("User-Agent", UA)
+                put("Accept", "application/json, */*")
+                if (ref != null) put("Referer", ref)
+            }
             val text = runCatching {
-                app.get(u, headers = mapOf("User-Agent" to UA, "Accept" to "application/json", "Referer" to ref), timeout = 8L).text
+                app.get(u, headers = hdrs, timeout = 10L).text
             }.getOrNull() ?: continue
             val obj = runCatching { JSONObject(text) }.getOrNull() ?: continue
             val ptTitle = if (isMovie) obj.optString("title").ifBlank { obj.optString("original_title") }.trim()

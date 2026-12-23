@@ -8,6 +8,7 @@ import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import com.lagradost.cloudstream3.utils.M3u8Helper
 import com.lagradost.cloudstream3.utils.Qualities
+import com.lagradost.cloudstream3.utils.loadExtractor
 import com.lagradost.cloudstream3.utils.newExtractorLink
 import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
@@ -52,10 +53,30 @@ internal object BluDVResolvers {
         return isHost && extractUpnsKey(uri) != null
     }
 
+    private fun isEmbedPlayPanelHost(host: String): Boolean {
+        return host == "embedplay.vip" || host.endsWith(".embedplay.vip") ||
+            host == "embedplay.site" || host.endsWith(".embedplay.site") ||
+            host == "embedplay.top" || host.endsWith(".embedplay.top")
+    }
+
     fun isEmbedPlayApiUrl(url: String): Boolean {
         val host = runCatching { URI(url).host?.lowercase() }.getOrNull() ?: return false
         return host == "embedplayapi.top" || host.endsWith(".embedplayapi.top") ||
-            host == "embedplay.vip" || host.endsWith(".embedplay.vip")
+            host == "embedplayapi.one" || host.endsWith(".embedplayapi.one") ||
+            isEmbedPlayPanelHost(host)
+    }
+
+    private fun extractQueryParam(url: String, key: String): String? {
+        val q = runCatching { URI(url).rawQuery }.getOrNull() ?: return null
+        for (pair in q.split('&')) {
+            if (pair.substringBefore('=') == key) {
+                val rawVal = pair.substringAfter('=', "").trim()
+                if (rawVal.isNotEmpty()) {
+                    return runCatching { java.net.URLDecoder.decode(rawVal, "UTF-8") }.getOrDefault(rawVal)
+                }
+            }
+        }
+        return null
     }
 
     private fun detectQualityFromM3u8(body: String, fallback: Int = Qualities.P720.value): Int {
@@ -75,8 +96,57 @@ internal object BluDVResolvers {
         }
     }
 
+    private fun parseM3u8Variants(masterUrl: String, masterText: String): List<Pair<Int, String>> {
+        val out = mutableListOf<Pair<Int, String>>()
+        val lines = masterText.lineSequence().map { it.trim() }.toList()
+        var pendingHeight = Qualities.P720.value
+        for (line in lines) {
+            if (line.isEmpty()) continue
+            if (line.startsWith("#EXT-X-STREAM-INF:", ignoreCase = true)) {
+                val resM = RESOLUTION_RE.find(line)
+                val w = resM?.groupValues?.get(1)?.toIntOrNull() ?: 0
+                val h = resM?.groupValues?.get(2)?.toIntOrNull() ?: 0
+                pendingHeight = when {
+                    w >= 1900 || h >= 1080 -> Qualities.P1080.value
+                    w >= 1200 || h >= 720 -> Qualities.P720.value
+                    h >= 480 -> Qualities.P480.value
+                    h >= 360 -> Qualities.P360.value
+                    else -> Qualities.P720.value
+                }
+            } else if (!line.startsWith("#")) {
+                val abs = runCatching { URI(masterUrl).resolve(line).toString() }.getOrDefault(line)
+                if (abs.startsWith("http")) {
+                    out.add(pendingHeight to abs)
+                }
+                pendingHeight = Qualities.P720.value
+            }
+        }
+        return out.distinctBy { it.second }.sortedByDescending { it.first }
+    }
+
+    private suspend fun isSegmentPlayable(segUrl: String, headers: Map<String, String>): Boolean {
+        return try {
+            val resp = app.get(segUrl, headers = headers + ("Range" to "bytes=0-1023"), timeout = 8L)
+            if (resp.code !in 200..299) return false
+            val bytes = resp.okhttpResponse.use { ok -> ok.body?.bytes() } ?: return false
+            if (bytes.size < 16) return false
+            val ct = resp.headers["Content-Type"]?.lowercase().orEmpty()
+            if (ct.contains("text/html")) return false
+            val prefix = bytes.take(16).toByteArray().toString(Charsets.ISO_8859_1).trimStart().lowercase()
+            !prefix.startsWith("<!doctype") && !prefix.startsWith("<html")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     /**
      * Resolves mgeb.lat FirePlayer HLS embeds in pure HTTP (no Cloudflare, no WebView).
+     * Note: mgeb.lat's hls.php proxy often requires Referer=mgeb.lat for master.m3u8
+     * but Referer=embedplayer2.xyz (without Origin) for variant playlists & segments,
+     * and some quality variants return 0 bytes. Emitting the verified working variant
+     * URL directly guarantees ExoPlayer uses consistent working headers and skips dead variants.
      */
     suspend fun resolveMgeb(
         embedUrl: String,
@@ -94,27 +164,83 @@ internal object BluDVResolvers {
         }.getOrNull() ?: return false
 
         val rawMaster = MGEB_M3U8_RE.find(html)?.value?.replace("\\/", "/")?.trim() ?: return false
-        val origin = runCatching { URI(embedUrl).let { "${it.scheme}://${it.authority}" } }.getOrDefault("https://mgeb.lat")
-        val hlsHeaders = mapOf("User-Agent" to UA, "Referer" to "$origin/", "Origin" to origin)
+        val embedOrigin = runCatching { URI(embedUrl).let { "${it.scheme}://${it.authority}" } }.getOrDefault("https://mgeb.lat")
+        val queryRef = extractQueryParam(rawMaster, "referer")?.trim()?.takeIf { it.startsWith("http") }
 
-        val probe = runCatching { app.get(rawMaster, headers = hlsHeaders, timeout = 10L) }.getOrNull() ?: return false
-        if (probe.code !in 200..299 || !probe.text.contains("#EXTM3U")) return false
+        val masterCandidates = buildList {
+            add("$embedOrigin/" to mapOf("User-Agent" to UA, "Referer" to "$embedOrigin/"))
+            add("" to mapOf("User-Agent" to UA))
+            if (queryRef != null) add(queryRef to mapOf("User-Agent" to UA, "Referer" to queryRef))
+        }
 
-        val quality = detectQualityFromM3u8(probe.text, Qualities.P720.value)
-        val displayName = if (label.isNotBlank()) "Mgeb HLS • $label" else "Mgeb HLS"
-        callback(
-            newExtractorLink(
-                source = sourceName,
-                name = displayName,
-                url = rawMaster,
-                type = ExtractorLinkType.M3U8
-            ) {
-                this.referer = "$origin/"
-                this.headers = hlsHeaders
-                this.quality = quality
+        var masterText: String? = null
+        for ((_, hdrs) in masterCandidates) {
+            val probe = runCatching { app.get(rawMaster, headers = hdrs, timeout = 10L) }.getOrNull() ?: continue
+            if (probe.code in 200..299 && probe.text.contains("#EXTM3U")) {
+                masterText = probe.text
+                break
             }
-        )
-        return true
+        }
+        val finalMasterText = masterText ?: return false
+
+        val variantHeaderCandidates = buildList {
+            if (queryRef != null) add(queryRef to mapOf("User-Agent" to UA, "Referer" to queryRef))
+            add("" to mapOf("User-Agent" to UA))
+            add("$embedOrigin/" to mapOf("User-Agent" to UA, "Referer" to "$embedOrigin/"))
+        }
+
+        val displayName = if (label.isNotBlank()) "Mgeb HLS • $label" else "Mgeb HLS"
+
+        // If rawMaster is already a media playlist (no variant stream list), verify its first segment directly.
+        if (!finalMasterText.contains("#EXT-X-STREAM-INF", ignoreCase = true)) {
+            val firstSeg = finalMasterText.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() && !it.startsWith("#") }
+            val absSeg = firstSeg?.let { runCatching { URI(rawMaster).resolve(it).toString() }.getOrDefault(it) }
+            for ((candRef, candHdrs) in variantHeaderCandidates) {
+                if (absSeg == null || isSegmentPlayable(absSeg, candHdrs)) {
+                    callback(
+                        newExtractorLink(source = sourceName, name = displayName, url = rawMaster, type = ExtractorLinkType.M3U8) {
+                            this.referer = candRef
+                            this.headers = candHdrs
+                            this.quality = detectQualityFromM3u8(finalMasterText, Qualities.P720.value)
+                        }
+                    )
+                    return true
+                }
+            }
+            return false
+        }
+
+        val variants = parseM3u8Variants(rawMaster, finalMasterText)
+        var emitted = false
+        for ((height, variantUrl) in variants) {
+            for ((candRef, candHdrs) in variantHeaderCandidates) {
+                val vProbe = runCatching { app.get(variantUrl, headers = candHdrs, timeout = 10L) }.getOrNull() ?: continue
+                if (vProbe.code !in 200..299 || !vProbe.text.contains("#EXTM3U") || !vProbe.text.contains("#EXTINF")) {
+                    continue
+                }
+                val firstSeg = vProbe.text.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() && !it.startsWith("#") }
+                    ?: continue
+                val absSeg = runCatching { URI(variantUrl).resolve(firstSeg).toString() }.getOrDefault(firstSeg)
+                if (!isSegmentPlayable(absSeg, candHdrs)) continue
+
+                callback(
+                    newExtractorLink(
+                        source = sourceName,
+                        name = displayName,
+                        url = variantUrl,
+                        type = ExtractorLinkType.M3U8
+                    ) {
+                        this.referer = candRef
+                        this.headers = candHdrs
+                        this.quality = height
+                    }
+                )
+                emitted = true
+                break
+            }
+            if (emitted) break
+        }
+        return emitted
     }
 
     /**
@@ -233,16 +359,19 @@ internal object BluDVResolvers {
         val host = uri.host?.lowercase().orEmpty()
 
         val vipUrls = mutableListOf<String>()
-        if (host.contains("embedplay.vip")) {
+        if (isEmbedPlayPanelHost(host)) {
             vipUrls.add(embedUrl)
         } else {
-            val origin = "${uri.scheme}://${uri.authority}"
-            val html = runCatching {
-                app.get(embedUrl, headers = mapOf("User-Agent" to UA, "Referer" to referer), timeout = 12L).text
+            val pageResp = runCatching {
+                app.get(embedUrl, headers = mapOf("User-Agent" to UA, "Referer" to referer), timeout = 12L)
             }.getOrNull() ?: return false
+            val finalUrl = pageResp.url.ifBlank { embedUrl }
+            val finalUri = runCatching { URI(finalUrl) }.getOrDefault(uri)
+            val origin = "${finalUri.scheme}://${finalUri.authority}"
+            val html = pageResp.text
             if (html.contains("movie-not-found", ignoreCase = true)) return false
 
-            val doc = Jsoup.parse(html, embedUrl)
+            val doc = Jsoup.parse(html, finalUrl)
             val movieId = doc.selectFirst("#embed-player")?.attr("data-movie-id")?.trim().orEmpty()
             val serverIds = doc.select("a.server[data-id]").map { it.attr("data-id").trim() }
                 .filter { it.isNotEmpty() }.distinct()
@@ -255,7 +384,7 @@ internal object BluDVResolvers {
                         ajaxUrl,
                         headers = mapOf(
                             "User-Agent" to UA,
-                            "Referer" to embedUrl,
+                            "Referer" to finalUrl,
                             "X-Requested-With" to "XMLHttpRequest",
                             "Accept" to "application/json, */*"
                         ),
@@ -275,7 +404,7 @@ internal object BluDVResolvers {
         return vipUrls.amap { targetUrl ->
             val tHost = runCatching { URI(targetUrl).host?.lowercase() }.getOrNull().orEmpty()
             when {
-                tHost.contains("embedplay.vip") ->
+                isEmbedPlayPanelHost(tHost) ->
                     resolveEmbedPlayVip(targetUrl, embedUrl, sourceName, abyssResolver, vidSrcResolver, subtitleCallback, callback)
                 AbyssResolver.isAbyssUrl(targetUrl) ->
                     abyssResolver.resolve(targetUrl, embedUrl, "EmbedPlay", callback)
@@ -401,7 +530,20 @@ internal object BluDVResolvers {
                             resolveUpns(u, vipUrl, opt.langLabel, sourceName, callback)
                         isBrStreamUrl(u) ->
                             resolveBrStream(u, vipUrl, opt.langLabel, sourceName, subtitleCallback, callback)
-                        else -> false
+                        else -> {
+                            val links = mutableListOf<ExtractorLink>()
+                            loadExtractor(u, vipUrl, subtitleCallback) { links.add(it) }
+                            for (link in links) {
+                                callback(
+                                    newExtractorLink(sourceName, "${link.name} • ${opt.langLabel}", link.url, link.type) {
+                                        this.referer = link.referer
+                                        this.headers = link.headers
+                                        this.quality = link.quality
+                                    }
+                                )
+                            }
+                            links.isNotEmpty()
+                        }
                     }
                 } else {
                     val vid = opt.videoId ?: return@amap false
@@ -458,7 +600,20 @@ internal object BluDVResolvers {
                             )
                             true
                         }
-                        else -> false
+                        else -> {
+                            val links = mutableListOf<ExtractorLink>()
+                            loadExtractor(videoUrl, vipUrl, subtitleCallback) { links.add(it) }
+                            for (link in links) {
+                                callback(
+                                    newExtractorLink(sourceName, "${link.name} • ${opt.langLabel}", link.url, link.type) {
+                                        this.referer = link.referer
+                                        this.headers = link.headers
+                                        this.quality = link.quality
+                                    }
+                                )
+                            }
+                            links.isNotEmpty()
+                        }
                     }
                 }
             } catch (e: CancellationException) {

@@ -81,7 +81,8 @@ class BluDVPlay2 internal constructor(
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         val url = if (page <= 1) request.data else "${request.data.trimEnd('/')}/page/$page/"
         val doc = app.get(url, headers = mapOf("User-Agent" to UA, "Referer" to "$mainUrl/"), timeout = 12L).document
-        val items = doc.select("article.item, .items article").mapNotNull(::parseCard).distinctBy { it.url }
+        val rawItems = doc.select("article.item, .items article").mapNotNull(::parseCard).distinctBy { it.url }
+        val items = enrichVerticalPosters(rawItems)
         val hasNext = doc.selectFirst(".pagination a.next, a.arrow_pag, link[rel=next]") != null && items.isNotEmpty()
         return newHomePageResponse(request.name, items, hasNext)
     }
@@ -91,8 +92,30 @@ class BluDVPlay2 internal constructor(
         if (q.length < 2) return emptyList()
         val url = "$mainUrl/?s=${URLEncoder.encode(q, "UTF-8")}"
         val doc = app.get(url, headers = mapOf("User-Agent" to UA, "Referer" to "$mainUrl/"), timeout = 12L).document
-        val results = doc.select(".result-item article, article.item").mapNotNull(::parseCard)
-        return results.distinctBy { it.url }
+        val results = doc.select(".result-item article, article.item").mapNotNull(::parseCard).distinctBy { it.url }
+        return enrichVerticalPosters(results)
+    }
+
+    private suspend fun enrichVerticalPosters(items: List<SearchResponse>): List<SearchResponse> {
+        return items.amap { item ->
+            val currentPoster = item.posterUrl
+            if (currentPoster != null && TmdbBridge.looksLikeTmdbBackdrop(currentPoster)) {
+                val isSeries = item is TvSeriesSearchResponse || item.url.contains("/series/")
+                val year = when (item) {
+                    is MovieSearchResponse -> item.year
+                    is TvSeriesSearchResponse -> item.year
+                    else -> null
+                }
+                val better = TmdbBridge.resolveVerticalPoster(item.name, year, isSeries, currentPoster)
+                if (!better.isNullOrBlank() && better != currentPoster) {
+                    when (item) {
+                        is MovieSearchResponse -> item.posterUrl = better
+                        is TvSeriesSearchResponse -> item.posterUrl = better
+                    }
+                }
+            }
+            item
+        }
     }
 
     override suspend fun load(url: String): LoadResponse {
@@ -113,24 +136,37 @@ class BluDVPlay2 internal constructor(
 
     private suspend fun loadDirectFallback(identity: TmdbBridge.TmdbIdentity): LoadResponse? {
         if (identity.isMovie) {
-            val key = identity.imdbId ?: identity.tmdbId.toString()
-            val mgebUrl = "https://mgeb.lat/embed/$key"
-            val epUrl = "https://embedplayapi.top/embed/$key"
-            val mgebOk = runCatching {
-                app.get(mgebUrl, headers = mapOf("User-Agent" to UA, "Referer" to "$mainUrl/"), timeout = 8L).text.contains("master.m3u8")
-            }.getOrDefault(false)
-            val epOk = runCatching {
-                val t = app.get(epUrl, headers = mapOf("User-Agent" to UA, "Referer" to "$mainUrl/"), timeout = 8L).text
-                !t.contains("movie-not-found", ignoreCase = true) && t.contains("data-movie-id")
-            }.getOrDefault(false)
-            if (!mgebOk && !epOk) return null
+            val keys = listOfNotNull(identity.imdbId?.takeIf { it.isNotBlank() }, identity.tmdbId.toString()).distinct()
+            var workingMgeb: String? = null
+            for (key in keys) {
+                val cand = "https://mgeb.lat/embed/$key"
+                val ok = runCatching {
+                    app.get(cand, headers = mapOf("User-Agent" to UA, "Referer" to "$mainUrl/"), timeout = 8L)
+                        .text.contains("master.m3u8")
+                }.getOrDefault(false)
+                if (ok) {
+                    workingMgeb = cand
+                    break
+                }
+            }
+            var workingEp: String? = null
+            for (key in keys) {
+                val cand = "https://embedplayapi.one/embed/$key"
+                val ok = runCatching {
+                    val t = app.get(cand, headers = mapOf("User-Agent" to UA, "Referer" to "$mainUrl/"), timeout = 8L).text
+                    !t.contains("movie-not-found", ignoreCase = true) && t.contains("data-movie-id")
+                }.getOrDefault(false)
+                if (ok) {
+                    workingEp = cand
+                    break
+                }
+            }
+            if (workingMgeb == null && workingEp == null) return null
 
-            val payload = listOfNotNull(
-                if (mgebOk) mgebUrl else null,
-                if (epOk) epUrl else null
-            ).joinToString("|")
+            val payload = listOfNotNull(workingMgeb, workingEp).joinToString("|")
+            val canonicalUrl = workingMgeb ?: workingEp!!
             val safeData = "https://bludvplay2.local/direct?urls=${URLEncoder.encode(payload, "UTF-8")}"
-            return newMovieLoadResponse(identity.title, mgebUrl, TvType.Movie, safeData) {
+            return newMovieLoadResponse(identity.title, canonicalUrl, TvType.Movie, safeData) {
                 this.posterUrl = identity.posterUrl
                 this.backgroundPosterUrl = identity.backdropUrl
                 this.plot = identity.plot
@@ -148,7 +184,7 @@ class BluDVPlay2 internal constructor(
             val episodes = mutableListOf<Episode>()
             for ((sNum, epCount) in seasons) {
                 for (eNum in 1..epCount) {
-                    val payload = "https://mgeb.lat/embed/$key/$sNum/$eNum|https://embedplayapi.top/embed/$key/$sNum/$eNum"
+                    val payload = "https://mgeb.lat/embed/$key/$sNum/$eNum|https://embedplayapi.one/embed/$key/$sNum/$eNum"
                     val safeData = "https://bludvplay2.local/direct?urls=${URLEncoder.encode(payload, "UTF-8")}"
                     episodes.add(
                         newEpisode(safeData) {
@@ -239,7 +275,11 @@ class BluDVPlay2 internal constructor(
 
     private fun isInteractiveBrowserUrl(url: String): Boolean {
         val low = url.lowercase()
-        return low.contains("warezcdn.sbs") || low.contains("superflixapi.")
+        return low.contains("warezcdn.sbs") ||
+            low.contains("warezcdn.click") ||
+            low.contains("warezcdn.lat") ||
+            low.contains("warezcdn.net") ||
+            low.contains("superflixapi.")
     }
 
     private suspend fun resolveSingleEmbed(

@@ -98,20 +98,17 @@ internal object TmdbPtBrBridge {
     private suspend fun fetchTmdbMeta(tmdbId: Int, isMovie: Boolean): TmdbMeta? {
         val kind = if (isMovie) "movie" else "tv"
         val urls = listOf(
-            "https://kairou.space/api/tmdb/$kind/$tmdbId?language=pt-BR&append_to_response=alternative_titles" to "https://kairou.space/",
+            "https://api.themoviedb.org/3/$kind/$tmdbId?api_key=e6333b32409e02a4a6eba6fb7ff866bb&language=pt-BR&append_to_response=alternative_titles" to null,
             "https://brflix.lat/tmdb-cached/$kind/$tmdbId?language=pt-BR&append_to_response=alternative_titles" to "https://brflix.lat/"
         )
         for ((u, ref) in urls) {
+            val hdrs = buildMap {
+                put("User-Agent", USER_AGENT)
+                put("Accept", "application/json, */*")
+                if (ref != null) put("Referer", ref)
+            }
             val text = try {
-                app.get(
-                    u,
-                    headers = mapOf(
-                        "User-Agent" to USER_AGENT,
-                        "Accept" to "application/json, */*",
-                        "Referer" to ref
-                    ),
-                    timeout = 8L
-                ).text
+                app.get(u, headers = hdrs, timeout = 10L).text
             } catch (_: Exception) {
                 continue
             }

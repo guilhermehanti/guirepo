@@ -278,27 +278,46 @@ class ComandoPlay : TmdbProvider() {
             }
         }
 
-        // 3. Direct external player links (mixdrop, voe) normalized to embed URLs
+        // 3. Direct external player links (mixdrop, voe, doodstream, morencius) normalized to embed URLs
         for (a in doc.select("a[target=_blank][href]")) {
             val rawHref = a.attr("href").trim()
             if (ComandoResolvers.isBlockedOrTrailer(rawHref)) continue
             val normalized = when {
                 rawHref.contains("mixdrop.", true) && rawHref.contains("/f/") ->
                     rawHref.replaceFirst("/f/", "/e/")
+                rawHref.contains("mxdrop.", true) && rawHref.contains("/f/") ->
+                    rawHref.replaceFirst("/f/", "/e/")
                 rawHref.contains("voe.sx/", true) && !rawHref.contains("/e/") ->
                     rawHref.replaceFirst("voe.sx/", "voe.sx/e/")
+                ComandoResolvers.isDoodStreamUrl(rawHref) ->
+                    rawHref.replaceFirst("/d/", "/e/")
+                ComandoResolvers.isMorenciusLikeUrl(rawHref) ->
+                    rawHref.replaceFirst("/file/", "/embed/").replaceFirst("/f/", "/embed/").replaceFirst("/e/", "/embed/")
                 else -> continue
             }
             if (seen.add(normalized)) {
-                val lbl = if (normalized.contains("mixdrop", true)) "MixDrop" else "Voe"
+                val lbl = when {
+                    normalized.contains("mixdrop", true) || normalized.contains("mxdrop", true) -> "MixDrop"
+                    ComandoResolvers.isDoodStreamUrl(normalized) -> "DoodStream"
+                    ComandoResolvers.isMorenciusLikeUrl(normalized) -> "Morencius"
+                    else -> "Voe"
+                }
                 targets.add(lbl to normalized)
             }
         }
 
         if (targets.isEmpty()) return false
 
+        val emittedUrls = java.util.Collections.synchronizedSet(HashSet<String>())
+        val dedupCallback: (ExtractorLink) -> Unit = { link ->
+            val key = link.url.substringBefore('?')
+            if (emittedUrls.add(key)) {
+                callback(link)
+            }
+        }
+
         return targets.amap { (lbl, targetUrl) ->
-            ComandoResolvers.resolveTargetUrl(lbl, targetUrl, data, name, subtitleCallback, callback)
+            ComandoResolvers.resolveTargetUrl(lbl, targetUrl, data, name, subtitleCallback, dedupCallback)
         }.any { it }
     }
 }

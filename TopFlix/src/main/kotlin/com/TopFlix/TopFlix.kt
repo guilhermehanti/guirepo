@@ -7,6 +7,7 @@ import com.lagradost.cloudstream3.LoadResponse.Companion.addActors
 import com.lagradost.cloudstream3.plugins.CloudstreamPlugin
 import com.lagradost.cloudstream3.plugins.Plugin
 import com.lagradost.cloudstream3.utils.*
+import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
 import org.jsoup.nodes.Element
@@ -57,6 +58,13 @@ class TopFlix : TmdbProvider() {
         "Referer" to "$mainUrl/"
     )
 
+    private suspend fun getWithRetry(url: String, headers: Map<String, String> = defaultHeaders()): com.lagradost.nicehttp.NiceResponse {
+        val first = app.get(url, headers = headers, timeout = 12L)
+        if (first.code !in setOf(502, 503, 504)) return first
+        delay(500L)
+        return app.get(url, headers = headers, timeout = 12L)
+    }
+
     private suspend fun getCdnUrl(): String {
         cachedCdnUrl?.let { return it }
         return try {
@@ -76,7 +84,12 @@ class TopFlix : TmdbProvider() {
         val url = if (page > 1) "$base/page/$page/" else "$base/"
 
         val document = try {
-            app.get(url, headers = defaultHeaders()).document
+            val resp = getWithRetry(url)
+            if (resp.code !in 200..299) {
+                if (page > 1) return newHomePageResponse(request.name, emptyList(), false)
+                throw ErrorLoadingException("TopFlix indisponível (${resp.code})")
+            }
+            resp.document
         } catch (e: Exception) {
             if (page > 1) return newHomePageResponse(request.name, emptyList(), false)
             throw e
@@ -108,9 +121,13 @@ class TopFlix : TmdbProvider() {
             if (asciiBase.length >= 2 && asciiBase !in this) add(asciiBase)
         }
         for (term in variants) {
-            val document = try {
-                app.post(
-                    url = "$mainUrl/",
+            val encoded = URLEncoder.encode(term, "UTF-8")
+            val document = runCatching {
+                val getResp = getWithRetry("$mainUrl/index.php?do=search&subaction=search&story=$encoded")
+                if (getResp.code in 200..299) getResp.document else null
+            }.getOrNull() ?: runCatching {
+                val postResp = app.post(
+                    url = "$mainUrl/index.php",
                     data = mapOf(
                         "do" to "search",
                         "subaction" to "search",
@@ -121,12 +138,11 @@ class TopFlix : TmdbProvider() {
                         "User-Agent" to USER_AGENT,
                         "Origin" to mainUrl,
                         "Content-Type" to "application/x-www-form-urlencoded"
-                    )
-                ).document
-            } catch (_: Exception) {
-                val encoded = URLEncoder.encode(term, "UTF-8")
-                app.get("$mainUrl/?do=search&subaction=search&story=$encoded", headers = defaultHeaders()).document
-            }
+                    ),
+                    timeout = 12L
+                )
+                if (postResp.code in 200..299) postResp.document else null
+            }.getOrNull() ?: continue
             val items = document.select("div.poster.grid-item, div.shrtstry")
                 .mapNotNull { it.toSearchResult() }
                 .distinctBy { it.url }
@@ -190,13 +206,19 @@ class TopFlix : TmdbProvider() {
         season: Int,
         episode: Int
     ): JSONObject? {
-        return try {
-            val apiUrl = "$cdnUrl/json?id=$itemId&version=$version&season=$season&series=$episode&a=false&android=0"
-            val text = app.get(apiUrl, headers = defaultHeaders()).text
-            if (text.isBlank()) null else JSONObject(text)
-        } catch (_: Exception) {
-            null
+        val hosts = listOf(mainUrl.trimEnd('/'), cdnUrl.trimEnd('/')).distinct()
+        for (host in hosts) {
+            try {
+                val apiUrl = "$host/json?id=$itemId&version=$version&season=$season&series=$episode&a=false&android=0"
+                val resp = app.get(apiUrl, headers = defaultHeaders(), timeout = 10L)
+                if (resp.code in 200..299 && resp.text.trimStart().startsWith("{")) {
+                    return JSONObject(resp.text)
+                }
+            } catch (_: Exception) {
+                // Try next host
+            }
         }
+        return null
     }
 
     private fun parseSeasonEpisodePairs(root: JSONObject): List<Pair<Int, Int>> {
@@ -248,7 +270,8 @@ class TopFlix : TmdbProvider() {
             val resolved = TmdbPtBrBridge.resolveUrl(url, ::search) ?: return null
             return load(resolved)
         }
-        val response = app.get(url, headers = defaultHeaders())
+        val response = getWithRetry(url)
+        if (response.code !in 200..299) return null
         val html = response.text
         val doc = response.document
 
@@ -345,6 +368,42 @@ class TopFlix : TmdbProvider() {
         }
     }
 
+    private fun isCamUrl(url: String): Boolean {
+        val lower = url.lowercase()
+        return lower.contains("camrip") || lower.contains("hdcam") ||
+            lower.contains("telesync") || lower.contains(".cam.") || lower.contains("_cam_")
+    }
+
+    private suspend fun resolvePlayableUrl(
+        rawVideo: String,
+        cdnUrl: String,
+        isHls: Boolean,
+        headers: Map<String, String>
+    ): String? {
+        val candidates = if (rawVideo.startsWith("http")) {
+            listOf(rawVideo)
+        } else {
+            val cleanPath = if (rawVideo.startsWith("/")) rawVideo else "/$rawVideo"
+            listOf("${mainUrl.trimEnd('/')}$cleanPath", "${cdnUrl.trimEnd('/')}$cleanPath").distinct()
+        }
+        for (cand in candidates) {
+            try {
+                val probeHeaders = if (isHls) headers else headers + ("Range" to "bytes=0-1023")
+                val resp = app.get(cand, headers = probeHeaders, timeout = 10L)
+                if (resp.code !in 200..299) continue
+                if (isHls) {
+                    if (resp.text.trimStart().startsWith("#EXTM3U")) return cand
+                } else {
+                    val ct = resp.headers["Content-Type"]?.lowercase().orEmpty()
+                    if (!ct.contains("text/html") && !ct.contains("application/json")) return cand
+                }
+            } catch (_: Exception) {
+                // Try next host
+            }
+        }
+        return null
+    }
+
     override suspend fun loadLinks(
         data: String,
         isCasting: Boolean,
@@ -374,6 +433,11 @@ class TopFlix : TmdbProvider() {
         val emittedUrls = mutableSetOf<String>()
         val emittedSubs = mutableSetOf<String>()
         var foundAny = false
+        val streamHeaders = mapOf(
+            "Referer" to "$mainUrl/",
+            "Origin" to mainUrl,
+            "User-Agent" to USER_AGENT
+        )
 
         for (index in tracks.indices) {
             val trackTitle = tracks[index]
@@ -385,7 +449,7 @@ class TopFlix : TmdbProvider() {
 
             val rawSubs = json.optString("video_subs").trim()
             if (rawSubs.length > 1) {
-                val fullSubs = if (rawSubs.startsWith("http")) rawSubs else "$cdnUrl$rawSubs"
+                val fullSubs = if (rawSubs.startsWith("http")) rawSubs else "$mainUrl$rawSubs"
                 if (emittedSubs.add(fullSubs)) {
                     subtitleCallback(SubtitleFile("Português ($trackTitle)", fullSubs))
                 }
@@ -394,26 +458,24 @@ class TopFlix : TmdbProvider() {
             val rawVideo = json.optString("video_url").trim()
             if (rawVideo.isBlank()) continue
 
-            val fullVideoUrl = if (rawVideo.startsWith("http")) rawVideo else "$cdnUrl$rawVideo"
-            if (!emittedUrls.add(fullVideoUrl)) continue
-
             val videoFormat = json.optString("video_format").lowercase()
-            val isHls = fullVideoUrl.contains(".m3u8", ignoreCase = true) || videoFormat.contains("mpegurl")
-            val sourceLabel = "$name - $trackTitle"
-            val streamHeaders = mapOf(
-                "Referer" to "$mainUrl/",
-                "User-Agent" to USER_AGENT
-            )
+            val isHls = rawVideo.contains(".m3u8", ignoreCase = true) || videoFormat.contains("mpegurl")
+
+            val playableUrl = resolvePlayableUrl(rawVideo, cdnUrl, isHls, streamHeaders) ?: continue
+            if (!emittedUrls.add(playableUrl)) continue
+
+            val camSuffix = if (isCamUrl(playableUrl)) " (CAM)" else ""
+            val sourceLabel = "$name - $trackTitle$camSuffix"
 
             callback(
                 newExtractorLink(
-                    source = sourceLabel,
+                    source = name,
                     name = sourceLabel,
-                    url = fullVideoUrl,
+                    url = playableUrl,
                     type = if (isHls) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
                 ) {
                     this.referer = "$mainUrl/"
-                    this.quality = inferQualityFromUrl(fullVideoUrl)
+                    this.quality = inferQualityFromUrl(playableUrl)
                     this.headers = streamHeaders
                 }
             )

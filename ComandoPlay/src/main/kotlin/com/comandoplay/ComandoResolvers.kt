@@ -27,12 +27,19 @@ internal object ComandoResolvers {
     private val TRACK_OBJ_RE = Regex("""\{[^{}]*"file"\s*:\s*"([^"]+\.(?:vtt|srt)[^"]*)"[^{}]*\}""", RegexOption.IGNORE_CASE)
     private val LABEL_RE = Regex(""""label"\s*:\s*"([^"]+)"""")
     private val DIRECT_M3U8_RE = Regex("""["'](https?://[^"']+\.m3u8[^"']*|/m3u8/[^"']+\.txt[^"']*)["']""")
-    private val PLAY_VIDEO_BTN_RE = Regex("""playVideo\(\s*['"](https?://[^'"]+)['"]\s*\)[^>]*>([^<]*)<""", RegexOption.IGNORE_CASE)
+    private val PLAY_VIDEO_BTN_RE = Regex("""playVideo\(\s*['"](https?://[^'"]+)['"]\s*\)[^>]*>(.*?)</button>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+    private val PLAY_VIDEO_ANY_RE = Regex("""playVideo\(\s*['"](https?://[^'"]+)['"]\s*\)[^>]*>([^<]*)<""", RegexOption.IGNORE_CASE)
     private val GSTREAM_KEYS_RE = Regex("""new\s+GStream\(\s*(\{.*?\})\s*\)""", RegexOption.DOT_MATCHES_ALL)
     private val BASE_ATTR_RE = Regex("""<base[^>]+base=["']([^"']+)["']""", RegexOption.IGNORE_CASE)
     private val FIREPLAYER_VIDEO_RE = Regex("""https?://([^/]+)/video/([a-fA-F0-9]{16,64})""")
     private val PACKER_RE = Regex("""eval\(function\(p,a,c,k,e,d\)\{.*?\}\('((?:[^'\\]|\\.)*)',(\d+),(\d+),'((?:[^'\\]|\\.)*)'\.split\('\|'\)""", RegexOption.DOT_MATCHES_ALL)
     private val WURL_RE = Regex("""wurl\s*=\s*["']([^"']+)["']""")
+    private val VOE_REDIRECT_RE = Regex("""window\.location\.href\s*=\s*['"](https?://[^'"]+)['"]""", RegexOption.IGNORE_CASE)
+    private val VOE_APP_JSON_RE = Regex("""<script[^>]*type=["']application/json["'][^>]*>\s*\[?\s*"([^"]{40,})"\s*\]?\s*</script>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+    private val LINKS_OBJ_RE = Regex("""var\s+links\s*=\s*(\{[^}]+\})""", RegexOption.DOT_MATCHES_ALL)
+    private val FILE_M3U8_RE = Regex("""file\s*:\s*["'](https?://[^"']+\.(?:m3u8|txt)[^"']*)["']""", RegexOption.IGNORE_CASE)
+    private val NUXT_DATA_RE = Regex("""<script[^>]*id=["']__NUXT_DATA__["'][^>]*>([\s\S]*?)</script>""", RegexOption.IGNORE_CASE)
+    private val ANY_M3U8_RE = Regex("""https?://[^\s"'<>\\]+/master\.m3u8[^\s"'<>\\]*""", RegexOption.IGNORE_CASE)
 
     private const val JS_ENCODE_URI_SAFE =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.!~*'();/?:@&=+$,#"
@@ -94,6 +101,390 @@ internal object ComandoResolvers {
         return host.contains("mixdrop.") || host.contains("mxdrop.")
     }
 
+    fun isVoeUrl(url: String): Boolean {
+        val host = runCatching { URI(url).host?.lowercase() }.getOrNull() ?: return false
+        return host == "voe.sx" || host.endsWith(".voe.sx") || host.contains("voe.")
+    }
+
+    fun isMorenciusLikeUrl(url: String): Boolean {
+        val host = runCatching { URI(url).host?.lowercase() }.getOrNull() ?: return false
+        return host == "morencius.com" || host.endsWith(".morencius.com") ||
+            host.contains("vidhide") || host.contains("filemoon") ||
+            host.contains("streamwish") || host.contains("dinisglows") ||
+            host.contains("movearnpre") || host.contains("ryderjet")
+    }
+
+    fun isUfoLoadUrl(url: String): Boolean {
+        val host = runCatching { URI(url).host?.lowercase() }.getOrNull() ?: return false
+        return host == "andromedans.live" || host.endsWith(".andromedans.live") ||
+            host == "ufoload.com" || host.endsWith(".ufoload.com")
+    }
+
+    suspend fun resolveUfoLoad(
+        rawUrl: String,
+        referer: String,
+        label: String,
+        sourceName: String = "ComandoPlay",
+        callback: (ExtractorLink) -> Unit
+    ): Boolean {
+        val resp = runCatching {
+            app.get(
+                rawUrl,
+                headers = mapOf(
+                    "User-Agent" to UA,
+                    "Accept" to "text/html,*/*",
+                    "Referer" to referer.ifBlank { "https://comandoplay.tv/" }
+                ),
+                timeout = 12L
+            )
+        }.getOrNull() ?: return false
+        if (resp.code !in 200..299) return false
+
+        val finalUrl = resp.url.ifBlank { rawUrl }
+        val finalOrigin = runCatching { URI(finalUrl).let { "${it.scheme}://${it.authority}" } }
+            .getOrDefault("https://iframe.andromedans.live")
+
+        val nuxtRaw = NUXT_DATA_RE.find(resp.text)?.groupValues?.getOrNull(1) ?: resp.text
+        val unescaped = nuxtRaw.replace("\\u002F", "/").replace("\\/", "/")
+        val m3u8Url = ANY_M3U8_RE.find(unescaped)?.value?.trim()
+        val mediaHeaders = mapOf("User-Agent" to UA, "Referer" to "$finalOrigin/", "Origin" to finalOrigin)
+        val displayName = if (label.isNotBlank() && !label.all { it.isDigit() } && !label.startsWith("SERVIDOR", true)) {
+            "Andromeda • $label"
+        } else {
+            "Andromeda"
+        }
+
+        if (!m3u8Url.isNullOrBlank()) {
+            val probe = runCatching { app.get(m3u8Url, headers = mediaHeaders, timeout = 10L) }.getOrNull()
+            if (probe != null && probe.code in 200..299 && probe.text.contains("#EXTM3U")) {
+                val quality = detectQualityFromM3u8(probe.text, Qualities.P720.value)
+                callback(
+                    newExtractorLink(source = sourceName, name = displayName, url = m3u8Url, type = ExtractorLinkType.M3U8) {
+                        this.referer = "$finalOrigin/"
+                        this.headers = mediaHeaders
+                        this.quality = quality
+                    }
+                )
+                return true
+            }
+        }
+
+        // Fallback to direct MP4 rendition if HLS master was absent
+        val mp4Candidates = Regex("""https?://[^\s"'<>\\]+/\d{3,4}\.mp4[^\s"'<>\\]*""")
+            .findAll(unescaped)
+            .map { it.value.trim() }
+            .distinct()
+            .sortedByDescending { u ->
+                Regex("""/(\d{3,4})\.mp4""").find(u)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+            }
+            .toList()
+        val bestMp4 = mp4Candidates.firstOrNull() ?: return false
+        val q = Regex("""/(\d{3,4})\.mp4""").find(bestMp4)?.groupValues?.get(1)?.toIntOrNull() ?: Qualities.P720.value
+        callback(
+            newExtractorLink(source = sourceName, name = displayName, url = bestMp4, type = ExtractorLinkType.VIDEO) {
+                this.referer = "$finalOrigin/"
+                this.headers = mediaHeaders
+                this.quality = q
+            }
+        )
+        return true
+    }
+
+    fun isDoodStreamUrl(url: String): Boolean {
+        val host = runCatching { URI(url).host?.lowercase() }.getOrNull() ?: return false
+        return host == "my3cloud.com" || host.endsWith(".my3cloud.com") ||
+            host == "playmogo.com" || host.endsWith(".playmogo.com") ||
+            host == "myvidplay.com" || host.endsWith(".myvidplay.com") ||
+            host.contains("dood.") || host.contains("doodstream.") ||
+            host.contains("d000d.") || host.contains("d0000d.") ||
+            host.contains("ds2play.") || host.contains("doodcdn.") ||
+            host.contains("do7go.")
+    }
+
+    private fun decodeVoePayload(encoded: String): JSONObject? {
+        return runCatching {
+            val rot13 = StringBuilder(encoded.length)
+            for (ch in encoded) {
+                rot13.append(
+                    when (ch) {
+                        in 'A'..'Z' -> ('A'.code + (ch.code - 'A'.code + 13) % 26).toChar()
+                        in 'a'..'z' -> ('a'.code + (ch.code - 'a'.code + 13) % 26).toChar()
+                        else -> ch
+                    }
+                )
+            }
+            var s = rot13.toString()
+            for (tok in listOf("@$", "^^", "~@", "%?", "*~", "!!", "#&")) {
+                s = s.replace(tok, "")
+            }
+            val b1 = android.util.Base64.decode(s, android.util.Base64.DEFAULT).toString(Charsets.UTF_8)
+            val shifted = StringBuilder(b1.length)
+            for (ch in b1) shifted.append((ch.code - 3).toChar())
+            val rev = shifted.reverse().toString()
+            val plain = android.util.Base64.decode(rev, android.util.Base64.DEFAULT).toString(Charsets.UTF_8)
+            JSONObject(plain)
+        }.getOrNull()
+    }
+
+    /**
+     * Pure-HTTP VOE resolver (follows JS domain redirect + decodes obfuscated application/json payload).
+     */
+    suspend fun resolveVoe(
+        rawUrl: String,
+        referer: String,
+        label: String,
+        sourceName: String = "ComandoPlay",
+        callback: (ExtractorLink) -> Unit
+    ): Boolean {
+        val embedUrl = if (rawUrl.contains("/e/")) rawUrl else rawUrl.replaceFirst("voe.sx/", "voe.sx/e/")
+        val r1 = runCatching {
+            app.get(
+                embedUrl,
+                headers = mapOf("User-Agent" to UA, "Accept" to "text/html,*/*", "Referer" to referer.ifBlank { "https://comandoplay.tv/" }),
+                timeout = 12L
+            )
+        }.getOrNull() ?: return false
+        if (r1.code !in 200..299) return false
+
+        var pageUrl = r1.url.ifBlank { embedUrl }
+        var html = r1.text
+        val jsRedir = VOE_REDIRECT_RE.find(html)?.groupValues?.getOrNull(1)?.trim()
+        if (!jsRedir.isNullOrBlank() && jsRedir.startsWith("http")) {
+            val r2 = runCatching {
+                app.get(jsRedir, headers = mapOf("User-Agent" to UA, "Accept" to "text/html,*/*", "Referer" to pageUrl), timeout = 12L)
+            }.getOrNull()
+            if (r2 != null && r2.code in 200..299) {
+                pageUrl = r2.url.ifBlank { jsRedir }
+                html = r2.text
+            }
+        }
+
+        val origin = runCatching { URI(pageUrl).let { "${it.scheme}://${it.authority}" } }.getOrDefault("https://voe.sx")
+        var hlsUrl: String? = null
+        var mp4Url: String? = null
+
+        val encodedJson = VOE_APP_JSON_RE.find(html)?.groupValues?.getOrNull(1)?.trim()
+        if (!encodedJson.isNullOrBlank()) {
+            val obj = decodeVoePayload(encodedJson)
+            if (obj != null) {
+                hlsUrl = obj.optString("source").replace("\\/", "/").trim().takeIf { it.startsWith("http") }
+                    ?: obj.optString("hls").replace("\\/", "/").trim().takeIf { it.startsWith("http") }
+                mp4Url = obj.optString("direct_access_url").replace("\\/", "/").trim().takeIf { it.startsWith("http") }
+                    ?: obj.optString("mp4").replace("\\/", "/").trim().takeIf { it.startsWith("http") }
+            }
+        }
+        if (hlsUrl == null) {
+            hlsUrl = Regex("""['"]hls['"]\s*:\s*['"](https?://[^'"]+)['"]""").find(html)?.groupValues?.getOrNull(1)
+                ?: Regex("""https?://[^\s"'<>]+\.m3u8[^\s"'<>]*""").find(html)?.value
+        }
+
+        val mediaHeaders = mapOf("User-Agent" to UA, "Referer" to "$origin/", "Origin" to origin)
+        val displayName = if (label.isNotBlank() && !label.equals("Voe", true) && !label.startsWith("SERVIDOR", true)) {
+            "Voe • $label"
+        } else {
+            "Voe"
+        }
+
+        if (!hlsUrl.isNullOrBlank()) {
+            val probe = runCatching { app.get(hlsUrl, headers = mediaHeaders, timeout = 10L) }.getOrNull()
+            val quality = if (probe != null && probe.code in 200..299 && probe.text.contains("#EXTM3U")) {
+                detectQualityFromM3u8(probe.text, Qualities.P720.value)
+            } else {
+                Qualities.P720.value
+            }
+            callback(
+                newExtractorLink(source = sourceName, name = displayName, url = hlsUrl, type = ExtractorLinkType.M3U8) {
+                    this.referer = "$origin/"
+                    this.headers = mediaHeaders
+                    this.quality = quality
+                }
+            )
+            return true
+        }
+        if (!mp4Url.isNullOrBlank()) {
+            callback(
+                newExtractorLink(source = sourceName, name = displayName, url = mp4Url, type = ExtractorLinkType.VIDEO) {
+                    this.referer = "$origin/"
+                    this.headers = mediaHeaders
+                    this.quality = Qualities.P720.value
+                }
+            )
+            return true
+        }
+        return false
+    }
+
+    /**
+     * Pure-HTTP resolver for Morencius / VidHide / FileMoon packed-JS HLS embeds (`var links = {"hls2":..., "hls3":...}`).
+     */
+    suspend fun resolveMorenciusLike(
+        rawUrl: String,
+        referer: String,
+        label: String,
+        sourceName: String = "ComandoPlay",
+        callback: (ExtractorLink) -> Unit
+    ): Boolean {
+        val urlCandidates = buildList {
+            val baseEmbed = rawUrl.replaceFirst("/file/", "/embed/")
+            if (baseEmbed.contains("morencius.com/e/", ignoreCase = true)) {
+                add(baseEmbed.replaceFirst("/e/", "/embed/"))
+            }
+            if (baseEmbed !in this) add(baseEmbed)
+            if (rawUrl !in this) add(rawUrl)
+        }
+        var resp: com.lagradost.nicehttp.NiceResponse? = null
+        var usedUrl = urlCandidates.first()
+        for (cand in urlCandidates) {
+            val r = runCatching {
+                app.get(
+                    cand,
+                    headers = mapOf("User-Agent" to UA, "Accept" to "text/html,*/*", "Referer" to referer.ifBlank { "https://comandoplay.tv/" }),
+                    timeout = 12L
+                )
+            }.getOrNull()
+            if (r != null && r.code in 200..299 && r.text.length > 500) {
+                resp = r
+                usedUrl = cand
+                break
+            }
+        }
+        val okResp = resp ?: return false
+
+        val finalUrl = okResp.url.ifBlank { usedUrl }
+        val finalOrigin = runCatching { URI(finalUrl).let { "${it.scheme}://${it.authority}" } }.getOrDefault("https://morencius.com")
+        val scripts = mutableListOf(okResp.text)
+        for (m in PACKER_RE.findAll(okResp.text)) {
+            val p = m.groupValues[1].replace("\\'", "'").replace("\\\\", "\\")
+            val a = m.groupValues[2].toIntOrNull() ?: continue
+            val c = m.groupValues[3].toIntOrNull() ?: continue
+            val k = m.groupValues[4].split('|')
+            scripts.add(unpackDeanEdwards(p, a, c, k))
+        }
+
+        val candidates = LinkedHashSet<String>()
+        for (script in scripts) {
+            LINKS_OBJ_RE.find(script)?.groupValues?.getOrNull(1)?.let { objStr ->
+                val obj = runCatching { JSONObject(objStr) }.getOrNull()
+                if (obj != null) {
+                    for (k in listOf("hls4", "hls2", "hls3", "hls")) {
+                        val u = obj.optString(k).replace("\\/", "/").trim()
+                        if (u.startsWith("http")) candidates.add(u)
+                    }
+                }
+            }
+            for (fm in FILE_M3U8_RE.findAll(script)) {
+                val u = fm.groupValues[1].replace("\\/", "/").trim()
+                if (u.startsWith("http")) candidates.add(u)
+            }
+        }
+        if (candidates.isEmpty()) return false
+
+        val mediaHeaders = mapOf("User-Agent" to UA, "Referer" to "$finalOrigin/", "Origin" to finalOrigin)
+        val hostTitle = runCatching { URI(finalUrl).host?.substringBefore('.')?.replaceFirstChar { it.uppercase() } }.getOrNull() ?: "HLS"
+        val displayName = if (label.isNotBlank() && !label.startsWith("SERVIDOR", true) && !label.equals(hostTitle, true)) {
+            "$hostTitle • $label"
+        } else {
+            hostTitle
+        }
+
+        for (cand in candidates) {
+            val probe = runCatching { app.get(cand, headers = mediaHeaders, timeout = 10L) }.getOrNull() ?: continue
+            if (probe.code !in 200..299 || !probe.text.contains("#EXTM3U")) continue
+            val quality = detectQualityFromM3u8(probe.text, Qualities.P720.value)
+            callback(
+                newExtractorLink(source = sourceName, name = displayName, url = cand, type = ExtractorLinkType.M3U8) {
+                    this.referer = "$finalOrigin/"
+                    this.headers = mediaHeaders
+                    this.quality = quality
+                }
+            )
+            return true
+        }
+        return false
+    }
+
+    suspend fun resolveDoodStream(
+        rawUrl: String,
+        referer: String,
+        label: String,
+        sourceName: String = "ComandoPlay",
+        callback: (ExtractorLink) -> Unit
+    ): Boolean {
+        val embedUrl = rawUrl.replaceFirst("/d/", "/e/")
+        val videoId = runCatching {
+            URI(embedUrl).path.trim('/').substringAfterLast('/').takeIf { it.length >= 6 }
+        }.getOrNull()
+        val tryUrls = buildList {
+            add(embedUrl)
+            if (videoId != null && !embedUrl.contains("my3cloud.com", ignoreCase = true)) {
+                add("https://my3cloud.com/e/$videoId")
+            }
+        }
+
+        var finalUrl = embedUrl
+        var passPath: String? = null
+        for (cand in tryUrls) {
+            val resp = runCatching {
+                app.get(
+                    cand,
+                    headers = mapOf(
+                        "User-Agent" to UA,
+                        "Accept" to "text/html,*/*",
+                        "Referer" to referer.ifBlank { "https://comandoplay.tv/" }
+                    ),
+                    timeout = 12L
+                )
+            }.getOrNull() ?: continue
+            if (resp.code !in 200..299) continue
+            val foundPass = Regex("""/pass_md5/[^'"\s<>]+""").find(resp.text)?.value
+            if (foundPass != null) {
+                finalUrl = resp.url.ifBlank { cand }
+                passPath = foundPass
+                break
+            }
+        }
+        val resolvedPass = passPath ?: return false
+        val passUrl = runCatching { URI(finalUrl).resolve(resolvedPass).toString() }.getOrNull() ?: return false
+        val finalOrigin = runCatching { URI(finalUrl).let { "${it.scheme}://${it.authority}" } }.getOrNull() ?: return false
+
+        val passResp = runCatching {
+            app.get(
+                passUrl,
+                headers = mapOf("User-Agent" to UA, "Referer" to finalUrl),
+                timeout = 10L
+            )
+        }.getOrNull() ?: return false
+        if (passResp.code !in 200..299) return false
+
+        val base = passResp.text.trim().takeIf {
+            (it.startsWith("https://") || it.startsWith("http://")) &&
+                it.none { ch -> ch.isWhitespace() || ch == '<' || ch == '>' }
+        } ?: return false
+        val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+        val suffix = (1..10).map { chars.random() }.joinToString("")
+        val token = passUrl.substringAfterLast('/')
+        val mediaUrl = "$base$suffix?token=$token&expiry=${System.currentTimeMillis()}"
+
+        val displayName = if (label.isNotBlank() && !label.equals("DoodStream", true) && !label.startsWith("SERVIDOR", true)) {
+            "DoodStream • $label"
+        } else {
+            "DoodStream"
+        }
+        callback(
+            newExtractorLink(
+                source = sourceName,
+                name = displayName,
+                url = mediaUrl,
+                type = ExtractorLinkType.VIDEO
+            ) {
+                this.referer = "$finalOrigin/"
+                this.headers = mapOf("User-Agent" to UA, "Referer" to "$finalOrigin/")
+                this.quality = Qualities.P720.value
+            }
+        )
+        return true
+    }
+
     private fun unpackDeanEdwards(payload: String, radix: Int, count: Int, symtab: List<String>): String {
         val alphabet = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
         fun encodeBase(num: Int, base: Int): String {
@@ -142,20 +533,22 @@ internal object ComandoResolvers {
         if (resp.code !in 200..299) return false
 
         val finalUrl = resp.url.ifBlank { embedUrl }
-        val finalOrigin = runCatching { URI(finalUrl).let { "${it.scheme}://${it.authority}" } }
-            .getOrDefault("https://mxdrop.click")
 
-        var mp4Url: String? = null
+        val scripts = mutableListOf(resp.text)
         for (m in PACKER_RE.findAll(resp.text)) {
             val p = m.groupValues[1].replace("\\'", "'").replace("\\\\", "\\")
             val a = m.groupValues[2].toIntOrNull() ?: continue
             val c = m.groupValues[3].toIntOrNull() ?: continue
             val k = m.groupValues[4].split('|')
-            val unpacked = unpackDeanEdwards(p, a, c, k)
-            val w = WURL_RE.find(unpacked)?.groupValues?.getOrNull(1)?.trim().orEmpty()
-            if (w.isNotBlank() && w.contains("http", ignoreCase = true) || w.startsWith("//")) {
+            scripts.add(unpackDeanEdwards(p, a, c, k))
+        }
+
+        var mp4Url: String? = null
+        for (script in scripts) {
+            val w = WURL_RE.find(script)?.groupValues?.getOrNull(1)?.replace("\\/", "/")?.trim().orEmpty()
+            if (w.isNotBlank() && (w.contains("http", ignoreCase = true) || w.startsWith("//"))) {
                 val fixed = if (w.startsWith("//")) "https:$w" else w
-                if (fixed.startsWith("http") && !fixed.endsWith(".jpg", true)) {
+                if (fixed.startsWith("http") && !fixed.endsWith(".jpg", true) && !fixed.endsWith(".png", true)) {
                     mp4Url = fixed
                     break
                 }
@@ -163,17 +556,11 @@ internal object ComandoResolvers {
         }
         val finalMp4 = mp4Url ?: return false
 
-        // Quick Range probe to verify the MP4 is actually live before emitting
-        val probe = runCatching {
-            app.get(
-                finalMp4,
-                headers = mapOf("User-Agent" to UA, "Referer" to "$finalOrigin/", "Range" to "bytes=0-1023"),
-                timeout = 10L
-            )
-        }.getOrNull() ?: return false
-        if (probe.code !in 200..299) return false
-
-        val displayName = if (label.isNotBlank() && !label.equals("MixDrop", true)) "MixDrop • $label" else "MixDrop"
+        val displayName = if (label.isNotBlank() && !label.equals("MixDrop", true) && !label.startsWith("SERVIDOR", true)) {
+            "MixDrop • $label"
+        } else {
+            "MixDrop"
+        }
         callback(
             newExtractorLink(
                 source = sourceName,
@@ -181,8 +568,12 @@ internal object ComandoResolvers {
                 url = finalMp4,
                 type = ExtractorLinkType.VIDEO
             ) {
-                this.referer = "$finalOrigin/"
-                this.headers = mapOf("User-Agent" to UA, "Referer" to "$finalOrigin/")
+                this.referer = finalUrl
+                this.headers = mapOf(
+                    "User-Agent" to UA,
+                    "Referer" to finalUrl,
+                    "Accept-Language" to "pt-BR,pt;q=0.9"
+                )
                 this.quality = Qualities.P720.value
             }
         )
@@ -649,6 +1040,13 @@ internal object ComandoResolvers {
         val seen = HashSet<String>()
         for (m in PLAY_VIDEO_BTN_RE.findAll(html)) {
             val u = m.groupValues[1].trim()
+            val lbl = m.groupValues[2].replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ").trim().ifBlank { parentLabel }
+            if (!isBlockedOrTrailer(u, lbl) && seen.add(u)) {
+                targets.add(lbl to u)
+            }
+        }
+        for (m in PLAY_VIDEO_ANY_RE.findAll(html)) {
+            val u = m.groupValues[1].trim()
             val lbl = m.groupValues[2].trim().ifBlank { parentLabel }
             if (!isBlockedOrTrailer(u, lbl) && seen.add(u)) {
                 targets.add(lbl to u)
@@ -680,6 +1078,14 @@ internal object ComandoResolvers {
                     resolveUpns(targetUrl, referer, label, sourceName, callback)
                 isMixDropUrl(targetUrl) ->
                     resolveMixDrop(targetUrl, referer, label, sourceName, callback)
+                isDoodStreamUrl(targetUrl) ->
+                    resolveDoodStream(targetUrl, referer, label, sourceName, callback)
+                isVoeUrl(targetUrl) ->
+                    resolveVoe(targetUrl, referer, label, sourceName, callback)
+                isMorenciusLikeUrl(targetUrl) ->
+                    resolveMorenciusLike(targetUrl, referer, label, sourceName, callback)
+                isUfoLoadUrl(targetUrl) ->
+                    resolveUfoLoad(targetUrl, referer, label, sourceName, callback)
                 isFirePlayerVideo(targetUrl) ->
                     resolveFirePlayer(targetUrl, referer, label, sourceName, callback)
                 else -> {

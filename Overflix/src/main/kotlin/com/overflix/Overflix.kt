@@ -20,7 +20,7 @@ class OverflixPlugin : Plugin() {
 
 class Overflix : TmdbProvider() {
     override var name = "Overflix"
-    override var mainUrl = "https://www.overflix.cafe"
+    override var mainUrl = "https://www.overflix.codes"
     override var lang = "pt-br"
     override val hasMainPage = true
     override val hasDownloadSupport = true
@@ -36,7 +36,7 @@ class Overflix : TmdbProvider() {
 
     private suspend fun discover() {
         if (discovered) return
-        for (seed in listOf("https://www.overflix.win", mainUrl, "https://www.overflix.download")) {
+        for (seed in listOf("https://www.overflix.codes", "https://www.overflix.win", mainUrl, "https://www.overflix.download").distinct()) {
             try {
                 val response = app.get(seed, headers = headers(), timeout = 10L)
                 if (response.code !in 200..299) continue
@@ -100,7 +100,11 @@ class Overflix : TmdbProvider() {
         discover()
         if (TmdbBridge.isTmdbInput(url)) {
             val identity = TmdbBridge.resolveIdentity(url) ?: throw ErrorLoadingException("Não foi possível consultar o TMDB")
-            for (candidate in TmdbBridge.rankCandidates(identity, ::search)) {
+            val targetType = if (identity.isMovie) "filmes" else "series"
+            val typedSearch: suspend (String) -> List<SearchResponse> = { q ->
+                if (q.trim().length < 2) emptyList() else catalog(q.trim(), targetType, 1)
+            }
+            for (candidate in TmdbBridge.rankCandidates(identity, typedSearch)) {
                 val response = app.get(candidate.url, headers = headers(), timeout = 12L)
                 val doc = Jsoup.parse(response.text)
                 val id = doc.selectFirst("[data-tmdb-id]")?.attr("data-tmdb-id")?.toIntOrNull()
@@ -123,78 +127,132 @@ class Overflix : TmdbProvider() {
         val section = doc.selectFirst("section.vbEpisodes")
         if (section != null) {
             val id = section.attr("data-video-id")
-            val audio = section.attr("data-current-audio").ifBlank { "Dublado" }
+            val primaryAudio = section.attr("data-current-audio").ifBlank { "Dublado" }
+            val secondaryAudio = if (primaryAudio.equals("Dublado", true)) "Legendado" else "Dublado"
             val seasons = section.select("[data-season]").mapNotNull { it.attr("data-season").toIntOrNull() }.distinct().sorted()
-            val episodes = mutableListOf<com.lagradost.cloudstream3.Episode>()
+            val merged = linkedMapOf<Pair<Int, Int>, Pair<OverflixParser.Episode, String?>>()
             for (season in seasons) {
-                val raw = ajax("view", "episodesList", mapOf("id" to id, "season" to "$season", "audio" to audio), url)
-                OverflixParser.episodes(raw, "$mainUrl/", season).forEach { ep ->
-                    episodes += newEpisode(ep.url) { this.season = ep.season; episode = ep.number; name = ep.title; posterUrl = ep.poster }
+                val primaryEps = runCatching {
+                    val raw = ajax("view", "episodesList", mapOf("id" to id, "season" to "$season", "audio" to primaryAudio), url)
+                    OverflixParser.episodes(raw, "$mainUrl/", season)
+                }.getOrDefault(emptyList())
+                val secondaryEps = runCatching {
+                    val raw = ajax("view", "episodesList", mapOf("id" to id, "season" to "$season", "audio" to secondaryAudio), url)
+                    OverflixParser.episodes(raw, "$mainUrl/", season)
+                }.getOrDefault(emptyList())
+                val secByNum = secondaryEps.associateBy { it.number }
+                for (ep in primaryEps) {
+                    val altUrl = secByNum[ep.number]?.url?.takeIf { it != ep.url }
+                    merged[ep.season to ep.number] = ep to altUrl
+                }
+                for (ep in secondaryEps) {
+                    val key = ep.season to ep.number
+                    if (!merged.containsKey(key)) {
+                        merged[key] = ep to null
+                    }
                 }
             }
+            val episodes = merged.entries
+                .sortedWith(compareBy<Map.Entry<Pair<Int, Int>, Pair<OverflixParser.Episode, String?>>> { it.key.first }.thenBy { it.key.second })
+                .map { (_, pair) ->
+                    val (ep, altUrl) = pair
+                    val epData = if (altUrl != null) "${ep.url}#alt=${encode(altUrl)}" else ep.url
+                    newEpisode(epData) {
+                        this.season = ep.season
+                        episode = ep.number
+                        name = ep.title
+                        posterUrl = ep.poster
+                    }
+                }
             return newTvSeriesLoadResponse(title, url, TvType.TvSeries, episodes) { posterUrl = poster; this.plot = plot }
         }
         return newMovieLoadResponse(title, url, TvType.Movie, url) { posterUrl = poster; this.plot = plot }
     }
 
-    override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
-        val page = app.get(data, headers = headers(), timeout = 12L)
+    private suspend fun fetchOptionsForPage(pageUrl: String): Pair<String, List<OverflixParser.Option>> {
+        val page = app.get(pageUrl, headers = headers(), timeout = 12L)
         mainUrl = origin(page.url)
         val id = Jsoup.parse(page.text).selectFirst("[data-video-id]")?.attr("data-video-id")?.takeIf { it.isNotBlank() }
-            ?: Regex("""-(\d+)/?(?:\?.*)?$""").find(data)?.groupValues?.get(1) ?: return false
-        val options = OverflixParser.options(ajax("view", "playerData", mapOf("id" to id), page.url))
-        var found = false
-        for (option in options.sortedBy { if (it.host.equals("MixDrop", true)) 0 else 1 }) {
+            ?: Regex("""-(\d+)/?(?:\?.*)?$""").find(pageUrl)?.groupValues?.get(1)
+            ?: return page.url to emptyList()
+        val opts = OverflixParser.options(ajax("view", "playerData", mapOf("id" to id), page.url))
+        return page.url to opts
+    }
+
+    override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
+        val primaryUrl = data.substringBefore("#alt=").trim()
+        val altUrl = if (data.contains("#alt=")) {
+            runCatching { java.net.URLDecoder.decode(data.substringAfter("#alt="), "UTF-8") }.getOrNull()?.takeIf { it.startsWith("http") }
+        } else null
+
+        val (resolvedPageUrl, primaryOptions) = fetchOptionsForPage(primaryUrl)
+        val allOptions = LinkedHashMap<Pair<String, String>, OverflixParser.Option>()
+        primaryOptions.forEach { allOptions[it.url to it.language] = it }
+
+        // If the primary episode page lacked either Dublado or Legendado, also merge from the alternate audio episode page.
+        val hasDub = primaryOptions.any { it.language.equals("Dublado", true) }
+        val hasLeg = primaryOptions.any { it.language.equals("Legendado", true) }
+        if (altUrl != null && (!hasDub || !hasLeg)) {
+            runCatching { fetchOptionsForPage(altUrl).second }.getOrDefault(emptyList())
+                .forEach { allOptions.putIfAbsent(it.url to it.language, it) }
+        }
+
+        val ordered = allOptions.values
+            .sortedWith(
+                compareBy<OverflixParser.Option> { if (it.language.equals("Dublado", true)) 0 else 1 }
+                    .thenBy { if (it.host.equals("MixDrop", true)) 0 else 1 }
+            )
+        if (ordered.isEmpty()) return false
+
+        val found = ordered.amap { option ->
             try {
                 var resolved = false
                 try {
                     if (option.host.equals("MixDrop", true)) {
-                        val embed = app.get(option.url, headers = headers(page.url), timeout = 12L)
+                        val embed = app.get(option.url, headers = headers(resolvedPageUrl), timeout = 12L)
                         val media = OverflixParser.mixdrop(embed.text)
                         if (media != null) {
                             val referer = embed.url
                             callback(newExtractorLink(name, "${option.host} • ${option.language}", media, ExtractorLinkType.VIDEO) {
                                 this.referer = referer
                                 this.headers = this@Overflix.headers(referer)
-                                quality = Qualities.Unknown.value
+                                quality = Qualities.P720.value
                             })
-                            found = true
                             resolved = true
                         }
                     } else if (option.host.equals("DoodStream", true)) {
                         // The Nuvio host does not necessarily register CloudStream's Dood aliases.
-                        val embed = app.get(option.url.replace("/d/", "/e/"), timeout = 12L)
+                        val embed = app.get(option.url.replace("/d/", "/e/"), headers = headers(resolvedPageUrl), timeout = 12L)
                         val pass = OverflixParser.doodPass(embed.text, embed.url)
                         if (pass != null) {
-                            val response = app.get(pass, referer = embed.url, timeout = 12L)
+                            val response = app.get(pass, headers = headers(embed.url), timeout = 12L)
                             val suffix = (1..10).map { "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".random() }.joinToString("")
                             val media = OverflixParser.doodMedia(response.text, pass, suffix, System.currentTimeMillis())
                             if (media != null) {
+                                val doodOrigin = origin(embed.url) + "/"
                                 callback(newExtractorLink(name, "${option.host} • ${option.language}", media, ExtractorLinkType.VIDEO) {
-                                    referer = origin(embed.url) + "/"
+                                    referer = doodOrigin
+                                    this.headers = mapOf("User-Agent" to ua, "Referer" to doodOrigin)
                                     quality = getQualityFromName(Jsoup.parse(embed.text).title())
                                 })
-                                found = true
                                 resolved = true
                             }
                         }
-                    } else if (option.host.equals("Byse", true)) {
-                        resolved = ByseResolver().resolve(option.url, page.url, option.language, subtitleCallback, callback)
-                        if (resolved) found = true
                     }
                 } catch (e: CancellationException) { throw e } catch (_: Exception) { /* Try the host application's extractor next. */ }
                 if (!resolved) {
                     val links = mutableListOf<ExtractorLink>()
-                    loadExtractor(option.url, page.url, subtitleCallback) { links.add(it) }
+                    loadExtractor(option.url, resolvedPageUrl, subtitleCallback) { links.add(it) }
                     for (link in links) {
-                        found = true
+                        resolved = true
                         callback(newExtractorLink(name, "${link.name} • ${option.language}", link.url, link.type) {
                             referer = link.referer; headers = link.headers; quality = link.quality
                         })
                     }
                 }
-            } catch (e: CancellationException) { throw e } catch (_: Exception) { /* Independent host failure. */ }
-        }
+                resolved
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { false }
+        }.any { it }
         return found
     }
 }

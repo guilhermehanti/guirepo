@@ -1,4 +1,4 @@
-version = 5
+version = 7
 
 cloudstream {
     description = "Filmes e Séries Online em HD no TopFlix"

@@ -252,7 +252,9 @@ internal class BluDVBrowserStream : Closeable {
                         "https://superflixapi.fit",
                         "https://superflixapi.baby",
                         "https://warezcdn.sbs",
+                        "https://warezcdn.click",
                         "https://warezcdn.lat",
+                        "https://warezcdn.net",
                         "https://streambetter.xyz"
                     )
                     val superflixOrigins = setOf(
@@ -263,7 +265,9 @@ internal class BluDVBrowserStream : Closeable {
                         "https://superflixapi.fit",
                         "https://superflixapi.baby",
                         "https://warezcdn.sbs",
-                        "https://warezcdn.lat"
+                        "https://warezcdn.click",
+                        "https://warezcdn.lat",
+                        "https://warezcdn.net"
                     )
                     // HLS transport listener: strictly isolated to videoOrigins so provider pages can never hijack it.
                     WebViewCompat.addWebMessageListener(web, "BRFlixTransport", videoOrigins) { _, message, source, _, reply ->
