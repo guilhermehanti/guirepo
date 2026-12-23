@@ -82,7 +82,7 @@ internal object TmdbPtBrBridge {
         val (tmdbId, isMovie) = parseTmdbTarget(rawUrl) ?: return null
         val kind = if (isMovie) "movie" else "tv"
         val urls = listOf(
-            "https://kairou.space/api/tmdb/$kind/$tmdbId?language=pt-BR&append_to_response=external_ids" to "https://kairou.space/",
+            "https://api.themoviedb.org/3/$kind/$tmdbId?api_key=e6333b32409e02a4a6eba6fb7ff866bb&language=pt-BR&append_to_response=external_ids" to "https://www.themoviedb.org/",
             "https://brflix.lat/tmdb-cached/$kind/$tmdbId?language=pt-BR&append_to_response=external_ids" to "https://brflix.lat/"
         )
         for ((u, ref) in urls) {
@@ -155,7 +155,7 @@ internal object TmdbPtBrBridge {
     private suspend fun fetchTmdbMeta(tmdbId: Int, isMovie: Boolean): TmdbMeta? {
         val kind = if (isMovie) "movie" else "tv"
         val urls = listOf(
-            "https://kairou.space/api/tmdb/$kind/$tmdbId?language=pt-BR&append_to_response=alternative_titles" to "https://kairou.space/",
+            "https://api.themoviedb.org/3/$kind/$tmdbId?api_key=e6333b32409e02a4a6eba6fb7ff866bb&language=pt-BR&append_to_response=alternative_titles" to "https://www.themoviedb.org/",
             "https://brflix.lat/tmdb-cached/$kind/$tmdbId?language=pt-BR&append_to_response=alternative_titles" to "https://brflix.lat/"
         )
         for ((u, ref) in urls) {

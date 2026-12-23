@@ -25,9 +25,9 @@ class Seekee : TmdbProvider() {
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         // Discovery metadata is shared with the existing TMDB bridge. Availability is resolved on opening a title.
         val kind = if (request.data == "movie") "movie" else "tv"
-        for (base in listOf("https://kairou.space/api/tmdb", "https://brflix.lat/tmdb-cached")) {
+        for (base in listOf("https://api.themoviedb.org/3", "https://brflix.lat/tmdb-cached")) {
             try {
-                val response = app.get("$base/$kind/popular?language=pt-BR&page=$page", headers = headers(), timeout = 12L)
+                val response = app.get((if (base.contains("themoviedb")) "$base/$kind/popular?api_key=e6333b32409e02a4a6eba6fb7ff866bb&language=pt-BR&page=$page" else "$base/$kind/popular?language=pt-BR&page=$page"), headers = headers(), timeout = 12L)
                 if (response.code !in 200..299) continue
                 val json = response.text
                 val items = SeekeeParser.discovery(json, kind == "movie").map { item ->

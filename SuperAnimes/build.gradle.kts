@@ -1,4 +1,4 @@
-version = 3
+version = 4
 cloudstream {
     setRepo("https://github.com/guilhermehanti/guirepo")
     description = "Catálogo próprio de animes e filmes do SuperAnimes / AnimesTVS"

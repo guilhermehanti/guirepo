@@ -530,7 +530,7 @@ class VilibazmioArchive : MainAPI() {
     private suspend fun translateQueryViaTmdb(query: String): List<Pair<String, Int?>> {
         val encoded = URLEncoder.encode(query.trim(), "UTF-8")
         val urls = listOf(
-            "https://kairou.space/api/tmdb/search/movie?query=$encoded&language=en-US" to "https://kairou.space/",
+            "https://api.themoviedb.org/3/search/movie?api_key=e6333b32409e02a4a6eba6fb7ff866bb&query=$encoded&language=en-US" to "https://www.themoviedb.org/",
             "https://brflix.lat/tmdb-cached/search/movie?query=$encoded&language=en-US" to "https://brflix.lat/"
         )
         for ((u, ref) in urls) {
@@ -599,7 +599,7 @@ class VilibazmioArchive : MainAPI() {
         } ?: return null
 
         val urls = listOf(
-            "https://kairou.space/api/tmdb/movie/$tmdbId?language=en-US&append_to_response=alternative_titles" to "https://kairou.space/",
+            "https://api.themoviedb.org/3/movie/$tmdbId?api_key=e6333b32409e02a4a6eba6fb7ff866bb&language=en-US&append_to_response=alternative_titles" to "https://www.themoviedb.org/",
             "https://brflix.lat/tmdb-cached/movie/$tmdbId?language=en-US&append_to_response=alternative_titles" to "https://brflix.lat/"
         )
         for ((u, ref) in urls) {

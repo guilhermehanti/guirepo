@@ -28,7 +28,7 @@ class Vizer : TmdbProvider() {
     companion object {
         private const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36"
-        private const val TMDB_PRIMARY = "https://kairou.space/api/tmdb"
+        private const val TMDB_PRIMARY = "https://api.themoviedb.org/3"
         private const val TMDB_FALLBACK = "https://brflix.lat/tmdb-cached"
         private val AUDIO_OPTIONS = listOf(
             Triple("dub", "VOD DUB", "Dublado"),
@@ -63,13 +63,13 @@ class Vizer : TmdbProvider() {
 
     private suspend fun fetchTmdbJson(path: String): String {
         val bases = listOf(
-            TMDB_PRIMARY to "https://kairou.space/",
+            TMDB_PRIMARY to "https://www.themoviedb.org/",
             TMDB_FALLBACK to "https://brflix.lat/"
         )
         for ((base, ref) in bases) {
             try {
                 val resp = app.get(
-                    "$base/$path",
+                    (if (base.contains("themoviedb")) "$base/$path${if ('?' in path) "&" else "?"}api_key=e6333b32409e02a4a6eba6fb7ff866bb" else "$base/$path"),
                     headers = mapOf(
                         "User-Agent" to USER_AGENT,
                         "Accept" to "application/json",

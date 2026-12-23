@@ -45,7 +45,7 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
 
     companion object {
         private const val EMBED_ORIGIN = "https://embed-api.clickhost.xyz"
-        private const val TMDB_FALLBACK_ORIGIN = "https://kairou.space/api/tmdb"
+        private const val TMDB_FALLBACK_ORIGIN = "https://api.themoviedb.org/3"
         private const val FENIXFLIX_ORIGIN = "https://fenixflix.fenixhub.online"
         private const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -95,7 +95,7 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
 
     /**
      * Fetches TMDB JSON from brflix.lat/tmdb-cached, transparently falling back to
-     * kairou.space/api/tmdb when brflix.lat returns HTTP 451 (DMCA HTML) or non-JSON.
+     * TMDB v3 direto when brflix.lat returns HTTP 451 (DMCA HTML) or non-JSON.
      */
     private suspend fun fetchTmdbJson(pathWithQuery: String): String {
         val cleanPath = pathWithQuery.trimStart('/')
@@ -109,11 +109,11 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
         }
 
         val fallback = app.get(
-            "$TMDB_FALLBACK_ORIGIN/$cleanPath",
+            "$TMDB_FALLBACK_ORIGIN/$cleanPath${if ('?' in cleanPath) "&" else "?"}api_key=e6333b32409e02a4a6eba6fb7ff866bb",
             headers = mapOf(
                 "User-Agent" to USER_AGENT,
                 "Accept" to "application/json, */*",
-                "Referer" to "https://kairou.space/"
+                "Referer" to "https://www.themoviedb.org/"
             )
         )
         if (fallback.code in 200..299 && BRFlixVodParser.looksLikeJsonObject(fallback.text)) {
