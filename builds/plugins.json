@@ -109,10 +109,10 @@
     },
     {
         "iconUrl": "https://brflix.lat/favicon.png?v=2.3.2",
-        "fileHash": "sha256-169672b10958d0bd2e8d4ba34dda21baf66a90233812a0f2f1af7eeb8a278faa",
+        "fileHash": "sha256-44088dedd65bef2898f14bf1c5fdefdcd350ad2847df91e6989c5d4add07544b",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 168030,
+        "fileSize": 168105,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -123,7 +123,7 @@
             "TvSeries",
             "Anime"
         ],
-        "version": 16,
+        "version": 17,
         "internalName": "BRFlix",
         "description": "Filmes, S\u00e9ries e Animes Dublados e Legendados em HD no BRFlix",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/BRFlix.cs3",
@@ -216,10 +216,10 @@
     },
     {
         "iconUrl": "https://donghuanosekai.com/favicon.ico",
-        "fileHash": "sha256-ded908d6d41217055f5c88b4402b3c4ee782b25b41b165b205f1335f18bf482e",
+        "fileHash": "sha256-99a72fe93cd09a77314c55e148427ae23f080953104522eedbb3deb4f5883271",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 33551,
+        "fileSize": 33601,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -229,7 +229,7 @@
             "Anime",
             "AnimeMovie"
         ],
-        "version": 3,
+        "version": 4,
         "internalName": "DonghuaNoSekai",
         "description": "Donghua No Sekai \u2014 cat\u00e1logo pr\u00f3prio e reprodu\u00e7\u00e3o no player do aplicativo",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/DonghuaNoSekai.cs3",
@@ -237,10 +237,10 @@
     },
     {
         "iconUrl": "https://doramasonline.net/favicon.ico",
-        "fileHash": "sha256-2832f90af37bbfe4789e0e754119e0ab343e0993de418140eb6384a99efb9d10",
+        "fileHash": "sha256-07836760379198d84eb5779a6ce2dc92eae6cdf5b9835b1d511b37a45cabc7a9",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 42264,
+        "fileSize": 42332,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -252,7 +252,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "DoramasOnline",
         "description": "Doramas e filmes asi\u00e1ticos, dublados e legendados; cat\u00e1logo nativo e TMDB/Nuvio",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/DoramasOnline.cs3",
@@ -323,10 +323,10 @@
     },
     {
         "iconUrl": "https://cdn.bcdn.zip/wp-content/uploads/2016/09/favicon-nc-1.png",
-        "fileHash": "sha256-9672b5aea1caa264579d4a842a85558aa038ebe0c43456518841ad5f9d647271",
+        "fileHash": "sha256-ef1fb043b7f6f7b2f1f8821a43eb923ff53d7af8e7e47c210a3f17686bbafee4",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 59124,
+        "fileSize": 59143,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -336,7 +336,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 3,
+        "version": 4,
         "internalName": "NetCine",
         "description": "Filmes e S\u00e9ries Dublados e Legendados no NetCine (maskara.lat)",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/NetCine.cs3",
@@ -387,10 +387,10 @@
     },
     {
         "iconUrl": "https://pluto.tv/favicon.ico",
-        "fileHash": "sha256-e2cd0f5e8b61bb2cec69a587c96fa44a36e46a2cab73b1025fedcefd159b7d70",
+        "fileHash": "sha256-1306dd281d4e6f1a280ee40fa0e1089cd7dbcfb6b63117315f7a42bd6f1106be",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 65728,
+        "fileSize": 65769,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -401,7 +401,7 @@
             "TvSeries",
             "Anime"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "PlutoTV",
         "description": "Pluto TV Brasil (VOD) - Filmes, S\u00e9ries e Animes oficiais sem an\u00fancios (zero Cloudflare)",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/PlutoTV.cs3",
@@ -409,10 +409,10 @@
     },
     {
         "iconUrl": "https://www.pobreflixtvfilmes.com/assets/img/favicon.png",
-        "fileHash": "sha256-90dd0e50c349f5a1bdf082fdae1f28c7ce597911e3f8b7032bee6c921f5e2805",
+        "fileHash": "sha256-369dfa2725f7b47367703b38c8bb4494232cf72ab494b14b10302da482514160",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 153359,
+        "fileSize": 153386,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -423,7 +423,7 @@
             "TvSeries",
             "Cartoon"
         ],
-        "version": 8,
+        "version": 9,
         "internalName": "PobreFlixTV",
         "description": "Filmes, S\u00e9ries e Anima\u00e7\u00f5es Dublados e Legendados em HD no PobreFlixTV",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/PobreFlixTV.cs3",
@@ -518,10 +518,10 @@
     },
     {
         "iconUrl": "https://es.cuevana4br.com/favicon.ico",
-        "fileHash": "sha256-8805e88ab003da45aece50eae31a5a69a36a04e9fdc65788716de72d07a768ef",
+        "fileHash": "sha256-4890ea4d82419072604284d7ea1be8039812e1dd897e4dd19c67135eda86e62d",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 43063,
+        "fileSize": 43225,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -533,7 +533,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "Seekee",
         "description": "Busca de filmes e s\u00e9ries no Seekee com reprodu\u00e7\u00e3o no player do aplicativo",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/Seekee.cs3",
@@ -541,10 +541,10 @@
     },
     {
         "iconUrl": "https://play-lh.googleusercontent.com/RbXGWRBkdp7B2XLkggg5pm4Sbl8ns4qFIo165r8DDkQPZkZKGcfpiAFGynau-NfgFmtYUuuqcy4XPnT1DfUU=s0-br30",
-        "fileHash": "sha256-f22b907cd46616ea4477419bba260542a473d3bf8e4a8bf8e010fa17ffb6ab65",
+        "fileHash": "sha256-1faac184e97a9b76d8a9247678a7d2522e12137fd1b2c27a166df10c23a39dda",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 35815,
+        "fileSize": 35860,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -556,7 +556,7 @@
             "Anime",
             "AnimeMovie"
         ],
-        "version": 3,
+        "version": 4,
         "internalName": "SuperAnimes",
         "description": "Cat\u00e1logo pr\u00f3prio de animes e filmes do SuperAnimes / AnimesTVS",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/SuperAnimes.cs3",
@@ -605,10 +605,10 @@
     },
     {
         "iconUrl": "https://www.ultracinetv.lat/wp-content/uploads/2024/07/cropped-favicon-300x300.png",
-        "fileHash": "sha256-f76f5cd2f56ee14a23f53789cd73934bbd89840a5a4eb1c04750b21afcc52331",
+        "fileHash": "sha256-95a034ab1057958a126b19beb161b58a3c05fe311794380394f0d2893aeeb726",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 224674,
+        "fileSize": 224655,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -618,7 +618,7 @@
             "Movie",
             "TvSeries"
         ],
-        "version": 15,
+        "version": 16,
         "internalName": "UltraCineTV",
         "description": "Filmes e S\u00e9ries Dublados e Legendados em HD no UltraCineTV",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/UltraCineTV.cs3",
@@ -626,10 +626,10 @@
     },
     {
         "iconUrl": "https://archive.org/images/glogo.png",
-        "fileHash": "sha256-8a7671db92ceaf0ebc890aec4c6e6d7d858c05ec5f73082578b9fbf62dad25e6",
+        "fileHash": "sha256-c4123f7d19f85de803e5607350aad1ea77c7bf47b7c690ac34897a8b8719c772",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 58497,
+        "fileSize": 58542,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -638,7 +638,7 @@
         "tvTypes": [
             "Movie"
         ],
-        "version": 2,
+        "version": 3,
         "internalName": "VilibazmioArchive",
         "description": "Vilibazmio Archive - Filmes cult e cinema mundial via Archive.org (atualizado automaticamente pela planilha)",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/VilibazmioArchive.cs3",
@@ -646,10 +646,10 @@
     },
     {
         "iconUrl": "https://vizer.courses/favicon.ico",
-        "fileHash": "sha256-3be1b836d0e60cc0407bdd8c6b1d61f5231156a6ec1bbec74a6d5c2663043aa2",
+        "fileHash": "sha256-6aa0041d85e18b561fdd24b2841e8c839dfac49fba049fcbd4f8d1fdc72236cf",
         "apiVersion": 1,
         "repositoryUrl": "https://github.com/guilhermehanti/guirepo",
-        "fileSize": 48228,
+        "fileSize": 48418,
         "status": 1,
         "language": "pt-br",
         "authors": [
@@ -662,7 +662,7 @@
             "TvSeries",
             "Anime"
         ],
-        "version": 1,
+        "version": 2,
         "internalName": "Vizer",
         "description": "Filmes, s\u00e9ries e animes do Vizer em MP4 direto, dublados e legendados",
         "url": "https://github.com/guilhermehanti/guirepo/raw/refs/heads/main/builds/Vizer.cs3",
