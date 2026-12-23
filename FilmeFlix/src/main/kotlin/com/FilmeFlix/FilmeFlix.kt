@@ -67,8 +67,22 @@ class FilmeFlix internal constructor(private val proxy: AbyssProxy) : TmdbProvid
 
     private fun defaultHeaders(referer: String = "$mainUrl/"): Map<String, String> = mapOf(
         "User-Agent" to USER_AGENT,
-        "Referer" to referer
+        "Referer" to referer,
+        "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language" to "pt-BR,pt;q=0.9,en;q=0.8"
     )
+
+    // filmeflix randomly answers ~1/3 of requests with 403 (x-scrapelock: refused); retry briefly
+    private suspend fun getPage(url: String, referer: String = "$mainUrl/"): com.lagradost.nicehttp.NiceResponse {
+        var last: com.lagradost.nicehttp.NiceResponse? = null
+        for (attempt in 0 until 5) {
+            if (attempt > 0) kotlinx.coroutines.delay(400L * attempt)
+            val resp = app.get(url, headers = defaultHeaders(referer))
+            if (resp.code != 403 && resp.code != 429) return resp
+            last = resp
+        }
+        return last!!
+    }
 
     private fun upgradeTmdbPoster(raw: String?): String? {
         if (raw.isNullOrBlank()) return null
@@ -83,7 +97,7 @@ class FilmeFlix internal constructor(private val proxy: AbyssProxy) : TmdbProvid
         val url = if (page > 1) "$base/page/$page/" else "$base/"
 
         val doc = try {
-            app.get(url, headers = defaultHeaders()).document
+            getPage(url).document
         } catch (e: Exception) {
             if (page > 1) return newHomePageResponse(request.name, emptyList(), false)
             throw e
@@ -144,7 +158,7 @@ class FilmeFlix internal constructor(private val proxy: AbyssProxy) : TmdbProvid
             }
         }
         return try {
-            val html = app.get("$mainUrl/", headers = defaultHeaders()).text
+            val html = getPage("$mainUrl/").text
             val nonce = Regex(""""nonce"\s*:\s*"([^"]+)"""").find(html)?.groupValues?.get(1)?.trim()
                 ?.takeIf { it.isNotBlank() }
             if (nonce != null) {
@@ -232,7 +246,7 @@ class FilmeFlix internal constructor(private val proxy: AbyssProxy) : TmdbProvid
 
             val encoded = URLEncoder.encode(term, "UTF-8")
             val htmlResp = runCatching {
-                app.get("$mainUrl/?s=$encoded", headers = defaultHeaders())
+                getPage("$mainUrl/?s=$encoded")
             }.getOrNull() ?: continue
             if (htmlResp.code !in 200..299) continue
             val items = htmlResp.document.select("div.result-item")
@@ -274,7 +288,7 @@ class FilmeFlix internal constructor(private val proxy: AbyssProxy) : TmdbProvid
             val resolved = TmdbPtBrBridge.resolveUrl(url, ::search) ?: return null
             return load(resolved)
         }
-        val doc = app.get(url, headers = defaultHeaders()).document
+        val doc = getPage(url).document
 
         val title = doc.selectFirst(".sheader .data h1, h1")?.text()?.trim()
             ?.ifBlank { doc.title().substringBefore(" - ").trim() }
@@ -390,7 +404,7 @@ class FilmeFlix internal constructor(private val proxy: AbyssProxy) : TmdbProvid
         callback: (ExtractorLink) -> Unit
     ): Boolean {
         val pageResp = try {
-            app.get(data, headers = defaultHeaders())
+            getPage(data)
         } catch (_: Exception) {
             return false
         }
@@ -416,7 +430,10 @@ class FilmeFlix internal constructor(private val proxy: AbyssProxy) : TmdbProvid
             val label = if (optTitle.isNotBlank()) "$name - $optTitle" else "$name - Player $nume"
 
             try {
-                val ajaxText = app.post(
+                var ajaxText = ""
+                for (attempt in 0 until 4) {
+                    if (attempt > 0) kotlinx.coroutines.delay(400L * attempt)
+                    val ajaxResp = app.post(
                     url = "$pageOrigin/wp-admin/admin-ajax.php",
                     data = mapOf(
                         "action" to "doo_player_ajax",
@@ -430,7 +447,11 @@ class FilmeFlix internal constructor(private val proxy: AbyssProxy) : TmdbProvid
                         "X-Requested-With" to "XMLHttpRequest",
                         "Content-Type" to "application/x-www-form-urlencoded"
                     )
-                ).text
+                )
+                    if (ajaxResp.code == 403 || ajaxResp.code == 429) continue
+                    ajaxText = ajaxResp.text
+                    break
+                }
 
                 val embedUrl = JSONObject(ajaxText).optString("embed_url")
                     .replace("\\/", "/")

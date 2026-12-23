@@ -1,7 +1,7 @@
-version = 8
+﻿version = 9
 
 cloudstream {
-    description = "Filmes e Séries Dublados e Nacionais em HD no FilmeFlix (Vidmoly e Abyss)"
+    description = "Filmes e SÃ©ries Dublados e Nacionais em HD no FilmeFlix (Vidmoly e Abyss)"
     language = "pt-br"
     authors = listOf("guilhermehanti")
     status = 1
