@@ -295,17 +295,25 @@ class BluDVPlay2 internal constructor(
             val providerName = if (low.contains("warezcdn.")) "WarezCDN" else "SuperFlix"
             val subbed = lbl.contains("leg", ignoreCase = true) && !lbl.contains("pt", ignoreCase = true) && !lbl.contains("dub", ignoreCase = true)
             val displayName = if (lbl.isNotBlank()) "$providerName • $lbl" else providerName
-            val registered = browserStreams.register(providerName, embedUrl, subbed, "$mainUrl/")
-            val link = newExtractorLink(
-                source = name,
-                name = displayName,
-                url = registered,
-                type = ExtractorLinkType.M3U8
-            ) {
-                this.quality = Qualities.Unknown.value
+            val nativeCount = browserStreams.probeNativeServerCount(embedUrl, subbed, "$mainUrl/")
+            val links = if (nativeCount >= 2) {
+                listOf(
+                    newExtractorLink(name, "$displayName (Principal)", browserStreams.register(providerName, embedUrl, subbed, "$mainUrl/", 0), ExtractorLinkType.M3U8) {
+                        this.quality = Qualities.Unknown.value
+                    },
+                    newExtractorLink(name, "$displayName (Alternativo)", browserStreams.register(providerName, embedUrl, subbed, "$mainUrl/", 1), ExtractorLinkType.M3U8) {
+                        this.quality = Qualities.Unknown.value
+                    }
+                )
+            } else {
+                listOf(
+                    newExtractorLink(name, displayName, browserStreams.register(providerName, embedUrl, subbed, "$mainUrl/", 0), ExtractorLinkType.M3U8) {
+                        this.quality = Qualities.Unknown.value
+                    }
+                )
             }
             synchronized(deferredBrowserLinks) {
-                deferredBrowserLinks.add(link)
+                deferredBrowserLinks.addAll(links)
             }
             return true
         }

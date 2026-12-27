@@ -588,19 +588,35 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
             emitStreamNow(st)
         }
 
-        // Emit interactive WebView sources LAST so CloudStream always prefers direct (non-WebView) servers first.
+        // Emit interactive WebView / direct-native sources LAST so CloudStream always prefers direct servers first.
         if (!isCasting) {
             val contentId = imdbId.takeIf { it.startsWith("tt") } ?: idStr
+            val providerEmbeds = listOf("SuperFlix" to "https://superflixapi.my", "WarezCDN" to "https://warezcdn.click").map { (provider, origin) ->
+                val path = if (type == "movie") "/filme/$contentId" else {
+                    val seriesId = if (provider == "SuperFlix") idStr else contentId
+                    "/serie/$seriesId/$season/$episode"
+                }
+                provider to "$origin$path"
+            }
             listOf(false, true).forEach { subbed ->
-                listOf("SuperFlix" to "https://superflixapi.my", "WarezCDN" to "https://warezcdn.click").forEach { (provider, origin) ->
-                    val path = if (type == "movie") "/filme/$contentId" else {
-                        val seriesId = if (provider == "SuperFlix") idStr else contentId
-                        "/serie/$seriesId/$season/$episode"
+                val langLabel = if (subbed) "Legendado" else "Dublado"
+                providerEmbeds.forEach { (provider, embedUrl) ->
+                    val nativeCount = browserStreams.probeNativeServerCount(embedUrl, subbed)
+                    if (nativeCount >= 2) {
+                        callback(newExtractorLink(name, "$provider • $langLabel (Principal)",
+                            browserStreams.register(provider, embedUrl, subbed, serverIndex = 0), ExtractorLinkType.M3U8) {
+                            quality = Qualities.Unknown.value
+                        })
+                        callback(newExtractorLink(name, "$provider • $langLabel (Alternativo)",
+                            browserStreams.register(provider, embedUrl, subbed, serverIndex = 1), ExtractorLinkType.M3U8) {
+                            quality = Qualities.Unknown.value
+                        })
+                    } else {
+                        callback(newExtractorLink(name, "$provider • $langLabel",
+                            browserStreams.register(provider, embedUrl, subbed, serverIndex = 0), ExtractorLinkType.M3U8) {
+                            quality = Qualities.Unknown.value
+                        })
                     }
-                    callback(newExtractorLink(name, "$provider • ${if (subbed) "Legendado" else "Dublado"}",
-                        browserStreams.register(provider, "$origin$path", subbed), ExtractorLinkType.M3U8) {
-                        quality = Qualities.Unknown.value
-                    })
                 }
             }
         }

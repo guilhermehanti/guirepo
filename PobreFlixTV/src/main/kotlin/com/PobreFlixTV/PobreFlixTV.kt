@@ -420,16 +420,41 @@ class PobreFlixTV internal constructor(private val browserStreams: PobreFlixBrow
                 val cleanEmbed = rawSuperflix.substringBefore('#')
                 val providerLabel = if (cleanEmbed.contains("warezcdn", ignoreCase = true)) "WarezCDN" else "SuperFlix"
                 listOf(false, true).forEach { subbed ->
-                    callback(
-                        newExtractorLink(
-                            source = name,
-                            name = "$providerLabel • ${if (subbed) "Legendado" else "Dublado"}",
-                            url = browserStreams.register(providerLabel, cleanEmbed, subbed),
-                            type = ExtractorLinkType.M3U8
-                        ) {
-                            this.quality = Qualities.Unknown.value
-                        }
-                    )
+                    val langLabel = if (subbed) "Legendado" else "Dublado"
+                    val nativeCount = browserStreams.probeNativeServerCount(cleanEmbed, subbed)
+                    if (nativeCount >= 2) {
+                        callback(
+                            newExtractorLink(
+                                source = name,
+                                name = "$providerLabel • $langLabel (Principal)",
+                                url = browserStreams.register(providerLabel, cleanEmbed, subbed, serverIndex = 0),
+                                type = ExtractorLinkType.M3U8
+                            ) {
+                                this.quality = Qualities.Unknown.value
+                            }
+                        )
+                        callback(
+                            newExtractorLink(
+                                source = name,
+                                name = "$providerLabel • $langLabel (Alternativo)",
+                                url = browserStreams.register(providerLabel, cleanEmbed, subbed, serverIndex = 1),
+                                type = ExtractorLinkType.M3U8
+                            ) {
+                                this.quality = Qualities.Unknown.value
+                            }
+                        )
+                    } else {
+                        callback(
+                            newExtractorLink(
+                                source = name,
+                                name = "$providerLabel • $langLabel",
+                                url = browserStreams.register(providerLabel, cleanEmbed, subbed, serverIndex = 0),
+                                type = ExtractorLinkType.M3U8
+                            ) {
+                                this.quality = Qualities.Unknown.value
+                            }
+                        )
+                    }
                     found = true
                 }
             }

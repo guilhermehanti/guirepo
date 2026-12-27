@@ -287,16 +287,42 @@ class UltraCineTV internal constructor(
                                 val u = URI(targetUrl)
                                 "${u.scheme}://${u.authority}/"
                             }.getOrDefault("$mainUrl/")
-                            deferredBrowserLinks.add(
-                                newExtractorLink(
-                                    source = name,
-                                    name = displayLabel,
-                                    url = browserStreams.register(providerName, source, subbed, baseRef),
-                                    type = ExtractorLinkType.M3U8
-                                ) {
-                                    this.quality = Qualities.Unknown.value
-                                }
-                            )
+                            val nativeCount = if (providerName == "WarezCDN" || providerName == "SuperFlix") {
+                                browserStreams.probeNativeServerCount(source, subbed, baseRef)
+                            } else 0
+                            if (nativeCount >= 2) {
+                                deferredBrowserLinks.add(
+                                    newExtractorLink(
+                                        source = name,
+                                        name = "$displayLabel (Principal)",
+                                        url = browserStreams.register(providerName, source, subbed, baseRef, 0),
+                                        type = ExtractorLinkType.M3U8
+                                    ) {
+                                        this.quality = Qualities.Unknown.value
+                                    }
+                                )
+                                deferredBrowserLinks.add(
+                                    newExtractorLink(
+                                        source = name,
+                                        name = "$displayLabel (Alternativo)",
+                                        url = browserStreams.register(providerName, source, subbed, baseRef, 1),
+                                        type = ExtractorLinkType.M3U8
+                                    ) {
+                                        this.quality = Qualities.Unknown.value
+                                    }
+                                )
+                            } else {
+                                deferredBrowserLinks.add(
+                                    newExtractorLink(
+                                        source = name,
+                                        name = displayLabel,
+                                        url = browserStreams.register(providerName, source, subbed, baseRef, 0),
+                                        type = ExtractorLinkType.M3U8
+                                    ) {
+                                        this.quality = Qualities.Unknown.value
+                                    }
+                                )
+                            }
                             true
                         }
                         else -> false

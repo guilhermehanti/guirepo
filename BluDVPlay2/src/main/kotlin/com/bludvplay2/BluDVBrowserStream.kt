@@ -60,6 +60,108 @@ internal class BluDVBrowserStream : Closeable {
     private val secret = UUID.randomUUID().toString()
     private val sessions = ConcurrentHashMap<String, Session>()
     private val directStreams = ConcurrentHashMap<String, DirectEntry>()
+    private val bootstrapCache = ConcurrentHashMap<String, BootstrapEntry>()
+
+    private data class BootstrapEntry(
+        val pageUrl: String,
+        val finalOrigin: String,
+        val pageToken: String,
+        val cookies: Map<String, String>,
+        val nativeDubIds: List<String>,
+        val nativeLegIds: List<String>,
+        val fetchedAt: Long = System.currentTimeMillis()
+    )
+
+    private fun fetchOrCachedBootstrap(embed: String, baseReferer: String): BootstrapEntry? {
+        val embedHost = runCatching { URI(embed).host }.getOrNull()
+        if (!isSuperflixOrWarezHost(embedHost)) return null
+        val now = System.currentTimeMillis()
+        bootstrapCache[embed]?.takeIf { now - it.fetchedAt < TimeUnit.MINUTES.toMillis(2) }?.let { return it }
+        val fastHttp = http.newBuilder()
+            .connectTimeout(6, TimeUnit.SECONDS)
+            .readTimeout(8, TimeUnit.SECONDS)
+            .build()
+        val cookieJar = LinkedHashMap<String, String>()
+        fun absorbCookies(resp: okhttp3.Response) {
+            for (sc in resp.headers("Set-Cookie")) {
+                val pair = sc.substringBefore(';').trim()
+                val eq = pair.indexOf('=')
+                if (eq > 0) cookieJar[pair.substring(0, eq).trim()] = pair.substring(eq + 1).trim()
+            }
+        }
+        fun cookieHeader(): String = cookieJar.entries.joinToString("; ") { "${it.key}=${it.value}" }
+        return try {
+            val embedReq = Request.Builder()
+                .url(embed)
+                .header("User-Agent", DESKTOP_UA)
+                .header("Referer", baseReferer)
+                .header("Sec-Fetch-Dest", "iframe")
+                .header("Sec-Fetch-Mode", "navigate")
+                .header("Sec-Fetch-Site", "cross-site")
+                .build()
+            var pageUrl = embed
+            val embedHtml = fastHttp.newCall(embedReq).execute().use { resp ->
+                absorbCookies(resp)
+                pageUrl = resp.request.url.toString()
+                if (resp.code !in 200..299) return null
+                resp.body?.string().orEmpty()
+            }
+            val finalOrigin = runCatching { URI(pageUrl).let { "${it.scheme}://${it.authority}" } }.getOrNull() ?: return null
+            val pageToken = Regex("""var\s+PAGE_TOKEN\s*=\s*"([^"]+)"""").find(embedHtml)?.groupValues?.get(1) ?: return null
+            val contentId = Regex("""var\s+INITIAL_CONTENT_ID\s*=\s*(\d+)""").find(embedHtml)?.groupValues?.get(1) ?: return null
+            val contentType = Regex("""var\s+CONTENT_TYPE\s*=\s*["']?([^"'\s;]+)""").find(embedHtml)?.groupValues?.get(1) ?: "filme"
+            val seasonNum = Regex("""var\s+CURRENT_SEASON\s*=\s*(\d+)""").find(embedHtml)?.groupValues?.get(1)
+            val episodeNum = Regex("""var\s+CURRENT_EPISODE\s*=\s*(\d+)""").find(embedHtml)?.groupValues?.get(1)
+
+            val bootForm = okhttp3.FormBody.Builder()
+                .add("contentid", contentId)
+                .add("type", contentType)
+                .add("page_token", pageToken)
+                .add("pageToken", pageToken)
+                .apply {
+                    if (seasonNum != null) add("season", seasonNum)
+                    if (episodeNum != null) add("episode", episodeNum)
+                }
+                .build()
+            val bootReq = Request.Builder()
+                .url("$finalOrigin/player/bootstrap")
+                .post(bootForm)
+                .header("User-Agent", DESKTOP_UA)
+                .header("Referer", pageUrl)
+                .header("Origin", finalOrigin)
+                .header("X-Requested-With", "XMLHttpRequest")
+                .header("X-Page-Token", pageToken)
+                .apply { cookieHeader().takeIf { it.isNotBlank() }?.let { header("Cookie", it) } }
+                .build()
+            val bootText = fastHttp.newCall(bootReq).execute().use { resp ->
+                absorbCookies(resp)
+                if (resp.code !in 200..299) return null
+                resp.body?.string().orEmpty()
+            }
+            val options = JSONObject(bootText).optJSONObject("data")?.optJSONArray("options") ?: return null
+            val dubIds = mutableListOf<String>()
+            val legIds = mutableListOf<String>()
+            for (i in 0 until options.length()) {
+                val opt = options.optJSONObject(i) ?: continue
+                val optId = opt.optString("ID").trim()
+                val optType = opt.optInt("type", -1)
+                val isFile = opt.optBoolean("is_file", false) || optId.startsWith("nm1_")
+                if (!isFile || optId.isBlank()) continue
+                if (optType == 1) dubIds.add(optId)
+                else if (optType == 2) legIds.add(optId)
+            }
+            BootstrapEntry(pageUrl, finalOrigin, pageToken, cookieJar.toMap(), dubIds, legIds).also {
+                bootstrapCache[embed] = it
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun probeNativeServerCount(embed: String, subbed: Boolean, baseReferer: String = "https://bludvplay2.com/"): Int {
+        val entry = fetchOrCachedBootstrap(embed, baseReferer) ?: return 0
+        return if (subbed) entry.nativeLegIds.size else entry.nativeDubIds.size
+    }
     private val clients = ConcurrentHashMap.newKeySet<Socket>()
     private val workers = ThreadPoolExecutor(6, 6, 0, TimeUnit.SECONDS, ArrayBlockingQueue(24),
         { task -> Thread(task, "BluDV-stream").apply { isDaemon = true } })
@@ -149,18 +251,19 @@ internal class BluDVBrowserStream : Closeable {
         provider: String,
         embed: String,
         subbed: Boolean,
-        baseReferer: String = "https://www.ultracinetv.lat/"
+        baseReferer: String = "https://www.ultracinetv.lat/",
+        serverIndex: Int = 0
     ): String {
         check(!closed)
-        val key = "$embed|$subbed|$baseReferer"
+        val key = "$embed|$subbed|$baseReferer|$serverIndex"
         val cutoff = System.currentTimeMillis() - TimeUnit.MINUTES.toMillis(20)
-        sessions.values.filter { it.touched < cutoff }.forEach { sessions.remove(it.id); it.close() }
-        sessions.values.firstOrNull { it.key == key }?.let { return local(it.id, "master.m3u8") }
+        sessions.values.filter { it.touched < cutoff || it.nativeFailed }.forEach { sessions.remove(it.id); it.close() }
+        sessions.values.firstOrNull { it.key == key && !it.nativeFailed }?.let { return local(it.id, "master.m3u8") }
         while (sessions.size >= 16) {
             val oldest = sessions.values.minByOrNull { it.touched } ?: break
             sessions.remove(oldest.id); oldest.close()
         }
-        val session = Session(provider, embed, subbed, key, baseReferer)
+        val session = Session(provider, embed, subbed, key, baseReferer, serverIndex)
         sessions[session.id] = session
         return local(session.id, "master.m3u8")
     }
@@ -189,7 +292,8 @@ internal class BluDVBrowserStream : Closeable {
         val embed: String,
         val subbed: Boolean,
         val key: String,
-        val baseReferer: String
+        val baseReferer: String,
+        val serverIndex: Int = 0
     ) : Closeable {
         val id = UUID.randomUUID().toString()
         @Volatile var touched = System.currentTimeMillis()
@@ -209,6 +313,7 @@ internal class BluDVBrowserStream : Closeable {
         private var relay: JavaScriptReplyProxy? = null
         private var captured: String? = null
         @Volatile var isNativeMedia = false
+        @Volatile var nativeFailed = false
         @Volatile var capturedNativeOrigin: String? = null
         @Volatile var capturedNativeHeaders: Map<String, String> = emptyMap()
         @Volatile var resolvedDirectNativeUrl: String? = null
@@ -223,10 +328,123 @@ internal class BluDVBrowserStream : Closeable {
         private var remotePlayReady = false
         @Volatile private var nativePlayOrigin: String? = null
 
+        private fun tryResolveDirectNativeMp4(): Boolean {
+            val boot = fetchOrCachedBootstrap(embed, baseReferer) ?: return false
+            val allIds = if (subbed) boot.nativeLegIds else boot.nativeDubIds
+            if (allIds.isEmpty()) return false
+            val candidates = if (serverIndex > 0 && serverIndex < allIds.size) listOf(allIds[serverIndex]) else allIds
+            val cookieJar = LinkedHashMap<String, String>(boot.cookies)
+            fun absorbCookies(resp: okhttp3.Response) {
+                for (sc in resp.headers("Set-Cookie")) {
+                    val pair = sc.substringBefore(';').trim()
+                    val eq = pair.indexOf('=')
+                    if (eq > 0) cookieJar[pair.substring(0, eq).trim()] = pair.substring(eq + 1).trim()
+                }
+            }
+            fun cookieHeader(): String = cookieJar.entries.joinToString("; ") { "${it.key}=${it.value}" }
+            val pageUrl = boot.pageUrl
+            val finalOrigin = boot.finalOrigin
+            val pageToken = boot.pageToken
+            return try {
+                for (videoId in candidates) {
+                    try {
+                        val srcForm = okhttp3.FormBody.Builder()
+                            .add("video_id", videoId)
+                            .add("page_token", pageToken)
+                            .add("pageToken", pageToken)
+                            .build()
+                        val srcReq = Request.Builder()
+                            .url("$finalOrigin/player/source")
+                            .post(srcForm)
+                            .header("User-Agent", DESKTOP_UA)
+                            .header("Referer", pageUrl)
+                            .header("Origin", finalOrigin)
+                            .header("X-Requested-With", "XMLHttpRequest")
+                            .header("X-Page-Token", pageToken)
+                            .apply { cookieHeader().takeIf { it.isNotBlank() }?.let { header("Cookie", it) } }
+                            .build()
+                        val srcText = http.newCall(srcReq).execute().use { resp ->
+                            absorbCookies(resp)
+                            if (resp.code !in 200..299) null else resp.body?.string().orEmpty()
+                        } ?: continue
+                        val redirectUrlRaw = JSONObject(srcText).optJSONObject("data")?.optString("video_url")
+                            ?.replace("\\/", "/")?.trim().orEmpty()
+                        if (redirectUrlRaw.isBlank()) continue
+                        val redirectUrl = if (redirectUrlRaw.startsWith("/")) "$finalOrigin$redirectUrlRaw" else redirectUrlRaw
+
+                        val redirReq = Request.Builder()
+                            .url(redirectUrl)
+                            .header("User-Agent", DESKTOP_UA)
+                            .header("Referer", pageUrl)
+                            .header("Sec-Fetch-Dest", "iframe")
+                            .apply { cookieHeader().takeIf { it.isNotBlank() }?.let { header("Cookie", it) } }
+                            .build()
+                        val nativeMediaUrl = noRedirectHttp.newCall(redirReq).execute().use { resp ->
+                            absorbCookies(resp)
+                            val loc = resp.header("Location")?.trim()
+                            if (resp.code in setOf(301, 302, 303, 307, 308) && !loc.isNullOrBlank()) {
+                                URI(redirectUrl).resolve(loc).toString()
+                            } else null
+                        } ?: continue
+                        if (!nativeMediaUrl.contains("/player/native/media/")) continue
+
+                        val nmpReq = Request.Builder()
+                            .url(nativeMediaUrl)
+                            .header("User-Agent", DESKTOP_UA)
+                            .header("Referer", pageUrl)
+                            .header("Sec-Fetch-Dest", "iframe")
+                            .apply { cookieHeader().takeIf { it.isNotBlank() }?.let { header("Cookie", it) } }
+                            .build()
+                        val nmpHtml = http.newCall(nmpReq).execute().use { resp ->
+                            absorbCookies(resp)
+                            if (resp.code !in 200..299) null else resp.body?.string().orEmpty()
+                        } ?: continue
+                        val mediaSourceUrl = Regex(""""src"\s*:\s*"([^"]*media-source[^"]*)"""")
+                            .find(nmpHtml)?.groupValues?.get(1)?.replace("\\/", "/")?.trim()
+                            ?.let { if (it.startsWith("/")) "$finalOrigin$it" else it }
+                            ?: continue
+
+                        val msReq = Request.Builder()
+                            .url(mediaSourceUrl)
+                            .header("User-Agent", DESKTOP_UA)
+                            .header("Referer", nativeMediaUrl)
+                            .header("Range", "bytes=0-65535")
+                            .apply { cookieHeader().takeIf { it.isNotBlank() }?.let { header("Cookie", it) } }
+                            .build()
+                        val directMp4Url = noRedirectHttp.newCall(msReq).execute().use { resp ->
+                            val loc = resp.header("Location")?.trim()
+                            if (resp.code in setOf(301, 302, 303, 307, 308) && !loc.isNullOrBlank()) {
+                                URI(mediaSourceUrl).resolve(loc).toString()
+                            } else null
+                        } ?: continue
+
+                        browserUserAgent = DESKTOP_UA
+                        captured = mediaSourceUrl
+                        capturedNativeOrigin = finalOrigin
+                        capturedNativeHeaders = mapOf("Referer" to nativeMediaUrl, "User-Agent" to DESKTOP_UA)
+                        resolvedDirectNativeUrl = directMp4Url
+                        isNativeMedia = true
+                        master.complete(mediaSourceUrl)
+                        return true
+                    } catch (_: Exception) { }
+                }
+                false
+            } catch (_: Exception) {
+                false
+            }
+        }
+
         @Synchronized fun start() {
             check(!disposed)
             if (started) return
             started = true
+            Thread({
+                if (!disposed && !master.isCompleted && tryResolveDirectNativeMp4()) return@Thread
+                if (!disposed && !master.isCompleted) startWebView()
+            }, "BluDV-resolve").apply { isDaemon = true; start() }
+        }
+
+        private fun startWebView() {
             ui.post {
                 try {
                     val activity = resolveHostActivity() ?: error("Host activity unavailable")
@@ -665,6 +883,7 @@ internal class BluDVBrowserStream : Closeable {
             }
             if (lastStatus == 403 || lastStatus == 404 || lastStatus == 410 || lastStatus == 429) {
                 resolvedDirectNativeUrl = null
+                nativeFailed = true
             }
             error("Falha ao ler mídia nativa (HTTP $lastStatus @ $lastHost)")
         }
