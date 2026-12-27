@@ -1,0 +1,10 @@
+{
+  "name": "guirepo-torrents-addon",
+  "version": "1.0.0",
+  "description": "Stremio / NuvioTV Addon de Torrents (ApacheTorrents PT-BR + ExtTo)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test/smoke.mjs"
+  }
+}
