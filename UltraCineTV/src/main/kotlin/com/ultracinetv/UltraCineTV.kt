@@ -33,7 +33,7 @@ class UltraCineTV internal constructor(
     private val proxy: AbyssProxy,
     private val browserStreams: UltraCineBrowserStream
 ) : TmdbProvider() {
-    override var mainUrl = "https://www.ultracinetv.lat"
+    override var mainUrl = "https://ultracine.stream"
     override var name = "UltraCineTV"
     override var lang = "pt-br"
     override val hasMainPage = true

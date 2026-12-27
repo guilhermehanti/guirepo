@@ -592,7 +592,7 @@ class BRFlix internal constructor(private val browserStreams: BRFlixBrowserStrea
         if (!isCasting) {
             val contentId = imdbId.takeIf { it.startsWith("tt") } ?: idStr
             listOf(false, true).forEach { subbed ->
-                listOf("SuperFlix" to "https://superflixapi.boats", "WarezCDN" to "https://warezcdn.sbs").forEach { (provider, origin) ->
+                listOf("SuperFlix" to "https://superflixapi.my", "WarezCDN" to "https://warezcdn.click").forEach { (provider, origin) ->
                     val path = if (type == "movie") "/filme/$contentId" else {
                         val seriesId = if (provider == "SuperFlix") idStr else contentId
                         "/serie/$seriesId/$season/$episode"

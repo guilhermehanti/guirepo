@@ -275,10 +275,7 @@ class BluDVPlay2 internal constructor(
 
     private fun isInteractiveBrowserUrl(url: String): Boolean {
         val low = url.lowercase()
-        return low.contains("warezcdn.sbs") ||
-            low.contains("warezcdn.click") ||
-            low.contains("warezcdn.lat") ||
-            low.contains("warezcdn.net") ||
+        return (low.contains("warezcdn.") && !low.contains("warezcdn.link")) ||
             low.contains("superflixapi.")
     }
 

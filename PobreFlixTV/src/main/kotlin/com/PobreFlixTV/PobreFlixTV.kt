@@ -36,7 +36,7 @@ class PobreFlixTV internal constructor(private val browserStreams: PobreFlixBrow
     companion object {
         private const val PLENOFLU_URL = "https://plenoflu.com"
         private const val VAIQUECOL_URL = "https://vaiquecol.com"
-        private const val SUPERFLIX_ORIGIN = "https://superflixapi.boats"
+        private const val SUPERFLIX_ORIGIN = "https://superflixapi.my"
         private const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     }

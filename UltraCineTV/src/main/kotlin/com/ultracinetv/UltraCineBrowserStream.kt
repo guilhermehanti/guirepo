@@ -221,6 +221,7 @@ internal class UltraCineBrowserStream : Closeable {
         private var playButton: Button? = null
         private var statusText: TextView? = null
         private var remotePlayReady = false
+        @Volatile private var nativePlayOrigin: String? = null
 
         @Synchronized fun start() {
             check(!disposed)
@@ -239,32 +240,14 @@ internal class UltraCineBrowserStream : Closeable {
                     web.settings.domStorageEnabled = true
                     web.settings.mediaPlaybackRequiresUserGesture = false
                     web.settings.setSupportMultipleWindows(false)
+                    web.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
                     web.webChromeClient = WebChromeClient()
                     CookieManager.getInstance().setAcceptCookie(true)
                     CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
                     val cdn = "https://xn--80adalaab0boiodbce7addhh.delivery"
                     val videoOrigins = setOf(cdn, VIDSRC_PLAYER)
-                    val providerOrigins = setOf(
-                        "https://superflixapi.boats",
-                        "https://superflixapi.fun",
-                        "https://superflixapi.monster",
-                        "https://superflixapi.lifestyle",
-                        "https://superflixapi.fit",
-                        "https://superflixapi.baby",
-                        "https://warezcdn.sbs",
-                        "https://warezcdn.lat",
-                        "https://streambetter.xyz"
-                    )
-                    val superflixOrigins = setOf(
-                        "https://superflixapi.boats",
-                        "https://superflixapi.fun",
-                        "https://superflixapi.monster",
-                        "https://superflixapi.lifestyle",
-                        "https://superflixapi.fit",
-                        "https://superflixapi.baby",
-                        "https://warezcdn.sbs",
-                        "https://warezcdn.lat"
-                    )
+                    val superflixOrigins = SUPERFLIX_WAREZ_ORIGINS
+                    val providerOrigins = superflixOrigins + "https://streambetter.xyz"
                     // HLS transport listener: strictly isolated to videoOrigins so provider pages can never hijack it.
                     WebViewCompat.addWebMessageListener(web, "BRFlixTransport", videoOrigins) { _, message, source, _, reply ->
                         val cleanOrigin = source.toString().trimEnd('/')
@@ -296,8 +279,28 @@ internal class UltraCineBrowserStream : Closeable {
                         val data = message.data ?: return@addWebMessageListener
                         if (data == "ready") {
                             nativeRelays[cleanOrigin] = reply
+                        } else if (data == "play-ready" || data == "play-unavailable") {
+                            nativeRelays[cleanOrigin] = reply
+                            if (!master.isCompleted) {
+                                nativePlayOrigin = cleanOrigin
+                                remotePlayReady = true
+                                playButton?.apply { visibility = View.VISIBLE; requestFocus() }
+                            }
                         } else try {
                             val obj = JSONObject(data)
+                            val detectedMedia = obj.optString("mediaUrl").trim()
+                            if (detectedMedia.startsWith("https://") || detectedMedia.startsWith("http://")) {
+                                if (!disposed && !master.isCompleted) {
+                                    captured = detectedMedia
+                                    capturedNativeOrigin = cleanOrigin
+                                    capturedNativeHeaders = mapOf(
+                                        "Referer" to obj.optString("referer").ifBlank { "$cleanOrigin/" },
+                                        "User-Agent" to browserUserAgent
+                                    )
+                                    completeNative()
+                                }
+                                return@addWebMessageListener
+                            }
                             val future = nativePending.remove(obj.optString("id")) ?: return@addWebMessageListener
                             val body = obj.optString("body")
                             require(body.length <= 24 * 1024 * 1024)
@@ -323,7 +326,8 @@ internal class UltraCineBrowserStream : Closeable {
                             val uriOrigin = if (uri.scheme == "https" && uri.host != null) "https://${uri.host}" else null
                             val pathStr = uri.path.orEmpty()
                             val lowerPath = pathStr.lowercase()
-                            val nativeMedia = uriOrigin != null && uriOrigin in superflixOrigins &&
+                            val nativeMedia = uriOrigin != null &&
+                                (uriOrigin in superflixOrigins || isSuperflixOrWarezHost(uri.host)) &&
                                 pathStr.startsWith("/player/native/media-source/")
                             val streamBetterMedia = isStreamBetter && uri.scheme == "https" && uri.host != null &&
                                 !isIgnoredMediaHost(uri.host!!) &&
@@ -355,7 +359,8 @@ internal class UltraCineBrowserStream : Closeable {
                                 android.util.Log.i("UltraCineTV", "SB req: ${uri.host}${pathStr.take(100)}")
                             }
                             val cdnHls = uri.host == "xn--80adalaab0boiodbce7addhh.delivery" && pathStr.endsWith("/master.txt")
-                            val vidsrcPlaylist = (lowerPath.endsWith(".m3u8") || Regex("/pl/[A-Za-z0-9_-]{40,160}/?").matches(pathStr))
+                            val vidsrcPlaylist = (lowerPath.endsWith(".m3u8") ||
+                                Regex("/pl[ap]?/[A-Za-z0-9_-]{40,160}(?:/[0-9a-f]{32})?(?:/master\\.m3u8)?/?").matches(pathStr))
                             val vidsrcHls = vidsrcPlaylist && request.requestHeaders.entries.any {
                                 it.key.equals("Referer", true) && it.value.startsWith("$VIDSRC_PLAYER/")
                             }
@@ -376,16 +381,31 @@ internal class UltraCineBrowserStream : Closeable {
                         orientation = LinearLayout.VERTICAL
                         setBackgroundColor(Color.rgb(18, 18, 18))
                     }
+                    val headerBar = LinearLayout(activity).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        setBackgroundColor(Color.rgb(24, 26, 32))
+                        setPadding(24, 12, 16, 12)
+                    }
                     statusText = TextView(activity).apply {
                         text = "Preparando $provider • ${if (subbed) "Legendado" else "Dublado"}"
-                        setTextColor(Color.WHITE); setPadding(24, 16, 24, 16)
-                    }.also { layout.addView(it) }
-                    layout.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
+                        setTextColor(Color.WHITE)
+                    }.also { headerBar.addView(it, LinearLayout.LayoutParams(0, -2, 1f)) }
                     playButton = Button(activity).apply {
                         text = "Iniciar vídeo"
                         visibility = View.GONE
                         setOnClickListener { requestPlay() }
-                    }.also { layout.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+                    }.also { headerBar.addView(it, LinearLayout.LayoutParams(-2, -2)) }
+                    Button(activity).apply {
+                        text = "Recarregar"
+                        setOnClickListener { web.reload() }
+                    }.also { headerBar.addView(it, LinearLayout.LayoutParams(-2, -2)) }
+                    Button(activity).apply {
+                        text = "Cancelar"
+                        setOnClickListener { fail(IllegalStateException("Verificação cancelada")) }
+                    }.also { headerBar.addView(it, LinearLayout.LayoutParams(-2, -2)) }
+                    layout.addView(headerBar, LinearLayout.LayoutParams(-1, -2))
+                    layout.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
                     dialog = Dialog(activity).also { d ->
                         d.setContentView(layout)
                         d.setOnCancelListener { fail(IllegalStateException("Verificação cancelada")) }
@@ -435,6 +455,9 @@ internal class UltraCineBrowserStream : Closeable {
 
         private fun requestPlay() {
             if (!disposed && !master.isCompleted) {
+                nativePlayOrigin?.let { nOrigin ->
+                    nativeRelays[nOrigin]?.postMessage("{\"action\":\"play\"}")
+                }
                 relay?.postMessage("{\"action\":\"play\"}")
                 remotePlayReady = false
                 playButton?.visibility = View.GONE
@@ -581,41 +604,69 @@ internal class UltraCineBrowserStream : Closeable {
 
             // 2. Walk from provider rootUrl following redirects manually so cross-host CDNs never receive
             //    provider cookies or Referer/Origin headers.
+            val nextMirrorUrl = if (rootUrl.contains("/player/native/media-source/") && !rootUrl.contains("next=1")) {
+                rootUrl + (if ('?' in rootUrl) "&" else "?") + "next=1"
+            } else null
             var curUrl = rootUrl
             var lastStatus = 0
-            for (hop in 0 until 6) {
-                val curHost = runCatching { URI(curUrl).host.orEmpty().lowercase() }.getOrDefault("")
-                val isOrig = curHost == rootHost
-                val res = runCatching { executeOkHttpRange(curUrl, isOrig) }.getOrNull()
-                if (res == null) {
-                    lastStatus = 0
+            var lastHost = rootHost
+            for (retry in 0 until 3) {
+                if (retry > 0) {
+                    runCatching { Thread.sleep(1000L * retry) }
+                }
+                curUrl = when {
+                    resolvedDirectNativeUrl != null -> resolvedDirectNativeUrl!!
+                    retry >= 1 && nextMirrorUrl != null -> nextMirrorUrl
+                    else -> rootUrl
+                }
+                lastStatus = 0
+                for (hop in 0 until 6) {
+                    val curHost = runCatching { URI(curUrl).host.orEmpty().lowercase() }.getOrDefault("")
+                    lastHost = curHost
+                    val isOrig = curHost == rootHost
+                    if (!isOrig) resolvedDirectNativeUrl = curUrl
+                    val res = runCatching { executeOkHttpRange(curUrl, isOrig) }.getOrNull()
+                    if (res == null) {
+                        lastStatus = 0
+                        break
+                    }
+                    if (res.status in setOf(301, 302, 303, 307, 308)) {
+                        curUrl = res.finalUrl
+                        continue
+                    }
+                    lastStatus = res.status
+                    if (res.status in 200..299) {
+                        if (!isOrig) resolvedDirectNativeUrl = curUrl
+                        return res
+                    }
+                    if (!isOrig && (res.status == 429 || res.status >= 500)) {
+                        resolvedDirectNativeUrl = null
+                    }
                     break
                 }
-                if (res.status in setOf(301, 302, 303, 307, 308)) {
-                    curUrl = res.finalUrl
-                    continue
-                }
-                lastStatus = res.status
-                if (res.status in 200..299) {
-                    if (!isOrig) resolvedDirectNativeUrl = curUrl
-                    return res
-                }
-                break
+                if (lastStatus == 429 && lastHost == rootHost) break
+                if (lastStatus != 502 && lastStatus != 503 && lastStatus != 429) break
             }
 
             // 3. Fallback: if provider host rejected OkHttp (e.g. TLS check 401/403/503 or network error),
-            //    use same-origin WebView fetch() on the verified session.
+            //    use same-origin WebView fetch() on the verified session. Never hit WebView on 429.
             if (lastStatus == 0 || lastStatus == 401 || lastStatus == 403 || lastStatus == 503) {
                 val wv = fetchViaNativeWebView(rootUrl, rangeHeader)
                 if (wv != null && wv.status in 200..299) {
+                    val fUrl = wv.finalUrl ?: rootUrl
+                    val fHost = runCatching { URI(fUrl).host.orEmpty().lowercase() }.getOrDefault("")
+                    if (fHost.isNotEmpty() && fHost != rootHost) resolvedDirectNativeUrl = fUrl
                     val total = parseTotalFromContentRange(wv.range) ?: if (wv.status == 200) wv.bytes.size.toLong() else -1L
-                    return RangeFetchResult(wv.status, wv.bytes, wv.type, total, wv.finalUrl ?: rootUrl)
+                    return RangeFetchResult(wv.status, wv.bytes, wv.type, total, fUrl)
                 }
                 if (wv != null && wv.status > 0) {
                     return RangeFetchResult(wv.status, wv.bytes, wv.type, -1L, wv.finalUrl ?: rootUrl)
                 }
             }
-            error("Falha ao ler mídia nativa (HTTP $lastStatus)")
+            if (lastStatus == 403 || lastStatus == 404 || lastStatus == 410 || lastStatus == 429) {
+                resolvedDirectNativeUrl = null
+            }
+            error("Falha ao ler mídia nativa (HTTP $lastStatus @ $lastHost)")
         }
 
         private fun createNativeRangeReader(rootUrl: String, knownTotalSize: Long): Mp4ToHlsRemuxer.ByteRangeReader {
@@ -937,14 +988,19 @@ internal class UltraCineBrowserStream : Closeable {
                 if (result.status in 200..299 && headerPrefix.startsWith("#EXTM3U")) {
                     body = session.playlist(effectiveUrl, body); type = "application/vnd.apple.mpegurl"
                 } else if (result.status in 200..299) {
+                    if (range == null || range.startsWith("bytes=0-")) {
+                        body = stripPhotoPrepend(effectiveUrl, body)
+                    }
                     type = normalizeMediaContentType(type, body)
                 } else {
                     android.util.Log.w("UltraCineTV", "BrowserStream status=${result.status} host=${runCatching { URI(effectiveUrl).host }.getOrNull()}")
                 }
                 write(client, result.status.takeIf { it in 200..599 } ?: 502, if (method == "HEAD") ByteArray(0) else body, type, result.range)
             } catch (e: Exception) {
-                android.util.Log.w("UltraCineTV", "BrowserStream err: ${e.javaClass.simpleName}: ${e.message?.take(120)}")
-                try { write(client, 502, ByteArray(0), "text/plain", null) } catch (_: Exception) { }
+                val msg = e.message.orEmpty()
+                android.util.Log.w("UltraCineTV", "BrowserStream err: ${e.javaClass.simpleName}: ${msg.take(120)}")
+                val errCode = if (msg.contains("HTTP 429")) 429 else 502
+                try { write(client, errCode, ByteArray(0), "text/plain", null) } catch (_: Exception) { }
             } finally { clients -= client }
         }
     }
@@ -971,6 +1027,29 @@ internal class UltraCineBrowserStream : Closeable {
 
     companion object {
         private const val VIDSRC_PLAYER = "https://stellarconductornexus.com"
+        private val SUPERFLIX_WAREZ_TLDS = listOf(
+            "my", "click", "boats", "sbs", "fun", "monster", "lifestyle", "fit",
+            "baby", "lat", "net", "site", "top", "vip", "pro", "xyz", "cc",
+            "tv", "live", "online", "store", "club", "space", "pw", "org", "com", "me"
+        )
+        private val SUPERFLIX_WAREZ_ORIGINS: Set<String> = buildSet {
+            for (tld in SUPERFLIX_WAREZ_TLDS) {
+                add("https://superflixapi.$tld")
+                add("https://warezcdn.$tld")
+            }
+        }
+        private fun isSuperflixOrWarezHost(host: String?): Boolean {
+            val h = host?.lowercase() ?: return false
+            return h.startsWith("superflixapi.") || h.startsWith("warezcdn.")
+        }
+        private val STATICP_RE = Regex("/staticp/([0-9a-f]{32})/[0-9a-f]{32}/[A-Za-z0-9_-]{22}-([0-9a-f]{1,10})\\.jpg(?:$|\\?|#)")
+        private fun stripPhotoPrepend(url: String, body: ByteArray): ByteArray {
+            val m = STATICP_RE.find(url) ?: return body
+            val cut = (m.groupValues[2].toLongOrNull(16) ?: 0L) - (m.groupValues[1].take(7).toLongOrNull(16) ?: 0L)
+            return if (cut in 1 until body.size.toLong() && cut < 50_000_000L) {
+                body.copyOfRange(cut.toInt(), body.size)
+            } else body
+        }
         private const val DESKTOP_UA =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
         private const val DEFAULT_UA =
@@ -1082,6 +1161,20 @@ internal class UltraCineBrowserStream : Closeable {
               let m;
               try {
                 m=JSON.parse(e.data);
+                if(m.action==='play'){
+                  const btn=document.querySelector('.vjs-big-play-button,button[title*="Play" i],.vjs-play-control');
+                  if(btn){btn.click();return;}
+                  try{
+                    if(typeof window.videojs==='function'){
+                      const players=Object.values(window.videojs.getPlayers()).filter(Boolean);
+                      if(players.length){players[0].muted(true);players[0].play();return;}
+                    }
+                  }catch(_){}
+                  const v=document.querySelector('video');
+                  if(v){v.muted=true;await v.play();return;}
+                  BRFlixNativeTransport.postMessage('play-unavailable');
+                  return;
+                }
                 if(m.action==='stop'){
                   const stop=()=>{
                     try{if(typeof window.videojs==='function')Object.values(window.videojs.getPlayers()).forEach(p=>{if(p)p.dispose();});}catch(_){}
@@ -1097,27 +1190,76 @@ internal class UltraCineBrowserStream : Closeable {
                 let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));
                 BRFlixNativeTransport.postMessage(JSON.stringify({id:m.id,status:r.status,url:r.url||u.href,body:btoa(s),type:r.headers.get('content-type'),range:r.headers.get('content-range'),retryAfter:r.headers.get('retry-after')}));
               } catch(x) {
-                if(m&&m.id)BRFlixNativeTransport.postMessage(JSON.stringify({id:m.id,status:0,body:''}));
+                if(m&&m.action==='play')BRFlixNativeTransport.postMessage('play-unavailable');
+                else if(m&&m.id)BRFlixNativeTransport.postMessage(JSON.stringify({id:m.id,status:0,body:''}));
               }
             };
-            if(location.pathname.startsWith('/player/native/media/')||location.origin==='https://streambetter.xyz'){
+            if(location.pathname.startsWith('/player/native/media/')){
+              BRFlixNativeTransport.postMessage('ready');
+              BRFlixNativeTransport.postMessage('play-ready');
+              let nativeSent=false;
+              const emitNative=u=>{
+                if(nativeSent||!u)return;
+                let clean=String(u).replace(/\\\//g,'/').trim();
+                if(clean.startsWith('/'))clean=location.origin+clean;
+                if(!clean.includes('/player/native/media-source/'))return;
+                nativeSent=true;
+                BRFlixNativeTransport.postMessage(JSON.stringify({mediaUrl:clean,referer:location.href}));
+              };
+              const scanNative=()=>{
+                if(nativeSent)return;
+                const el=document.querySelector('source[src*="/player/native/media-source/"],video[src*="/player/native/media-source/"]');
+                if(el){emitNative(el.getAttribute('src')||el.src);return;}
+                for(const sc of document.querySelectorAll('script')){
+                  const txt=sc.textContent||'';
+                  const m=txt.match(/https?:\\?\/\\?\/[^"'\s<>\\]+\\?\/player\\?\/native\\?\/media-source\\?\/[^"'\s<>\\]+/)
+                    ||txt.match(/\/player\/native\/media-source\/[^"'\s<>\\]+/);
+                  if(m){emitNative(m[0]);return;}
+                }
+                const btn=document.querySelector('.vjs-big-play-button');
+                if(btn&&btn.getClientRects().length){try{btn.click();}catch(_){}}
+              };
+              if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(scanNative,150),{once:true});
+              else setTimeout(scanNative,150);
+              const nt=setInterval(()=>{if(nativeSent)clearInterval(nt);else scanNative();},700);
+              setTimeout(()=>clearInterval(nt),25000);
+            }else if(location.origin==='https://streambetter.xyz'){
               BRFlixNativeTransport.postMessage('ready');
             }
         """.trimIndent()
 
         private fun selectionScript(subbed: Boolean) = """
             (()=>{
-              let language=false,selected=false;
+              if(location.pathname.startsWith('/player/native/'))return;
+              let language=false,selected=false,ticks=0;
+              const want='${if (subbed) "legendado" else "dublado"}';
+              const avoid='${if (subbed) "dublado" else "legendado"}';
+              const skipSet=new Set(['dublado','legendado','voltar','fechar','copiar','visualizar','reportar','trailer','temporadas','episodios','episódios','compartilhar']);
               const timer=setInterval(()=>{
-                if(selected){clearInterval(timer);return;}
-                const elements=[...document.querySelectorAll('button,a,div,span,[role=button],[onclick]')].reverse();
+                if(selected||++ticks>120){clearInterval(timer);return;}
+                const elements=[...document.querySelectorAll('button,a,div,span,[role=button],[onclick]')].filter(e=>e.getClientRects().length);
                 if(!language){
-                  const label='${if (subbed) "legendado" else "dublado"}';
-                  const option=elements.find(e=>e.getClientRects().length&&e.textContent.trim().toLowerCase()===label);
-                  if(!option)return;option.click();language=true;return;
+                  const opt=elements.find(e=>e.textContent.replace(/\s+/g,' ').trim().toLowerCase()===want);
+                  if(opt){
+                    if(!opt.classList.contains('active'))opt.click();
+                    language=true;
+                    return;
+                  }
                 }
-                const server=elements.find(e=>e.getClientRects().length&&e.textContent.replace(/\s+/g,' ').trim().toLowerCase()==='servidor principal')
-                  ${if (subbed) "||elements.find(e=>e.getClientRects().length&&e.textContent.trim().toLowerCase()==='legendado')" else ""};
+                const norm=e=>e.textContent.replace(/\s+/g,' ').trim().toLowerCase();
+                let server=elements.find(e=>norm(e)==='servidor principal');
+                if(!server){
+                  const cands=elements.filter(e=>{
+                    if(e.children&&e.children.length>4)return false;
+                    const t=norm(e);
+                    if(!t||t.length>80||skipSet.has(t))return false;
+                    if(t.startsWith('voltar'))return false;
+                    return /(^|\s)(servidor\s+\d+|servidor|hubby|shadown|mp4|fire|opção|opcao|player\s*\d)/.test(t);
+                  });
+                  server=cands.find(e=>norm(e).includes(want)&&!norm(e).includes(avoid))
+                    ||cands.find(e=>!norm(e).includes(avoid))
+                    ||cands[0];
+                }
                 if(server){selected=true;server.click();clearInterval(timer);}
               },700);
               setTimeout(()=>clearInterval(timer),85000);
