@@ -110,7 +110,26 @@ Você pode transferir a URL para a TV por uma destas opções:
 
 **Mantenha essa URL privada.** Ela contém o e-mail e a senha do Footballia codificados em Base64 URL, que é reversível e não constitui criptografia. O serviço utiliza essas informações para autenticar sua conta no Footballia.
 
-### Passo 4 (opcional) — Organização da tela inicial
+### Passo 4 (opcional) — Torrents (Filmes e Séries)
+
+O addon **GuiRepo Torrents** reúne fontes torrent para Filmes e Séries (também disponível no [Stremio Addons](https://stremio-addons.net/addons/guirepo-torrents) e compatível com Stremio):
+
+- **ApacheTorrents:** lançamentos e catálogo em português (🇧🇷 Dublado / Dual Áudio), com contagem de seeders ao vivo e seleção automática do episódio dentro de packs de temporada.
+- **ExtTo:** catálogo internacional em 4K HDR / 1080p / Multi com alta disponibilidade de seeders.
+
+1. Abra **Definições → Addons → Instalar addon**.
+
+2. Cole o manifesto do **GuiRepo Torrents**:
+
+   ```text
+   https://guirepo-torrents-addon.guirepo.workers.dev/manifest.json
+   ```
+
+3. Selecione **Instalar**.
+
+> **Nota:** o addon retorna apenas os metadados dos torrents (`infoHash` / `fileIdx`). A reprodução acontece diretamente no aparelho pelo motor P2P do NuvioTV (ou via serviço de Debrid configurado) e é exclusiva para **NuvioTV / Stremio** (o CloudStream não possui reprodução P2P nativa).
+
+### Passo 5 (opcional) — Organização da tela inicial
 
 Em **Addons → Reordenar catálogos iniciais**, posicione os catálogos do **GuiRepo TV & Esportes BR** e do **GuiRepo Sports Replays** como preferir.
 
@@ -130,7 +149,7 @@ Consulte o [README do addon de TV](guirepo-tv-addon/README.md) para entender a o
 
 ## 🔄 Atualizações e disponibilidade
 
-As atualizações publicadas no addon de TV são disponibilizadas no mesmo endereço de instalação. Normalmente, não é necessário remover e instalar novamente o addon.
+As atualizações publicadas nos addons (TV, Sports Replays e Torrents) são disponibilizadas nos mesmos endereços de instalação. Normalmente, não é necessário remover e instalar novamente o addon.
 
 Os plugins `.cs3` são atualizados pelo sistema de extensões do aplicativo. Confira as atualizações disponíveis no CloudStream ou NuvioTV.
 
@@ -181,7 +200,7 @@ Consulte o arquivo [LICENSE](LICENSE) para os termos completos.
 
 O projeto nasceu como um fork do **lietrepo** e foi reformulado e ampliado com novos plugins, correções e integrações.
 
-Para o **CloudStream**, oferece plugins `.cs3` para VOD e TV ao Vivo, Agenda Esportiva e Replays Esportivos. Para o **NuvioTV**, oferece o exato mesmo conteúdo por integrações dos plugins `.cs3` e addons dedicados para a parte de TV ao Vivo, Agenda Esportiva e Replays Esportivos.
+Para o **CloudStream**, oferece plugins `.cs3` para VOD e TV ao Vivo, Agenda Esportiva e Replays Esportivos. Para o **NuvioTV**, oferece o exato mesmo conteúdo por integrações dos plugins `.cs3` e addons dedicados para TV ao Vivo, Agenda Esportiva, Replays Esportivos e Torrents.
 
 Ao reutilizar ou redistribuir o código, preserve os créditos do **GuiRepo** e dos projetos e autores originais, conforme os avisos existentes e as respectivas licenças.
 
